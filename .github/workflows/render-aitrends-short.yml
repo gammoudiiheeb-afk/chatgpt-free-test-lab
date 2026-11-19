@@ -1,12 +1,31 @@
-name: Render aiTrends v0.3.5 YouTube Short
+name: aiTrends v0.3.5 — cinematic video worker
+
 on:
+  push:
+    paths:
+      - '.github/workflows/render-aitrends-short.yml'
+      - 'assets/**'
+      - 'visuals/**'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Preview all scenes first, or render final full video'
+        type: choice
+        required: true
+        default: preview
+        options:
+          - preview
+          - full
 
 permissions:
   contents: read
 
+concurrency:
+  group: aitrends-10x-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  render-video:
+  cinematic:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -18,56 +37,49 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Check project bundle
+      - name: Extract private source package and verify original engine
         shell: bash
         run: |
-          test -f assets/aitrends_v035_ten_times_stronger_editable_source.zip || {
-            echo "ERROR: upload the source ZIP to assets/ before running this workflow."
-            exit 1
-          }
-      - name: Unpack aiTrends 0.3.5
-        shell: bash
-        run: |
-          mkdir -p work
+          test -s assets/aitrends_v035_ten_times_stronger_editable_source.zip
+          mkdir -p work results
           unzip -q assets/aitrends_v035_ten_times_stronger_editable_source.zip -d work
           cd work/aitrends-2d-studio
           python tools/version_guard.py check --target .
-      - name: Install free build dependencies
+      - name: Install actual rendering dependencies
         shell: bash
         working-directory: work/aitrends-2d-studio
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
           python -m pip install numpy scipy soundfile
-      - name: Render with original aiTrends engine
-        working-directory: work/aitrends-2d-studio
+      - name: Create technical QC and scene contact sheet
         shell: bash
-        run: |
-          python tools/version_guard.py check --target .
-          node render.mjs --project projects/ten-times-stronger-short --workers 2 --crf 19
-      - name: Mix supplied voiceover and soundtrack
         working-directory: work/aitrends-2d-studio
-        shell: bash
         run: |
+          node render.mjs --project projects/ten-times-stronger-short --qc-only --qc-max-samples 40
+          node render.mjs --project projects/ten-times-stronger-short --sheet --scale 0.40
+          cp projects/ten-times-stronger-short/out/visual_quality.md ../../results/ || true
+          cp projects/ten-times-stronger-short/build/visual_qc/review_contact_sheet.png ../../results/ || true
+          cp projects/ten-times-stronger-short/build/sheets/sheet_01.png ../../results/ || true
+          printf 'Technical QC alone cannot establish professional visual quality. Preview is for editorial review.\n' > ../../results/CREATIVE_REVIEW_REQUIRED.txt
+      - name: Render complete original-motor footage only on explicit full mode
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'full' }}
+        shell: bash
+        working-directory: work/aitrends-2d-studio
+        run: |
+          node render.mjs --project projects/ten-times-stronger-short --workers 2 --crf 18
           python audio/mix.py --project projects/ten-times-stronger-short
-      - name: Decode and probe final MP4
-        working-directory: work/aitrends-2d-studio
-        shell: bash
-        run: |
-          mkdir -p ../../results
           MP4=$(find projects/ten-times-stronger-short/out -maxdepth 1 -name '*.mp4' -type f -print -quit)
-          test -n "$MP4"
+          test -s "$MP4"
           ffmpeg -v error -xerror -i "$MP4" -f null -
           ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,nb_frames,sample_rate -of json "$MP4" > ../../results/ffprobe.json
-      - name: Save video and QC
+          cp "$MP4" ../../results/
+      - name: Upload actual frames, QC and optional MP4
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: aitrends-10x-strength-short
-          path: |
-            work/aitrends-2d-studio/projects/ten-times-stronger-short/out/
-            results/
+          name: aitrends-cinematic-check
+          path: results/
           if-no-files-found: warn
           retention-days: 7
