@@ -1,15 +1,22 @@
-# aiTrends v0.3.5 video rendering with GitHub Actions
+# aiTrends native v0.3.8 — migration guide
 
-A finished 54.44-second **1080 × 1920** YouTube Short was produced in ChatGPT using the original aiTrends v0.3.5 JavaScript drawing engine and an alternate Canvas capture pipeline. The original Playwright-based GitHub renderer has **not yet run for this video**; this workflow is ready for a fresh independent cloud render.
+The previous v0.3.5 **engine archive has been retired**. The new delivery is `aitrends_v038_native_strength_workspace.zip`, derived from the user-supplied `aitrends-2d-studio-native-v0.3.8(1).plugin`.
 
-## One-time input step
+## Release provenance
+- Original v0.3.8 plugin SHA-256: `278ba87b5c6a16b58afb7f3242d6e26b74855cf3badd33d5cc082b37bd04012b`.
+- Native v0.3.8 release files: **100/100 PASS** when locally verified.
+- The legacy v0.3.5 engine and rejected old shot designs are not part of this workspace.
+- The supplied audio and script were copied verbatim into the new project; no new voice generated.
+- v0.3.8 is a Version Guard maintenance update based on v0.3.4. It **does not** include the cancelled experimental Natural Character Acting functionality. It does include a new native strength demonstration scene. A higher release number does not by itself certify more cinematic animation.
 
-1. Download **aitrends_v035_ten_times_stronger_editable_source.zip** from the ChatGPT conversation.
-2. In this GitHub repository open **Code → Add file → Upload files**.
-3. Upload it with exact repository path `assets/aitrends_v035_ten_times_stronger_editable_source.zip`. For upload via GitHub UI, create an `assets` folder first if necessary.
-4. Go to **Actions → Render aiTrends v0.3.5 YouTube Short → Run workflow**.
-5. Download the **aitrends-10x-strength-short** artifact with MP4 and QC reports.
+## One manual upload
+Download the new ZIP from this ChatGPT conversation and upload the intact file to `assets/aitrends_v038_native_strength_workspace.zip` on GitHub. The connector cannot accept this local binary file directly. An automatic **preview** starts on that asset push.
 
-No secret, external API or GPU is required. Uses an ordinary Ubuntu runner and only starts manually. Existing free usage quotas apply; private-repository minutes might be billable after the included allowance. There is no artificial renderer timeout; GitHub's own service limits still apply.
+## Runs
+- Preview mode: checks release SHA, runs the v0.3.8 native player/Chromium, visual QC and a moving 8-second preview; artifacts contain contact sheet and technical review.
+- Full mode (manual): renders 54.44s 1080×1920 and mixes the original voiceover, then checks audio/video and saves MP4 as an artifact.
 
-The released engine files are verified by SHA-256 version guard before rendering. Never bypass it. Do not alter user voiceover audio. Output reports reflect actual runtime verification.
+GitHub workflow: `.github/workflows/render-aitrends-short.yml`.
+
+## Creative quality rule
+The earlier low-quality video was rejected. The new example is a **technical starting point**, not a final creative approval. Do not auto-publish. Review actual motion and characters and improve specific weak shots before calling the final video complete.
