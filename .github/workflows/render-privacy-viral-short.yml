@@ -4,7 +4,7 @@ on:
   push:
     paths:
       - 'assets/privacy_viral_short_aiTrends_v038.zip'
-      - 'visuals/privacy/**'
+      - 'visuals/privacy/scene_overrides_v3.js'
   issues:
     types: [opened]
   workflow_dispatch:
