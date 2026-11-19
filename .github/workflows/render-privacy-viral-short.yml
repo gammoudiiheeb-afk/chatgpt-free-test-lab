@@ -5,6 +5,8 @@ on:
     paths:
       - 'assets/privacy_viral_short_aiTrends_v038.zip'
       - 'visuals/privacy/**'
+  issues:
+    types: [opened]
   workflow_dispatch:
     inputs:
       mode:
@@ -25,6 +27,7 @@ concurrency:
 
 jobs:
   render:
+    if: ${{ github.event_name != 'issues' || github.event.issue.title == 'Run cinematic privacy preview V3' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -101,7 +104,7 @@ jobs:
           printf 'Technical checks do not establish creative quality; review the actual moving previews before publishing.\n' > ../../results/CREATIVE_REVIEW_REQUIRED.txt
 
       - name: Render representative moving previews
-        if: ${{ github.event_name == 'push' || inputs.mode == 'preview' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'preview' }}
         working-directory: work/aitrends-2d-studio
         shell: bash
         run: |
