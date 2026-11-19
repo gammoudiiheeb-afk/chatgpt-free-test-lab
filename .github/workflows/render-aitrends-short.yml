@@ -1,0 +1,73 @@
+name: Render aiTrends v0.3.5 YouTube Short
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-video:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Check project bundle
+        shell: bash
+        run: |
+          test -f assets/aitrends_v035_ten_times_stronger_editable_source.zip || {
+            echo "ERROR: upload the source ZIP to assets/ before running this workflow."
+            exit 1
+          }
+      - name: Unpack aiTrends 0.3.5
+        shell: bash
+        run: |
+          mkdir -p work
+          unzip -q assets/aitrends_v035_ten_times_stronger_editable_source.zip -d work
+          cd work/aitrends-2d-studio
+          python tools/version_guard.py check --target .
+      - name: Install free build dependencies
+        shell: bash
+        working-directory: work/aitrends-2d-studio
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          python -m pip install numpy scipy soundfile
+      - name: Render with original aiTrends engine
+        working-directory: work/aitrends-2d-studio
+        shell: bash
+        run: |
+          python tools/version_guard.py check --target .
+          node render.mjs --project projects/ten-times-stronger-short --workers 2 --crf 19
+      - name: Mix supplied voiceover and soundtrack
+        working-directory: work/aitrends-2d-studio
+        shell: bash
+        run: |
+          python audio/mix.py --project projects/ten-times-stronger-short
+      - name: Decode and probe final MP4
+        working-directory: work/aitrends-2d-studio
+        shell: bash
+        run: |
+          mkdir -p ../../results
+          MP4=$(find projects/ten-times-stronger-short/out -maxdepth 1 -name '*.mp4' -type f -print -quit)
+          test -n "$MP4"
+          ffmpeg -v error -xerror -i "$MP4" -f null -
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,nb_frames,sample_rate -of json "$MP4" > ../../results/ffprobe.json
+      - name: Save video and QC
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aitrends-10x-strength-short
+          path: |
+            work/aitrends-2d-studio/projects/ten-times-stronger-short/out/
+            results/
+          if-no-files-found: warn
+          retention-days: 7
