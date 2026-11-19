@@ -1,34 +1,18 @@
-# Cinematic Shorts production direction — quality-first, free resources
+# aiTrends v0.3.8 native — quality-first YouTube Shorts
 
-## Decision
-The 54.44s 1080×1920 release produced earlier is a **technical prototype**, NOT the quality target. Its repeated HUD, headings, sparse sets, static figure poses and simple float-to-lift motion are specifically rejected. More pixels or a lower CRF will not fix the problem. The original voiceover and aiTrends v0.3.5 managed engine remain unchanged.
+## Goal
+Produce a polished vertical 9:16 Short from the exact supplied 54.44-second English narration and script. Use `aiTrends native v0.3.8` as the engine, never the retired v0.3.5 files. Preserving the original narration is mandatory.
 
-## Shot-level tool routing
-Use the tool that best serves each beat, **not** every tool inside the same shot:
+## Important capabilities
+v0.3.8 includes the v0.3.4 2D/2.5D drawing engine, clean Stickman rig, 16 locations, 12 visual looks, audio sound bank, QC reports and Version Guard. It does **not** include the cancelled experimental Natural Character Acting release. The native 22-shot Strength example is provided as a technical editable starting point. Do not assume version number improves the quality of acting.
 
-| Story beat | Director's shot and action | Preferred free tool |
-|---|---|---|
-| 0–5s fracture hook | Extreme close-up: grip, skeletal strain, snap, reaction; three distinct camera axes, no title card | aiTrends 2D/2.5D + procedural anatomical overlay |
-| 5–11s discovery | Actual wake-up in bedroom with window light, startled character action and match-cut to parking area | aiTrends locations + rig/keyframed action |
-| 11–17s car attempt | Character crouches, physically grips chassis, weight transfer, lift, recoil; car not floating separately | aiTrends custom 2.5D set and rigged reaction |
-| 17–25s hidden danger | Anatomical bones, tendons, joints inside single moving body silhouette, with a clear cause/effect visualization | Procedural Canvas anatomy + camera reveal |
-| 25–36s handshake/hug/door | Continuous visible reach, contact hesitation and recoil; object interaction must be physically legible | aiTrends 2D rig, prop attachment and continuity |
-| 36–46s fear of touch | Emotional close-up and hand hovering over fragile objects, multiple intentional camera perspectives | aiTrends acting, camera and depth |
-| 46–54s gentleness | Attempt to handle fragile flower without breaking it; controlled gesture, relief, then restrained CTA | aiTrends keyframe action + readable typography |
+## Editorial standards
+1. Every physical action is shown as legible character/object contact, not floating objects or decorative camera shakes.
+2. Reject repeated HUD/title cards and duplicated scene staging; favor purposeful close-ups, visual continuity, varied composition and consistent protagonist identity.
+3. Show a believable grip on the car, strain and wrist recoil; anatomy illustrates bones/tendons/joints; handshake, hug and door handle require visible contact.
+4. Motion preview and frame review before full export. Technical pass does not mean creative pass.
+5. Use original supplied narration, accurate timing, captions inside safe margins, final output 1080×1920 H.264/AAC.
+6. No paid APIs, no browser security bypass, no automatic publishing.
 
-## Creative requirements / acceptance
-- No static infographic disguised as a film. Every spoken action must have a matching **physical** visual action.
-- No redundant top-of-screen HUD or progress bar, no repeated text cards; subtitles may appear in a safe area, but do not compete with the action.
-- Keep one protagonist's clothing, face and proportions consistent, with screen-direction continuity.
-- Use original voiceover and time it to actions; no substitute voice or arbitrary gaps.
-- Render representative **moving** previews (not only contact sheets), then inspect the actual frames before exporting entire 54s.
-- Vertical 1080×1920, H.264 + AAC, 24fps (or 30fps if validated), with actual ffprobe and full decode checks.
-- CI technical PASS is not creative-quality PASS. Creative review needs visual inspection and motion sampling; if poor, record failure honestly.
-- Zero paid APIs, no purchased services, no bypass of browser sandbox, no publishing the final result automatically.
-- Run the scene source from this repository's private assets; never modify the original 96 managed aiTrends 0.3.5 files.
-
-## Current status
-- Original source bundle uploaded and verified in private GitHub repository.
-- Original v0.3.5 render was started as a technical test.
-- A new preview-first workflow performs scene contact-sheet and technical frame QC automatically. It does **not** upload a final MP4 unless explicitly run in `full` mode.
-- The next **creative** implementation must not reuse the rejected 22-shot scene designs unchanged.
+## Workflow
+Upload `assets/aitrends_v038_native_strength_workspace.zip` and review the resulting GitHub Actions preview artifact. If the motion is weak, edit project scenes, not managed engine files. Invoke full mode only after acceptable preview.
