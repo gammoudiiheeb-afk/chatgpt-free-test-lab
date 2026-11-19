@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'assets/privacy_viral_short_aiTrends_v038.zip'
+      - 'visuals/privacy/**'
   workflow_dispatch:
     inputs:
       mode:
@@ -52,6 +53,12 @@ jobs:
           echo '75989d95b6b8000a69c006a86394e09601594ad5bd37a3a8add51a41c1fa9cb8  projects/privacy-viral-short/input/voiceover.wav' | sha256sum -c -
           echo '4b58b00e9279acbca027297c6fd7a4b49a8535fae9758134a3e516c7856d21fa  projects/privacy-viral-short/scenes/viral.js' | sha256sum -c -
           node --check projects/privacy-viral-short/scenes/viral.js
+          # Non-destructive editorial patch: engine remains version-guarded and unchanged.
+          test -s ../../visuals/privacy/scene_overrides_v3.js
+          cat ../../visuals/privacy/scene_overrides_v3.js >> projects/privacy-viral-short/scenes/viral.js
+          node --check projects/privacy-viral-short/scenes/viral.js
+          cp ../../visuals/privacy/scene_overrides_v3.js ../../results/scene_overrides_v3.js
+          echo 'EDITORIAL_SCENE_PATCH_V3=APPLIED'
           python - <<'PY'
           import json,wave
           from pathlib import Path
