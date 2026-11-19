@@ -100,7 +100,7 @@ jobs:
         run: |
           set -euo pipefail
           PROJECT=projects/privacy-viral-short
-          for window in '0 7.8 car-and-recording' '15.1 23.05-reporters-and-crowd' '24.8 28.15-coffee' '37.1 43.25-freedom'; do
+          for window in '0 7.8 car-and-recording' '15.1 23.05 reporters-and-crowd' '24.8 28.15 coffee' '37.1 43.25 freedom'; do
             read -r START END NAME <<< "$window"
             node render.mjs --project "$PROJECT" --from "$START" --to "$END" --scale 0.5 --workers 2 --crf 18 --skip-qc
             cp "$PROJECT/build/preview.mp4" "../../results/${NAME}.mp4"
