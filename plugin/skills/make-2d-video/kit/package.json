@@ -1,6 +1,6 @@
 {
   "name": "aitrends-2d-studio",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "private": true,
   "type": "module",
   "description": "aiTrends 2D Studio: code-rendered cinematic stick-figure story videos (2D canvas + Three.js), rendered frame-by-frame",

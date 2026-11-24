@@ -15,6 +15,8 @@ Use this release's bundled `kit/`, installed into a writable `aitrends-2d-studio
 - Preserve narration and deterministic rendering. Follow [render-qc.md](references/render-qc.md). If source changes invalidate an approval, return to the reported active stage. An old MP4 is not a current delivery. Keep user projects and review history.
 - Use visual and audio tools that fit the actual story. Reuse library components and report genuine gaps; don't force fixed places, camera movement or unnecessary effects.
 
+- Keep technical explanations and debug overlays out of production picture exports. Report diagnostics separately.
+
 ## Reference index (load only as needed)
 
 | Reference | Authority |
@@ -25,6 +27,7 @@ Use this release's bundled `kit/`, installed into a writable `aitrends-2d-studio
 | [style-bible.md](references/style-bible.md) | Visual identity, framing, colour, acting, aspect ratio |
 | [engine-api.md](references/engine-api.md) | Config, scene APIs, shot schema, visual and camera libraries |
 | [cinematic-camera.md](references/cinematic-camera.md) | World-space camera plans, targets, composition, deterministic movement and camera QC |
+| [character-acting.md](references/character-acting.md) | Grounded walking, seat alignment and continuous hand/prop contact |
 | [visual-motion-api.md](references/visual-motion-api.md) | IK, moving props, tracking badges and shadows |
 | [spatial-2d-continuity.md](references/spatial-2d-continuity.md) | Connected spaces, windows, depth and spatial validation |
 | [visual-library-gaps.md](references/visual-library-gaps.md) | Missing assets and fallback reporting |

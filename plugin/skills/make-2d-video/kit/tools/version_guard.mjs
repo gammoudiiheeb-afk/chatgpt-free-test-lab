@@ -1,4 +1,4 @@
-// aiTrends Studio v0.4.2: dependency-free Node render preflight.
+// aiTrends Studio v0.4.3: dependency-free Node render preflight.
 // This checks the exact kit payload, not just a version string or install receipt.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,12 +15,12 @@ export function verifyRelease(root=DEFAULT_ROOT) {
   const issues=[]; let manifest;
   try {
     manifest=JSON.parse(fs.readFileSync(path.join(root,'release-manifest.json'),'utf8'));
-    if (manifest.schema !== 1 || manifest.name !== 'aitrends-2d-studio' || manifest.version !== '0.4.2' ||
+    if (manifest.schema !== 1 || manifest.name !== 'aitrends-2d-studio' || manifest.version !== '0.4.3' ||
         typeof manifest.files !== 'object' || !manifest.files || Object.keys(manifest.files).length < 70) {
       throw new Error('release identity/version invalid');
     }
   } catch(e) {
-    return {schema:1,version:'0.4.2',status:'FAIL',tracked:0,issues:[{path:'release-manifest.json',reason:e.message}]};
+    return {schema:1,version:'0.4.3',status:'FAIL',tracked:0,issues:[{path:'release-manifest.json',reason:e.message}]};
   }
   for(const [rel,expected] of Object.entries(manifest.files)) {
     if(!safeRel(rel)||typeof expected!=='string'||!/^[a-f0-9]{64}$/.test(expected)){

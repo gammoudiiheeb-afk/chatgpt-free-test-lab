@@ -100,8 +100,8 @@ def save(p,s):
 def load(p, *, previous_release=False):
     require(state_file(p).is_file() and not state_file(p).is_symlink(), 'Production state missing: run production_manager.py init; no implicit approval for legacy projects')
     s = read_json(state_file(p))
-    allowed = {VERSION, '0.4.0', '0.4.1'} if previous_release else {VERSION}
-    require(s.get('schema') == SCHEMA and s.get('release') in allowed, 'Production state schema/release mismatch: use migrate for v0.4.0/v0.4.1 projects')
+    allowed = {VERSION, '0.4.0', '0.4.1', '0.4.2'} if previous_release else {VERSION}
+    require(s.get('schema') == SCHEMA and s.get('release') in allowed, 'Production state schema/release mismatch: use migrate for v0.4.0–v0.4.2 projects')
     require(isinstance(s.get('stages'),list) and len(s['stages'])>=2 and [x['id'] for x in s['stages'][:2]]==['intake','storyboard'], 'Invalid production stage structure')
     require(len({x['id'] for x in s['stages']})==len(s['stages']) and isinstance(s.get('history'),list), 'Invalid production state')
     require(1 <= s['batch_size'] <= 50, 'Invalid batch size')
@@ -243,7 +243,7 @@ def status(project):
 
 
 def migrate(project):
-    """Explicit v0.4.0/v0.4.1 -> current migration. Never carry rendered approvals
+    """Explicit v0.4.0–v0.4.2 -> current migration. Never carry rendered approvals
     across an engine release; intact intake/storyboard approval may survive.
     """
     with locked(project) as p:
@@ -345,7 +345,7 @@ def authorize(project, operation):
     require(verify_installed(ROOT)['status']=='PASS','Version Guard failed')
     p=Path(project).resolve()
     # The bundled self-test stays preview-only. No full render or mixer exception.
-    if operation=='diagnostic' and p.parent==ROOT/'examples' and p.name in ('connected-home','reaction-time','strength-native','visual-upgrades','camera-v2'):
+    if operation=='diagnostic' and p.parent==ROOT/'examples' and p.name in ('connected-home','reaction-time','strength-native','visual-upgrades','camera-v2','acting-v1','acting-v1-portrait'):
         return {'example':True}
     with locked(p) as p:
         s=synchronize(p,load(p)); st=active(s)

@@ -1,5 +1,7 @@
 # Release history (informational only)
 
+- **0.4.3 — Mission 004:** grounded gait, seat support, reachable hand/prop contact, and clean landscape and portrait example renders. Preserves Camera V2, approved audio guards and earlier package history.
+
 This file is historical, not an operational instruction source. Follow the current master skill.
 
 - **0.4.2 — Mission 003 remote acceptance:** explicit sandboxed browser/channel selection, reproducible npm lockfile, stricter encoder-failure regression, safe migration from the v0.4.1 candidate, and required GitHub Actions browser/render/package gates. Original narration and previous plugin archives remain preserved. Cinematic approval is a separate user decision.
