@@ -35,6 +35,29 @@ https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-use
 The downloaded evidence is named `aitrends-preflight-RUN_ID-ATTEMPT`. A successful
 environment check is **not** acceptance of the plugin or cinematic output.
 
+### Verified result — 24 November 2026
+
+- GitHub Actions completed successfully on tested commit
+  `1b016812f572642adea49e6d12edc05163802e68`:
+  https://github.com/gammoudiiheeb-afk/chatgpt-free-test-lab/actions/runs/45474345592
+- Runtime checks: **9/9 PASS**. Browser captures: **24/24 distinct frames**.
+  Canvas2D and WebGL2 pixel readback passed. The 320x180, 24 fps, one-second
+  H.264 video passed metadata assertions and complete FFmpeg decoding.
+- Browser: installed Chrome **157.0.8103.78**, controlled by Playwright **1.56.0**,
+  with `chromiumSandbox: true`; WebGL used ANGLE/SwiftShader.
+- Original v0.3.8 archive checksum passed. Main remained at
+  `845e031824ffff0a4cb09f39767c32f881389e13`; the development diff adds only the
+  workflow, its script, and this guide.
+- Evidence upload and download verified: **45 files**, **160007 bytes**,
+  artifact SHA-256
+  `d0f544069475337b8c6de025fc3aa11eaea0e76d61e0dd7aa1835e277b59a269`.
+  https://github.com/gammoudiiheeb-afk/chatgpt-free-test-lab/actions/runs/45474345592/artifacts/14957694097
+- Verdict: the remote runtime is ready for configuring and executing Mission
+  003 acceptance. The v0.4.1 plugin acceptance itself is still pending.
+
+This result records the exact tested code commit. Subsequent documentation-only
+updates do not constitute another test run. Artifacts have seven-day retention.
+
 ## Current mission
 
 Mission 002 v0.4.0 was approved by the user. Mission 003, Cinematic Camera V2,
