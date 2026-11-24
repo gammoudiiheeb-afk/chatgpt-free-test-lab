@@ -15,9 +15,22 @@ does not describe the current private repository configuration.
 
 `.github/workflows/aitrends-preflight.yml` verifies the existing v0.3.8 original
 archive checksum, runs the nine existing runtime checks, and exercises a
-sandboxed Playwright Chromium against a local HTTP server. It renders 24 actual
+sandboxed Chrome through Playwright against a local HTTP server. It renders 24 actual
 browser frames and checks H.264 encoding, frame count, resolution, duration and
 full decoding. WebGL uses software rendering and keeps the Chromium sandbox on.
+
+The first fresh run failed when Playwright's downloaded Chromium headless shell
+reported `No usable sandbox` on Ubuntu 24.04. The nine system runtime checks,
+including the installed Chrome sandbox, passed. The preflight now explicitly
+uses Playwright's `channel: 'chrome'` with `chromiumSandbox: true` and records
+the actual browser version. It does not disable AppArmor, change kernel policy,
+or disable the sandbox. Do not infer that the downloaded Chromium headless shell
+is validated. See the failed run:
+https://github.com/gammoudiiheeb-afk/chatgpt-free-test-lab/actions/runs/45473934181
+
+Official channel and sandbox references:
+https://playwright.dev/docs/browsers#google-chrome--microsoft-edge
+https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md
 
 The downloaded evidence is named `aitrends-preflight-RUN_ID-ATTEMPT`. A successful
 environment check is **not** acceptance of the plugin or cinematic output.

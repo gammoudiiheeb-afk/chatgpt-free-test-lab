@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/aitrends-preflight.yml'
       - 'scripts/aitrends_preflight.mjs'
+      - 'scripts/check_runtime.py'
+      - 'tests/secure_chromium.html'
   workflow_dispatch:
 
 permissions:
@@ -67,7 +69,9 @@ jobs:
           cp scripts/aitrends_preflight.mjs "$RUNNER_TEMP/aitrends-preflight/"
           cd "$RUNNER_TEMP/aitrends-preflight"
           npm install --no-audit --no-fund --ignore-scripts --save-exact playwright@1.56.0 three@0.169.0 @fontsource/fredoka@5.1.0 @fontsource/nunito@5.1.0 @fontsource/playfair-display@5.1.0
-          npx --no-install playwright install --with-deps chromium
+          npx --no-install playwright install-deps chromium
+          test -x /opt/google/chrome/chrome
+          /opt/google/chrome/chrome --version > "$AITRENDS_PREFLIGHT_RESULTS/chrome-version.txt"
           python -m pip install numpy scipy
           python -c "import numpy, scipy; from scipy import signal; assert numpy.isfinite(signal.resample(numpy.arange(8.0), 16)).all(); print('NumPy/SciPy runtime: PASS')"
           npm ls --depth=0 > "$AITRENDS_PREFLIGHT_RESULTS/npm-versions.txt"
@@ -110,6 +114,7 @@ jobs:
           browser = json.loads((output / 'browser.json').read_text())
           assert browser['status'] == 'PASS' and browser['githubSha'] == os.environ['GITHUB_SHA']
           assert browser['browser']['chromiumSandboxRequested'] is True
+          assert browser['browser']['channel'] == 'chrome'
           assert browser['canvas']['renderedFrames'] == browser['canvas']['uniqueFrames'] == 24
           assert browser['webgl']['passed'] is True
           runtime = json.loads(Path('reports/results.json').read_text())

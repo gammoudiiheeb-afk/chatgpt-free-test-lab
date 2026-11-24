@@ -20,7 +20,7 @@ const evidence = {
   githubRunId: process.env.GITHUB_RUN_ID ?? null,
   startedAt: new Date().toISOString(),
   nodeVersion: process.version,
-  browser: { chromiumSandboxRequested: true, launchArguments },
+  browser: { channel: 'chrome', chromiumSandboxRequested: true, launchArguments },
   canvas: { width, height, fps, intendedDurationSeconds: 1, expectedFrames: frameCount, frames: [] },
   webgl: { modeRequested: 'swiftshader', passed: false },
 };
@@ -82,7 +82,9 @@ try {
     server.listen(0, '127.0.0.1', resolve);
   });
   evidence.loopbackUrl = `http://127.0.0.1:${server.address().port}/`;
-  browser = await chromium.launch({ chromiumSandbox: true, args: launchArguments, timeout: 30000 });
+  // Use Ubuntu's already-installed Chrome channel, whose normal sandbox works
+  // under the runner's existing AppArmor policy. Do not relax OS restrictions.
+  browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true, args: launchArguments, timeout: 30000 });
   evidence.browser.version = browser.version();
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   page.setDefaultTimeout(15000);
