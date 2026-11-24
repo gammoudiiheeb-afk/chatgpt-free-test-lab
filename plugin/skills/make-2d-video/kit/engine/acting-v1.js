@@ -79,3 +79,10 @@ export function propContact(t,actor,{rest,lift,reachAt,gripAt,liftAt,returnAt,re
  arm.pose['e'+side]=point(actor.pose['e'+side],arm.pose['e'+side],contact);
  return {...arm,prop:held?arm.hand:rest,held};
 }
+
+// Paint a world-side resting prop behind the foreground actor, and the
+// wrist-attached prop in front. Each gets exactly one draw call per frame.
+export function paintContactBeat(held,paintActor,paintProp){
+ if(held){paintActor();paintProp();}
+ else{paintProp();paintActor();}
+}

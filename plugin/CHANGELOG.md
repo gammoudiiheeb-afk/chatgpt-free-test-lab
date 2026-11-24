@@ -1,5 +1,7 @@
 # Release history (informational only)
 
+- **0.4.4 — Mission 004 correction:** an actor occludes the resting cup when crossing in front. The held cup still travels with the hand.
+
 - **0.4.3 — Mission 004:** grounded gait, seat support, reachable hand/prop contact, and clean landscape and portrait example renders. Preserves Camera V2, approved audio guards and earlier package history.
 
 This file is historical, not an operational instruction source. Follow the current master skill.

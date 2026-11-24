@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { groundedWalk, seatedBeat, handContact, propContact } from '../engine/acting-v1.js';
+import { groundedWalk, seatedBeat, handContact, propContact, paintContactBeat } from '../engine/acting-v1.js';
 import { POSES } from '../engine/rig2d.js';
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,`${a} != ${b}`);
 for(const dir of [-1,1]){
@@ -36,3 +36,9 @@ for(let i=0;i<=100;i++){
 }
 close(seatedBeat(1,{seatHeight:69}).hip[1],-69);
 console.log('PASS: mirrored gait, planted feet, seat support, grip continuity and unreachable contact refusal');
+
+for (const [held,expected] of [[false,['prop','actor']],[true,['actor','prop']]]){
+ const commands=[];
+ paintContactBeat(held,()=>commands.push('actor'),()=>commands.push('prop'));
+ assert.deepEqual(commands,expected,'resting and held props require a different layer order');
+}

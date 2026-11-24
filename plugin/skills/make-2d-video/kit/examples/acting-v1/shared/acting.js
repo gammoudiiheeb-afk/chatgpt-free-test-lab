@@ -1,7 +1,7 @@
 import { E, registerShot, linGrad, rr, seg, circle } from '/engine/core.js';
 import { drawFigure } from '/engine/rig2d.js';
 import { cameraLayer, createCameraPlan, sampleCamera } from '/engine/camera-v2.js';
-import { groundedWalk, seatedBeat, propContact, handContact } from '/engine/acting-v1.js';
+import { groundedWalk, seatedBeat, propContact, handContact, paintContactBeat } from '/engine/acting-v1.js';
 const WORLD={x:-1300,y:-1400,width:4200,height:3100};
 const floor=680, end=575, scale=1.33;
 const plan=createCameraPlan({world:WORLD,duration:12,mode:'pan',from:{x:340,y:493,height:600},to:{x:590,y:473,height:510},
@@ -41,10 +41,10 @@ function room(g,open){
 }
 registerShot('contact_beat',{draw(g,t){
  const cam=sampleCamera(plan,t,{width:E.W,height:E.H});
- let x=end,p,prop=cup,open=0;
+ let x=end,p,prop=cup,open=0,held=false;
  if(t<3){const a=groundedWalk(t,{from:320,to:end,duration:3,scale});x=a.x;p=a.pose;}
  else if(t<4.1)p=seatedBeat(t-3,{duration:1.1});
- else if(t<8.5){const a=propContact(t,{...actor,pose:seatedBeat(1)},{rest:cup,lift:cupUp,reachAt:4.2,gripAt:4.8,liftAt:5.55,returnAt:6.25,releaseAt:7.15,settleAt:7.9});p=a.pose;prop=a.prop;}
+ else if(t<8.5){const a=propContact(t,{...actor,pose:seatedBeat(1)},{rest:cup,lift:cupUp,reachAt:4.2,gripAt:4.8,liftAt:5.55,returnAt:6.25,releaseAt:7.15,settleAt:7.9});p=a.pose;prop=a.prop;held=a.held;}
  else p=seatedBeat(t-8.5,{duration:1.25,standUp:true});
  if(t>9.75){
    const a=groundedWalk(t-9.75,{from:end,to:684,duration:1.1,scale});x=a.x;p=a.pose;
@@ -60,9 +60,12 @@ registerShot('contact_beat',{draw(g,t){
  g.fillStyle='#183040';g.fillRect(0,0,E.W,E.H);
  cameraLayer(g,cam,1,g=>{
    room(g,open);
-   drawFigure(g,{x,y:floor,s:scale,pose:p,ink:'#ecf0ee',inkFar:'#8fb2c7',expr:'smile',
+   const paintActor=()=>drawFigure(g,{x,y:floor,s:scale,pose:p,ink:'#ecf0ee',inkFar:'#8fb2c7',expr:'smile',
      face:{eyes:'dot'},outfit:{top:'hoodie',color:'#3975aa',legs:'#b0c5cf'},rim:{color:'#ffd193',w:2}});
-   box(g,prop[0]-4,prop[1]-13,16,21,3,'#e8bd86');g.strokeStyle='#e8bd86';g.lineWidth=3;
-   g.beginPath();g.arc(prop[0]+12,prop[1]-4,5,-Math.PI/2,Math.PI/2);g.stroke();
+   const paintCup=()=>{
+     box(g,prop[0]-4,prop[1]-13,16,21,3,'#e8bd86');g.strokeStyle='#e8bd86';g.lineWidth=3;
+     g.beginPath();g.arc(prop[0]+12,prop[1]-4,5,-Math.PI/2,Math.PI/2);g.stroke();
+   };
+   paintContactBeat(held,paintActor,paintCup);
  });
 }});

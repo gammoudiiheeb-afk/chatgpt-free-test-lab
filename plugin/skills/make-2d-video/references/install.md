@@ -14,7 +14,7 @@ Keep only the current plugin active in the host. If the host retains multiple in
 - Review the plan without changing any files: `python "<new-kit>/tools/version_guard.py" plan --target "<studio>"`.
 - If the report has no `modified` or `unsafe` conflicts, explicitly apply: `python "<new-kit>/tools/version_guard.py" upgrade --target "<studio>" --apply`.
 - Do not force-overwrite user-modified managed files if the plan is blocked. Report the exact file paths to the user and wait for instructions; keep custom assets and video projects untouched.
-- Verify **all managed files** from the installed folder: `python tools/version_guard.py check` or `python tools/verify_kit.py` (inside `<studio>`). Require **PASS for the bundled release (0.4.3)** before any other tool runs. The equivalent Node command is `node tools/version_guard.mjs`.
+- Verify **all managed files** from the installed folder: `python tools/version_guard.py check` or `python tools/verify_kit.py` (inside `<studio>`). Require **PASS for the bundled release (0.4.4)** before any other tool runs. The equivalent Node command is `node tools/version_guard.mjs`.
 - This updater preserves `projects/`, user narration, and additional files. No broad `cp -r` or unverified bulk overwrite is permitted for an existing install.
 
 ## 3. Install dependencies

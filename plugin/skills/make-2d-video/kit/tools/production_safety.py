@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 SR = 48000
-VERSION = '0.4.3'
+VERSION = '0.4.4'
 EXCLUDED = {'build', 'out', '.git', 'node_modules', '__pycache__', '.version_guard_backups'}
 
 
