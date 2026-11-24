@@ -5,7 +5,14 @@ import { groundedWalk, seatedBeat, propContact, handContact } from '/engine/acti
 const WORLD={x:-1300,y:-1400,width:4200,height:3100};
 const floor=680, end=575, scale=1.33;
 const plan=createCameraPlan({world:WORLD,duration:12,mode:'pan',from:{x:340,y:493,height:600},to:{x:590,y:473,height:510},
- targets:[{id:'actor',keyframes:[{t:0,x:265,y:340,width:124,height:354},{t:3,x:496,y:326,width:148,height:366},{t:12,x:496,y:326,width:200,height:366}]}],
+ // The last composition includes the moving wrist and the whole door,
+ // not just an outdated box where the character was seated.
+ targets:[{id:'actor-and-active-contact',keyframes:[
+  {t:0,x:265,y:333,width:124,height:364},
+  {t:3,x:480,y:318,width:227,height:382},
+  {t:9.25,x:480,y:318,width:227,height:382},
+  {t:10.75,x:615,y:278,width:250,height:422},
+  {t:12,x:615,y:278,width:250,height:422}]}],
  safeArea:{left:.07,right:.07,top:.06,bottom:.07}});
 const box=(g,x,y,w,h,r,c)=>{rr(g,x,y,w,h,r);g.fillStyle=c;g.fill();};
 const sc=(x,y)=>[end+x*scale,floor+y*scale];
