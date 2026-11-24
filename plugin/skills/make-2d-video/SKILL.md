@@ -27,6 +27,7 @@ Use this release's bundled `kit/`, installed into a writable `aitrends-2d-studio
 | [style-bible.md](references/style-bible.md) | Visual identity, framing, colour, acting, aspect ratio |
 | [engine-api.md](references/engine-api.md) | Config, scene APIs, shot schema, visual and camera libraries |
 | [cinematic-camera.md](references/cinematic-camera.md) | World-space camera plans, targets, composition, deterministic movement and camera QC |
+| [procedural-visual-builder.md](references/procedural-visual-builder.md) | Assemble original sets and use the shared depth/occlusion rule |
 | [character-acting.md](references/character-acting.md) | Grounded walking, seat alignment and continuous hand/prop contact |
 | [visual-motion-api.md](references/visual-motion-api.md) | IK, moving props, tracking badges and shadows |
 | [spatial-2d-continuity.md](references/spatial-2d-continuity.md) | Connected spaces, windows, depth and spatial validation |

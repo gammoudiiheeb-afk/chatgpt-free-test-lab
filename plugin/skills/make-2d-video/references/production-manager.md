@@ -1,4 +1,4 @@
-# Production Manager — v0.4.4
+# Production Manager — v0.4.5
 
 The supported project commands enforce the approval state in `production/state.json`. Do not write it manually. Review copies live at `production/reviews/<review-id>/` and have SHA-256 hashes. Keep both directories when moving a project. `build/` and `out/` are generated scratch/delivery directories; `production/` is reserved workflow metadata, not a scene or audio asset source. Never import assets from these directories.
 
@@ -9,7 +9,7 @@ Use `P=projects/<slug>` below as a path placeholder, not a required shell variab
 | Command (`python tools/production_manager.py … --project P`) | Purpose |
 |---|---|
 | `init --batch-size 8` | Explicitly enroll an existing project that has no state; no imported approvals. New-project creation initializes it automatically. |
-| `migrate` | Upgrade existing v0.4.0 through v0.4.3 state after kit upgrade; archive old state, revalidate intake/storyboard, restart visual and downstream reviews. Idempotent for current state. |
+| `migrate` | Upgrade existing v0.4.0 through v0.4.4 state after kit upgrade; archive old state, revalidate intake/storyboard, restart visual and downstream reviews. Idempotent for current state. |
 | `status` | Revalidate approvals and show current stage, state, exact batch range and pending review/token. |
 | `begin` | Start or resume current stage; blocked while approval is pending. |
 | `submit` | Capture the current intake/storyboard or use current tool-generated review; returns exact review files and one-time approval token. |
@@ -59,7 +59,7 @@ Review output must be newly generated, decodable, and have required sample/frame
 
 ## Release migration
 
-Use `migrate` only for existing v0.4.0 through v0.4.3 state, after Version Guard upgrade. The command preserves sources and saved review files and archives the original state under `production/migrations/`. Intact approved intake and storyboard stages survive revalidation. Pending old tokens/in-flight attempts are revoked; visual and downstream reviews restart because the engine changed. Existing delivery is marked STALE. The command does not add V2 camera declarations or rewrite scene code. Other unknown state versions are rejected; never edit a release field manually.
+Use `migrate` only for existing v0.4.0 through v0.4.4 state, after Version Guard upgrade. The command preserves sources and saved review files and archives the original state under `production/migrations/`. Intact approved intake and storyboard stages survive revalidation. Pending old tokens/in-flight attempts are revoked; visual and downstream reviews restart because the engine changed. Existing delivery is marked STALE. The command does not add V2 camera declarations or rewrite scene code. Other unknown state versions are rejected; never edit a release field manually.
 
 ## Boundaries
 

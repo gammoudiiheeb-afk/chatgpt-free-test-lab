@@ -1,5 +1,7 @@
 # Release history (informational only)
 
+- **0.4.5 — Mission 005:** procedural visual builder, reusable depth compositing and interaction anchors, plus native proof renders in both aspects.
+
 - **0.4.4 — Mission 004 correction:** an actor occludes the resting cup when crossing in front. The held cup still travels with the hand.
 
 - **0.4.3 — Mission 004:** grounded gait, seat support, reachable hand/prop contact, and clean landscape and portrait example renders. Preserves Camera V2, approved audio guards and earlier package history.

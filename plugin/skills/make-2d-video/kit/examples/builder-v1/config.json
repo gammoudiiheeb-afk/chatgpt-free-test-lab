@@ -1,0 +1,18 @@
+{
+  "name": "builder-v1",
+  "title": "The seed archive",
+  "fps": 24,
+  "aspect": "16:9",
+  "resolution": "720p",
+  "style": "dusk",
+  "captions": false,
+  "bars": "none",
+  "fadeIn": 0,
+  "fadeOut": 0,
+  "music": {
+    "enabled": false
+  },
+  "sfx": {
+    "enabled": false
+  }
+}
