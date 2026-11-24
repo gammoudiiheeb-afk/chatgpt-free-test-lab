@@ -15,6 +15,8 @@ The repository is private. The original production assets remain preserved.
 - **Release artifacts:** the `.plugin` is uploaded only after all required
   checks pass. Logs and diagnostic evidence are uploaded on failure too.
 - **Operating guide and evidence:** [AITRENDS_REMOTE_DEVELOPMENT.md](docs/AITRENDS_REMOTE_DEVELOPMENT.md).
+- **Verified v0.4.2 delivery:** [Arabic Mission 003 report](docs/MISSION003_RELEASE_REPORT_AR.md),
+  with the exact tested commit, successful Actions run, HD previews and package checksum.
 
 Do not merge to main or start the next mission without the user's approval.
 Automated success does not approve cinematic quality or a user's production.

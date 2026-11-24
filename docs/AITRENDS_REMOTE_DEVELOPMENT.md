@@ -66,8 +66,19 @@ version adds the tested secure browser selection to the actual renderer,
 locked npm dependencies, stronger failure assertions and state migration from
 the candidate. The dedicated `aitrends-mission003.yml` workflow runs the current
 acceptance harness, including native landscape and portrait diagnostics.
-Mission acceptance is pending the exact source commit's successful Actions
-results and the user's review. Older v0.3.8 workflows do not certify this code.
+Technical acceptance passed on source commit
+`1283101bc1b35ad04a651c45a08f3d354ac7df40` in
+[Actions run 45479155925](https://github.com/gammoudiiheeb-afk/chatgpt-free-test-lab/actions/runs/45479155925).
+The run completed 58 Python test executions (52 unique methods), eight
+JavaScript suites, native 1280x720 and 720x1280 camera renders, complete media
+decoding and fresh-package validation. No Python test was skipped.
+Both videos contain 432 frames over 18 seconds at 24 fps. Per-frame camera
+coverage is complete; intentional reveal composition notices remain REVIEW.
+The diagnostic frames and shot boundaries were visually inspected after download.
+Mission 003 is awaiting the user's cinematic approval; Mission 004 has not
+started. See the [Arabic release report](MISSION003_RELEASE_REPORT_AR.md).
+Older v0.3.8 workflows do not certify this code. Documentation-only commits
+after the tested commit do not represent a new execution of the source tests.
 
 For Mission 003, retain the exact v0.4.0 plugin outside the current source tree
 as the upgrade fixture. Its SHA-256 is
