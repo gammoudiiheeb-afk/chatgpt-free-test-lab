@@ -25,12 +25,12 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const args = {}; { const a = process.argv.slice(2); for (let i = 0; i < a.length; i++) { if (a[i].startsWith('--')) { const k = a[i].slice(2); const v = a[i + 1] && !a[i + 1].startsWith('--') ? a[++i] : true; args[k] = v; } } }
 if (!args.project) { console.error('usage: node render.mjs --project projects/<name> [options]'); process.exit(1); }
 const PROJECT = path.resolve(args.project);
-// v0.4.2: block both previews and final renders on mixed/stale plugin payloads.
+// Version Guard: block both previews and final renders on mixed/stale plugin payloads.
 // Run before Playwright is imported or any project build directory is changed.
 const installedVersion = verifyRelease(ROOT);
 writeGuardReport(PROJECT, installedVersion);
 if (installedVersion.status !== 'PASS') {
-  console.error(`[Version Guard] BLOCKED: expected aiTrends 2D Studio v0.4.2; ${installedVersion.issues.length} managed file issue(s).`);
+  console.error(`[Version Guard] BLOCKED: invalid aiTrends 2D Studio release v${installedVersion.version}; ${installedVersion.issues.length} managed file issue(s).`);
   for (const issue of installedVersion.issues.slice(0, 12)) console.error(`  ${issue.path}: ${issue.reason}`);
   console.error('See out/version_guard.md. Refresh the studio with the bundled Version Guard installer; do not modify the plugin engine.');
   process.exit(3);
@@ -42,7 +42,7 @@ const full = !['batch-preview','review-preview','from','to','stills','sheet','st
 const receiptFile=path.join(BUILD,'render_receipt.json');
 const stateFile=path.join(BUILD,'render_preflight.json');
 const gateFile=path.join(DELIVERY,'render_safety.json');
-const gate=(status,details={})=>fs.writeFileSync(gateFile,JSON.stringify({release:'0.4.2',status,...details},null,2)+'\n');
+const gate=(status,details={})=>fs.writeFileSync(gateFile,JSON.stringify({release:installedVersion.version,status,...details},null,2)+'\n');
 const python=process.env.AITRENDS_PYTHON || (process.platform==='win32'?'python':'python3');
 function safety(action,extra=[]){
   const r=spawnSync(python,[path.join(ROOT,'tools','production_safety.py'),action,'--project',PROJECT,'--state',stateFile,...extra],{encoding:'utf8',maxBuffer:4*1024*1024});
@@ -82,7 +82,7 @@ if(full){
   fs.rmSync(receiptFile,{force:true});
   gate('IN_PROGRESS');
   const deliveryGate=path.join(DELIVERY,'delivery_safety.json');
-  if(fs.existsSync(deliveryGate))fs.writeFileSync(deliveryGate,JSON.stringify({release:'0.4.2',status:'STALE',note:'New full render started; previous delivery requires revalidation.'},null,2)+'\n');
+  if(fs.existsSync(deliveryGate))fs.writeFileSync(deliveryGate,JSON.stringify({release:installedVersion.version,status:'STALE',note:'New full render started; previous delivery requires revalidation.'},null,2)+'\n');
   try {
     if(args['skip-qc'])throw new Error('--skip-qc is preview-only; final render requires visual sampling');
     safety('preflight');
