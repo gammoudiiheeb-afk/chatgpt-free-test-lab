@@ -111,7 +111,9 @@ def main():
                     'scope': SCOPE, 'test_only': True, 'source': 'plugin/skills/make-2d-video/kit/examples/camera-v2',
                     'copied_source_sha256': sources, 'managed_config_sha256': sha256(EXAMPLE / 'config.json'),
                 })
-                config = {**original_config, 'aspect': '9:16',
+                # Managed batch previews use half resolution. A 1440p fixture
+                # therefore yields native 720x1280 review frames, not upscaling.
+                config = {**original_config, 'aspect': '9:16', 'resolution': '1440p',
                           'title': 'Mission 003 portrait CI fixture',
                           'voiceover': 'input/ci-synthetic-silence.wav'}
                 write_json(project / 'config.json', config)
@@ -189,7 +191,7 @@ def main():
         assert len(videos) == len(data['streams']) == 1
         stream = videos[0]
         assert stream['codec_name'] == 'h264' and stream['pix_fmt'] == 'yuv420p'
-        assert (stream['width'], stream['height']) == (360, 640)
+        assert (stream['width'], stream['height']) == (720, 1280)
         assert int(stream['nb_read_frames']) == int(stream['nb_frames']) == 432
         assert Fraction(stream['avg_frame_rate']) == Fraction(24)
         assert abs(float(stream['duration']) - 18) < .001

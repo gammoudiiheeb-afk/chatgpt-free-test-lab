@@ -156,7 +156,7 @@ class Acceptance:
         require(report.get("test_only") is True, "Portrait fixture must be identified as test-only")
         require((report.get("frames"), report.get("fps"), report.get("duration")) == (432, 24, 18),
                 "Portrait timing or frame coverage differs")
-        require((report.get("width"), report.get("height")) == (360, 640), "Portrait dimensions differ")
+        require((report.get("width"), report.get("height")) == (720, 1280), "Portrait dimensions differ")
         require(report.get("camera_status") in {"PASS", "REVIEW"}, "Portrait camera coverage failed")
         require(sha256((directory / "portrait.mp4").read_bytes()) == report.get("video_sha256"),
                 "Portrait video no longer matches its evidence")
@@ -261,7 +261,7 @@ class Acceptance:
             self.guard("before-render")
             self.run("native-camera-render", [
                 "node", "render.mjs", "--project", "examples/camera-v2", "--from", "0",
-                "--to", "18", "--scale", "0.3", "--workers", "1",
+                "--to", "18", "--scale", "1", "--workers", "1",
             ], timeout=1200)
             camera = read_json(project / "build/camera_quality.json")
             visual = read_json(project / "build/visual_quality.json")
@@ -307,7 +307,7 @@ class Acceptance:
             require(int(stream["nb_read_frames"]) == 432, "Native preview is missing frames")
             require(Fraction(stream["avg_frame_rate"]) == 24, "Native preview frame rate differs")
             require(abs(float(probe["format"]["duration"]) - 18) < 1 / 24, "Native preview duration differs")
-            require((stream["width"], stream["height"]) == (384, 216), "Landscape preview dimensions differ")
+            require((stream["width"], stream["height"]) == (1280, 720), "Landscape preview dimensions differ")
             require(stream["pix_fmt"] == "yuv420p", "Unexpected video pixel format")
             self.run("native-video-full-decode", ["ffmpeg", "-v", "error", "-xerror", "-i", video, "-f", "null", "-"])
             self.run("portrait-camera-render", [
@@ -395,7 +395,7 @@ class Acceptance:
                 f"JavaScript suites: {tests['javascript_suites']} passed.\n\n"
                 f"Native Chromium rendering: 432 frames, 18 seconds, 24 fps, "
                 f"{render['width']}x{render['height']}; full H.264 decoding passed.\n\n"
-                "Portrait rendering: 432 frames, 18 seconds, 24 fps, 360x640; "
+                "Portrait rendering: 432 frames, 18 seconds, 24 fps, 720x1280; "
                 "camera coverage, managed batch review and complete decoding passed.\n\n"
                 f"Camera evidence: {render['camera_status']}; all {render['required_shots']} required shots covered.\n\n"
                 f"Pixel QC: {render['pixel_qc_status']}; {render['pixel_samples']} samples reviewed.\n\n"

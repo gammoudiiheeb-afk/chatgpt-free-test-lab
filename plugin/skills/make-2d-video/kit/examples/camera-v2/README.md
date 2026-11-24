@@ -4,10 +4,10 @@ An 18-second silent technical demonstration using one persistent world and the o
 
 | Time | Shot | What to inspect |
 |---|---|---|
-| 0–3 s | Pan | Fixed pillars and plinths reveal the camera's movement. |
+| 0–3 s | Pan | The declared figure remains fully framed in either aspect; fixed landmarks reveal the camera's movement. |
 | 3–7 s | Follow | The figure advances in the world; the camera leaves space ahead. |
 | 7–10 s | Two subjects | Both full-body target boxes stay in the safe area when feasible. |
-| 10–14 s | Reveal | The beacon is already part of the set; the camera reveals it. Intentional crop uses `fit:false`. |
+| 10–14 s | Reveal | Begin on the complete pair and reveal the existing beacon; finish at the next dolly's exact starting pose. Intentional target entry uses `fit:false`. |
 | 14–18 s | Dolly | A smooth move ends on the beacon's declared core detail. |
 
 ## Run from the installed kit

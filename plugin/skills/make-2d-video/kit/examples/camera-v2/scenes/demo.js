@@ -12,7 +12,10 @@ const TARGET = { id:'beacon-core', box:{x:2420,y:430,width:120,height:120} };
 
 const pan = createCameraPlan({
   world:WORLD, duration:3, mode:'pan',
-  from:{x:200,y:620,height:760}, to:{x:900,y:620,height:760}, safeArea:SAFE,
+  // Keep the establishing subject inside both aspect ratios throughout the
+  // authored move; declaring its box also makes clipping a measurable error.
+  from:{x:330,y:620,height:900}, to:{x:530,y:620,height:900},
+  targets:[{id:'walker',box:bodyBox(450)}], safeArea:SAFE,
 });
 const follow = createCameraPlan({
   world:WORLD, duration:4, mode:'follow', height:650,
@@ -27,7 +30,9 @@ const two = createCameraPlan({
 });
 const reveal = createCameraPlan({
   world:WORLD, duration:4, mode:'reveal',
-  from:{x:1710,y:650,height:600}, to:{x:2340,y:575,height:1000},
+  // Begin with the complete pair, then land on the next shot's exact camera
+  // pose so the reveal-to-dolly transition has no framing jump.
+  from:{x:1785,y:610,height:1000}, to:{x:2480,y:490,height:900},
   // The beacon may be outside the opening frame. It already exists in the set.
   targets:[TARGET], fit:false, safeArea:SAFE,
 });
