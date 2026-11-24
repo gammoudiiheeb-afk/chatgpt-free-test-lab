@@ -1,0 +1,9 @@
+{
+  "kind":"flow", "title":"HOW A REACTION WORKS", "subtitle":"Structured data becomes a diagram",
+  "nodes":[
+    {"label":"SEE", "value":"Input"},
+    {"label":"THINK", "value":"Process"},
+    {"label":"MOVE", "value":"Action"}
+  ],
+  "footer":"No manual drawing required"
+}

@@ -1,0 +1,58 @@
+{
+  "duration": 12,
+  "shots": [
+    {
+      "id": "move_01",
+      "start": 0,
+      "end": 5,
+      "in": {
+        "type": "cut"
+      },
+      "space": {
+        "room": "home-bedroom",
+        "layoutId": "house-a-bedroom",
+        "roomChanges": [
+          {
+            "to": "home-hallway",
+            "mode": "follow"
+          }
+        ]
+      },
+      "line": "Actor leaves bedroom; the fixed doorway is revealed by camera-follow."
+    },
+    {
+      "id": "move_02",
+      "start": 5,
+      "end": 9,
+      "in": {
+        "type": "follow"
+      },
+      "space": {
+        "room": "home-hallway",
+        "layoutId": "house-a-hallway",
+        "transition": "follow",
+        "roomChanges": [
+          {
+            "to": "home-kitchen",
+            "mode": "follow"
+          }
+        ]
+      },
+      "line": "Actor crosses hallway into kitchen; no furniture spawn."
+    },
+    {
+      "id": "move_03",
+      "start": 9,
+      "end": 12,
+      "in": {
+        "type": "follow"
+      },
+      "space": {
+        "room": "home-kitchen",
+        "layoutId": "house-a-kitchen",
+        "transition": "follow"
+      },
+      "line": "Actor stops in kitchen in a continuous fixed world."
+    }
+  ]
+}

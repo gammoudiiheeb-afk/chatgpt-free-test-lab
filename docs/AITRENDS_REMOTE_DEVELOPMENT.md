@@ -61,15 +61,18 @@ updates do not constitute another test run. Artifacts have seven-day retention.
 ## Current mission
 
 Mission 002 v0.4.0 was approved by the user. Mission 003, Cinematic Camera V2,
-has a v0.4.1 release candidate in the prior project deliverables. Its source and
-complete acceptance pipeline still need to be imported on this development
-branch after readiness is verified. The v0.3.8 production workflows test older
-projects and cannot certify v0.4.1.
+continues as v0.4.2 in `plugin/`, based on the earlier v0.4.1 candidate. This
+version adds the tested secure browser selection to the actual renderer,
+locked npm dependencies, stronger failure assertions and state migration from
+the candidate. The dedicated `aitrends-mission003.yml` workflow runs the current
+acceptance harness, including native landscape and portrait diagnostics.
+Mission acceptance is pending the exact source commit's successful Actions
+results and the user's review. Older v0.3.8 workflows do not certify this code.
 
 For Mission 003, retain the exact v0.4.0 plugin outside the current source tree
 as the upgrade fixture. Its SHA-256 is
 `811062729c22d94e070dc5ccce7e01f9acb5d451aea1bd19d2e5ced512087897`.
-The current candidate's SHA-256 is
+The preserved earlier candidate's SHA-256 is
 `d1a40c7e8dc87667bc5e32d581801b52aed43ca0122bc42a7cb5026af8f9b45b`.
 
 ## Acceptance requirements

@@ -1,0 +1,18 @@
+{
+  "name": "aitrends-2d-studio",
+  "version": "0.4.2",
+  "description": "aiTrends 2D Studio 0.4.2 - deterministic world-aware Cinematic Camera V2, frame-level camera checks, staged approvals and guarded narration-preserving delivery.",
+  "author": {
+    "name": "aiTrends"
+  },
+  "keywords": [
+    "video",
+    "animation",
+    "faceless youtube",
+    "stick figure",
+    "explainer",
+    "whisper",
+    "three.js",
+    "motion graphics"
+  ]
+}

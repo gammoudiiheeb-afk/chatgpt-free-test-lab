@@ -1,0 +1,66 @@
+{
+  "title": "Cinematic Camera V2 — The Fixed Landmark",
+  "duration": 18,
+  "shots": [
+    {
+      "id": "camera_pan",
+      "start": 0,
+      "end": 3,
+      "line": "An authored pan establishes the fixed geometry.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      }
+    },
+    {
+      "id": "camera_follow",
+      "start": 3,
+      "end": 7,
+      "line": "Track the original figure through world space with look-room.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      }
+    },
+    {
+      "id": "camera_two",
+      "start": 7,
+      "end": 10,
+      "line": "Fit two subjects in either screen orientation.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      }
+    },
+    {
+      "id": "camera_reveal",
+      "start": 10,
+      "end": 14,
+      "line": "A continuous camera move reveals a landmark that was always present.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      }
+    },
+    {
+      "id": "camera_dolly",
+      "start": 14,
+      "end": 18,
+      "line": "Dolly in to an explicitly chosen detail without changing the set.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+name: aiTrends Mission 003 acceptance
+
+on:
+  push:
+    branches: ['aitrends/mission-003-camera-v2']
+    paths:
+      - 'plugin/**'
+      - 'baselines/**'
+      - 'scripts/aitrends_ci.py'
+      - 'scripts/aitrends_portrait.py'
+      - 'scripts/aitrends_refresh_release.py'
+      - '.github/workflows/aitrends-mission003.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aitrends-mission003-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      AITRENDS_BROWSER_CHANNEL: chrome
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install locked renderer and audio test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports/mission003/environment
+          test -x /opt/google/chrome/chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          python -m pip install numpy scipy
+          cd plugin/skills/make-2d-video/kit
+          npm ci --no-audit --no-fund --ignore-scripts
+          npx --no-install playwright install-deps chromium
+          cd "$GITHUB_WORKSPACE"
+          node --version > reports/mission003/environment/node.txt
+          python --version > reports/mission003/environment/python.txt
+          python -m pip freeze > reports/mission003/environment/python-packages.txt
+          /opt/google/chrome/chrome --version > reports/mission003/environment/chrome.txt
+          ffmpeg -version > reports/mission003/environment/ffmpeg.txt
+          npm ls --prefix plugin/skills/make-2d-video/kit --depth=0 > reports/mission003/environment/npm.txt
+      - name: Run regression and actual browser acceptance tests
+        run: python scripts/aitrends_ci.py tests
+      - name: Render and verify landscape and portrait camera previews
+        run: python scripts/aitrends_ci.py render
+      - name: Package only the verified plugin source
+        run: python scripts/aitrends_ci.py package
+      - name: Upload acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: aitrends-mission003-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/mission003/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload verified plugin package
+        if: success()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: aitrends-mission003-plugin-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

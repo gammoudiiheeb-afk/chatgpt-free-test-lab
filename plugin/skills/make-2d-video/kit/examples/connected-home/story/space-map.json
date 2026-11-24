@@ -1,0 +1,12 @@
+{
+  "schema":"aitrends.space-map.v1",
+  "rooms":[
+    {"id":"home-bedroom","location":"bedroom","layoutId":"house-a-bedroom","seed":7,"moodName":"interiorWarm","setPieces":[{"id":"bed","x":580,"y":770},{"id":"window","x":1500,"y":260}]},
+    {"id":"home-hallway","location":"hallway","layoutId":"house-a-hallway","seed":7,"moodName":"interiorWarm","setPieces":[{"id":"entry-table","x":1010,"y":760}]},
+    {"id":"home-kitchen","location":"kitchen","layoutId":"house-a-kitchen","seed":7,"moodName":"interiorWarm","setPieces":[{"id":"counter","x":400,"y":720},{"id":"window","x":1500,"y":260}]}
+  ],
+  "connections":[
+    {"id":"bed-to-hall","from":"home-bedroom","to":"home-hallway","type":"doorway"},
+    {"id":"hall-to-kitchen","from":"home-hallway","to":"home-kitchen","type":"doorway"}
+  ]
+}
