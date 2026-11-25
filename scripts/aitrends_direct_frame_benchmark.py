@@ -60,6 +60,7 @@ def measure(cmd, log, deadline):
     cpu = {}
     count = 0
     rendering = False
+    timed_out = False
     offset = 0
     with log.open("wb") as output, log.open("rb") as reader:
         proc = subprocess.Popen(cmd, cwd=KIT, stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
@@ -99,7 +100,8 @@ def measure(cmd, log, deadline):
                 if proc.poll() is not None:
                     break
                 if time.monotonic() >= deadline:
-                    raise TimeoutError("benchmark wall-clock deadline reached")
+                    timed_out = True
+                    break
                 time.sleep(INTERVAL)
         finally:
             if proc.poll() is None:
@@ -115,7 +117,7 @@ def measure(cmd, log, deadline):
                 except ProcessLookupError:
                     pass
                 proc.wait()
-    return {"exit_code": proc.returncode, "wall_ms": (time.monotonic()-start)*1000,
+    return {"exit_code": proc.returncode, "timed_out":timed_out, "wall_ms": (time.monotonic()-start)*1000,
             "rss_peak_bytes": peaks, "render_rss_peak_bytes": render_peaks,
             "sample_count": count, "sample_interval_ms": INTERVAL*1000,
             "ffmpeg_cpu_seconds_sampled_lower_bound": sum(cpu.values())/HZ}
@@ -155,10 +157,14 @@ def one(ratio, mode, number, deadline, validation=False):
         cmd += ["--input-hash"]
     info = measure(cmd,dest/"render.log",deadline)
     save(dest/"process.json",info)
-    assert info["exit_code"] == 0, f"{label}: render failed; see render.log"
     for name in ["frame_pipeline_profile.json","visual_quality.json","camera_quality.json"]:
-        shutil.copy2(build/name,dest/name)
-    shutil.copy2(project/"out/version_guard.json",dest/"version_guard.json")
+        if (build/name).is_file():
+            shutil.copy2(build/name,dest/name)
+    if (project/"out/version_guard.json").is_file():
+        shutil.copy2(project/"out/version_guard.json",dest/"version_guard.json")
+    if info["timed_out"]:
+        raise TimeoutError(f"{label}: benchmark wall-clock deadline reached; see partial process.json and render.log")
+    assert info["exit_code"] == 0, f"{label}: render failed; see render.log"
     assert json.loads((dest/"version_guard.json").read_text())["status"] == "PASS"
     q = json.loads((dest/"visual_quality.json").read_text())
     assert q["status"] in ("REVIEW","PARTIALLY_TESTED") and q["planned_samples"] == q["reviewed_samples"] > 0, q["status"]
@@ -233,26 +239,28 @@ def main():
     remaining=float(args.job_start.read_text().strip())+16*60-time.time()
     deadline=time.monotonic()+max(0,remaining)
     results=[]; validations=[]; failures=[]
-    try:
-        for n in range(1,4):
-            for ratio in SPECS:
-                prior=[r["wall_ms"]/1000 for r in results if r["ratio"]==ratio]
-                estimate=max(120,2.35*max(prior,default=55))
-                if deadline-time.monotonic()<estimate:
-                    raise TimeoutError("budget cannot safely accommodate another complete pair")
-                for mode in (("png","rgba") if n%2 else ("rgba","png")):
-                    results.append(one(ratio,mode,n,deadline))
-                save(OUT/"partial-summary.json",summarize(results,validations,failures))
-        # Untimed validation pair per aspect, with FFmpeg canonical RGBA hashes before H.264.
-        for ratio in SPECS:
-            prior=[r["wall_ms"]/1000 for r in results if r["ratio"]==ratio]
-            if deadline-time.monotonic()<max(125,2.6*max(prior,default=55)):
-                raise TimeoutError("budget cannot accommodate full input-pixel parity pair")
-            for mode in ("png","rgba"):
-                validations.append(one(ratio,mode,0,deadline,validation=True))
+    def run_pair(ratio, n, validation=False):
+        prior=[r["wall_ms"]/1000 for r in results if r["ratio"]==ratio]
+        estimate=max(125,2.6*max(prior,default=55)) if validation else max(120,2.35*max(prior,default=55))
+        if deadline-time.monotonic()<estimate:
+            raise TimeoutError(f"budget cannot safely accommodate {ratio} {'input-pixel parity' if validation else 'timed round '+str(n)} pair")
+        for mode in (("rgba","png") if not validation and n%2==0 else ("png","rgba")):
+            record=one(ratio,mode,n,deadline,validation=validation)
+            (validations if validation else results).append(record)
             save(OUT/"partial-summary.json",summarize(results,validations,failures))
+    try:
+        # Establish a timed pair in both aspects, then untimed input parity in both.
+        # Keep remaining timed repetitions independent of the extra hashing work.
+        for ratio in SPECS:
+            run_pair(ratio,1)
+        for ratio in SPECS:
+            run_pair(ratio,0,validation=True)
+        for n in (2,3):
+            for ratio in SPECS:
+                run_pair(ratio,n)
     except Exception as e:
-        failures.append(f"{type(e).__name__}: {e}")
+        details=e.output if isinstance(e,subprocess.CalledProcessError) else None
+        failures.append(f"{type(e).__name__}: {e}" + ("; output: "+str(details)[-2000:] if details else ""))
         print("BENCH_LIMIT_OR_FAILURE",failures[-1],flush=True)
     summary=summarize(results,validations,failures)
     save(OUT/"summary.json",summary)

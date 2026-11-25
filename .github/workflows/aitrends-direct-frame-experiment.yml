@@ -2,10 +2,12 @@ name: aiTrends v0.5.3 Direct Frame Pipeline A-B
 on:
   push:
     branches: ['aitrends/experiment-direct-frame-v053']
+    paths: ['.github/workflows/aitrends-direct-frame-experiment.yml']
 permissions:
   contents: read
 jobs:
   benchmark:
+    if: ${{ github.event.before == 'e2a0f036165f4993820977486c8d4dccce0b9737' && github.run_attempt == 1 }}
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     env:
@@ -16,13 +18,30 @@ jobs:
         run: date +%s > "$RUNNER_TEMP/direct-frame-job-start"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Verify immutable base
+        shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = bd5c0d6f2166ad409dc9526c3788904eaf79fab1
+          base=bd5c0d6f2166ad409dc9526c3788904eaf79fab1
+          experiment=e2a0f036165f4993820977486c8d4dccce0b9737
+          test "$GITHUB_REF" = refs/heads/aitrends/experiment-direct-frame-v053
+          test "$(git rev-parse --is-shallow-repository)" = false
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git cat-file -e "$base^{commit}"
+          git cat-file -e "$experiment^{commit}"
+          test "$(git rev-parse "$experiment^1")" = "$base"
+          test "$(git rev-parse HEAD^1)" = "$experiment"
+          git merge-base --is-ancestor "$base" HEAD
+          test "$(git rev-list --count "$base..HEAD")" = 2
+          git diff --exit-code "$experiment" HEAD -- plugin/
+          git show "$base:plugin/.claude-plugin/plugin.json" | python3 -c 'import json,sys; assert json.load(sys.stdin)["version"] == "0.5.3"'
+          python3 -c 'import json; assert json.load(open("plugin/.claude-plugin/plugin.json"))["version"] == "0.5.3"'
           mkdir -p direct-frame-evidence
           git rev-parse HEAD > direct-frame-evidence/SOURCE_COMMIT.txt
+          printf '%s\n' "$base" "$experiment" > direct-frame-evidence/BASE_AND_EXPERIMENT.txt
+          echo 'Immutable base and experiment ancestry: PASS'
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '22'
