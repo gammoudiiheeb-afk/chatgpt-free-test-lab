@@ -15,6 +15,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { pipeline } from 'node:stream/promises';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { performance } from 'node:perf_hooks';
 import { verifyRelease, writeGuardReport } from './tools/version_guard.mjs';
 import { writeVisualGapReport } from './tools/visual_gap_report.mjs';
 import { writeSpatialContinuityReport } from './tools/continuity_report.mjs';
@@ -39,6 +40,13 @@ console.log(`[Version Guard] v${installedVersion.version} PASS (${installedVersi
 const BUILD = path.join(PROJECT, 'build'); fs.mkdirSync(BUILD, { recursive: true });
 const DELIVERY = path.join(PROJECT,'out'); fs.mkdirSync(DELIVERY,{recursive:true});
 const full = !['batch-preview','review-preview','from','to','stills','sheet','styles','qc-only','debug','style'].some(k=>k in args) && (!('scale' in args) || Number(args.scale)===1);
+// Experimental transport is opt-in, restricted to bundled diagnostics.
+const FRAME_PIPELINE = args['frame-pipeline'] || 'png';
+const PROFILE = !!args['profile-render'];
+const INPUT_HASH = !!args['input-hash'];
+const profile = {schema:1, pipeline:FRAME_PIPELINE, input_hash_validation:INPUT_HASH, workers:[], render_ms:null, preflight_ms:null, qc_ms:null, concat_ms:null};
+const profileStart=performance.now();
+const frameTickets=new Map();
 const receiptFile=path.join(BUILD,'render_receipt.json');
 const stateFile=path.join(BUILD,'render_preflight.json');
 const gateFile=path.join(DELIVERY,'render_safety.json');
@@ -71,6 +79,9 @@ try {
   if(full&&args.out)throw new Error('Managed full render uses build/video_silent.mp4');
   production=manager('check',['--operation',operation]);
   if(production.example&&args.out)throw new Error('Bundled examples use build/ diagnostic output only');
+  if(!['png','rgba'].includes(FRAME_PIPELINE))throw new Error('Invalid --frame-pipeline; choose png or rgba');
+  if((FRAME_PIPELINE==='rgba'||INPUT_HASH)&&(!production.example||operation!=='diagnostic'||args.sheet||args.stills||args.styles||args['qc-only']||args.format==='jpeg'))throw new Error('Experimental RGBA/input hash allowed only for bundled PNG video diagnostics');
+  if(INPUT_HASH&&!PROFILE)throw new Error('--input-hash requires --profile-render');
   if(!production.example&&operation==='diagnostic'&&((!args['qc-only']&&!args.sheet)||args.out||args['skip-qc']||args.style||args.debug))throw new Error('Use --batch-preview or --review-preview for motion review');
   if(!production.example&&operation==='style'&&(['from','to','sheet','qc-only','debug','out','skip-qc','style'].some(k=>k in args)))throw new Error('Style review uses --styles or --stills with approved project config');
   if(operation==='batch'||operation==='preview'){
@@ -107,6 +118,30 @@ const bundledFiles=new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT
 function listScenes(dir, base) { let out = []; if (!fs.existsSync(dir)) return out; for (const f of fs.readdirSync(dir).sort()) { if(['.git','node_modules','__pycache__','.version_guard_backups'].includes(f))continue; const p = path.join(dir, f); if (fs.statSync(p).isDirectory()) out = out.concat(listScenes(p, `${base}/${f}`)); else if (f.endsWith('.js') && !f.startsWith('_')) out.push(`${base}/${f}`); } return out; }
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
+  if (url === '/__frame-binary') {
+    const key=req.headers['x-frame-ticket'];
+    const slot=typeof key==='string'?frameTickets.get(key):null;
+    const localOrigin='http://127.0.0.1:'+server.address().port;
+    if(FRAME_PIPELINE!=='rgba'||req.method!=='POST'||req.headers.origin!==localOrigin||
+       req.headers.host!=='127.0.0.1:'+server.address().port||!slot||slot.claimed||
+       req.headers['content-type']!=='application/octet-stream'||Number(req.headers['content-length'])!==slot.size){
+      res.writeHead(400,{'Connection':'close'});res.end('invalid frame request');req.resume();return;
+    }
+    slot.claimed=true;
+    const receivedStart=performance.now(),buf=Buffer.allocUnsafe(slot.size);let offset=0,invalid=false;
+    req.on('data',chunk=>{
+      if(invalid)return;
+      if(offset+chunk.length>slot.size){invalid=true;return;}
+      chunk.copy(buf,offset);offset+=chunk.length;
+    });
+    req.on('error',()=>{invalid=true;});
+    req.on('end',()=>{
+      if(invalid||offset!==slot.size||frameTickets.get(key)!==slot){res.writeHead(400);res.end('invalid frame length');return;}
+      slot.buffer=buf;slot.receive_ms=performance.now()-receivedStart;
+      res.writeHead(204,{'Cache-Control':'no-store'});res.end();
+    });
+    return;
+  }
   if (url === '/__manifest') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(listScenes(path.join(PROJECT, 'scenes'), '/project/scenes'))); }
   const base = url.startsWith('/project/') ? PROJECT : ROOT;
   const p = path.resolve(base, '.' + (url.startsWith('/project/') ? url.slice(8) : url));
@@ -179,10 +214,39 @@ async function assertPage(page,frame=null){
   const fatal=cameraIssues.filter(i=>i.severity==='error');
   if(fatal.length)throw new Error('Camera framing failure: '+fatal.slice(0,5).map(i=>`${i.shot_id}: ${i.code}: ${i.message}`).join('; '));
 }
-const shot = async (page,f,strict=false)=>{
-  await page.evaluate(i=>window.renderFrame(i),f);
-  await assertPage(page,f);
-  return page.screenshot({type:FORMAT,...(FORMAT==='jpeg'?{quality:94}:{})});
+const shot = async (page,f,strict=false,m=null,dimensions=null)=>{
+  let t=performance.now();
+  if(m){
+    const draw=await page.evaluate(i=>{const start=performance.now();window.renderFrame(i);return performance.now()-start;},f);
+    m.draw_js_ms+=draw;m.draw_rpc_ms+=performance.now()-t;
+  }else await page.evaluate(i=>window.renderFrame(i),f);
+  t=performance.now();await assertPage(page,f);
+  if(m)m.assert_ms+=performance.now()-t;
+  t=performance.now();
+  if(!dimensions||FRAME_PIPELINE==='png'){
+    const image=await page.screenshot({type:FORMAT,...(FORMAT==='jpeg'?{quality:94}:{})});
+    if(m){m.capture_transport_ms+=performance.now()-t;m.bytes+=image.length;}
+    return image;
+  }
+  const [width,height]=dimensions,key=randomUUID(),slot={size:width*height*4,claimed:false,buffer:null,receive_ms:0};
+  if(!Number.isSafeInteger(slot.size)||slot.size<=0||slot.size>64*1024*1024)throw new Error('Invalid raw frame size');
+  frameTickets.set(key,slot);
+  try{
+    const timings=await page.evaluate(async ({width,height,key})=>{
+      const c=document.getElementById('main'),r=c.getBoundingClientRect();
+      if(c.width!==width||c.height!==height||r.x!==0||r.y!==0||r.width!==width||r.height!==height||innerWidth!==width||innerHeight!==height||devicePixelRatio!==1)throw new Error('Canvas and screenshot viewport differ');
+      const start=performance.now(),rgba=c.getContext('2d').getImageData(0,0,width,height).data;
+      // A screenshot composites transparent pixels onto the document. Fail closed instead of changing the picture.
+      for(let i=3;i<rgba.length;i+=4)if(rgba[i]!==255)throw new Error('Nonopaque canvas: RGBA parity not established');
+      const capture_ms=performance.now()-start,tx=performance.now();
+      const response=await fetch('/__frame-binary',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Frame-Ticket':key},body:rgba,signal:AbortSignal.timeout(30000),cache:'no-store'});
+      if(!response.ok)throw new Error('Binary frame upload failed: '+response.status);
+      return {capture_ms,transport_ms:performance.now()-tx};
+    },{width,height,key});
+    if(!slot.buffer||slot.buffer.length!==slot.size)throw new Error('Missing or incomplete binary frame');
+    if(m){m.capture_transport_ms+=performance.now()-t;m.raw_readback_ms+=timings.capture_ms;m.http_roundtrip_ms+=timings.transport_ms;m.http_receive_ms+=slot.receive_ms;m.bytes+=slot.buffer.length;}
+    return slot.buffer;
+  }finally{frameTickets.delete(key);}
 };
 function childDone(child,label){
   return new Promise((resolve,reject)=>{child.once('error',reject);child.once('close',(code,signal)=>code===0?resolve():reject(new Error(`${label} failed (${code??signal})`)));});
@@ -200,7 +264,7 @@ const fmtT = s => `${Math.floor(s / 60)}m${String(Math.round(s % 60)).padStart(2
 
 async function renderVideo() {
   cameraScope='motion';
-  let b0; let total; const fps=FPS;
+  let b0; let total; const fps=FPS;const preflightStart=performance.now();
   try{
     b0=await chromium.launch(LAUNCH);const p0=await openPlayer(b0);
     total=await p0.evaluate('window.TOTAL_FRAMES');shotStatus=await p0.evaluate('window.SHOT_LIST');
@@ -209,7 +273,7 @@ async function renderVideo() {
     const requiredMissing=operation==='batch'?missing.filter(s=>production.shots.includes(s.id)):missing;
     if((full||strictReview)&&requiredMissing.length)throw new Error('Missing registered shots: '+requiredMissing.map(s=>s.id).join(', '));
     await assertPage(p0);
-  }finally{if(b0)await b0.close();}
+  }finally{if(b0)await b0.close();if(PROFILE)profile.preflight_ms=performance.now()-preflightStart;}
   const f0=Math.max(0,Math.ceil((+args.from||0)*fps)),f1=Math.min(total,'to' in args?Math.ceil(+args.to*fps):total);
   if(!Number.isInteger(f0)||!Number.isInteger(f1)||f1<=f0)throw new Error('Empty or invalid render frame range');
   cameraRange=[f0,f1];
@@ -217,24 +281,37 @@ async function renderVideo() {
   if(!Number.isInteger(requested)||requested<1)throw new Error('Invalid worker count');
   const W=Math.min(requested,Math.ceil((f1-f0)/24));
   const partsDir=fs.mkdtempSync(path.join(BUILD,'parts-'));
-  const chunk=Math.ceil((f1-f0)/W);let done=0;const t0=Date.now();
+  const chunk=Math.ceil((f1-f0)/W);let done=0;const t0=Date.now(),renderStart=performance.now();
+  if(PROFILE)Object.assign(profile,{fps,first_frame:f0,end_frame:f1,worker_count:W});
   console.log(`Rendering ${f1-f0} frames with ${W} worker(s)`);
   async function work(k){
     const a=f0+k*chunk,b=Math.min(f1,a+chunk);if(a>=b)return null;
     let browser,ff,completion;
+    const m=PROFILE?{worker:k,first:a,end:b,frames:0,bytes:0,draw_js_ms:0,draw_rpc_ms:0,assert_ms:0,capture_transport_ms:0,raw_readback_ms:0,http_roundtrip_ms:0,http_receive_ms:0,pipe_wait_ms:0}:null;
+    if(m)profile.workers[k]=m;
     try{
+      const boot=performance.now();
       browser=await chromium.launch(LAUNCH);const page=await openPlayer(browser);await assertPage(page);
-      const out=path.join(partsDir,`part_${String(k).padStart(3,'0')}.mp4`);
-      ff=spawn('ffmpeg',['-y','-v','error','-xerror','-f','image2pipe','-framerate',String(fps),'-i','-','-c:v','libx264','-preset',args.preset||'medium','-crf',String(args.crf||18),'-pix_fmt','yuv420p','-r',String(fps),out],{stdio:['pipe','inherit','inherit']});
+      const dimensions=FRAME_PIPELINE==='rgba'?await page.evaluate('window.OUT'):null;
+      if(m){m.browser_boot_ms=performance.now()-boot;m.browser_version=browser.version();}
+      const out=path.join(partsDir,`part_${String(k).padStart(3,'0')}.mp4`),hashFile=out+'.framemd5';
+      const input=dimensions?['-f','rawvideo','-pixel_format','rgba','-video_size',dimensions.join('x'),'-framerate',String(fps)]:['-f','image2pipe','-framerate',String(fps)];
+      const extra=INPUT_HASH?['-map','0:v:0','-c:v','rawvideo','-pix_fmt','rgba','-threads','1','-f','framemd5',hashFile]:[];
+      const encStart=performance.now();
+      ff=spawn('ffmpeg',['-y','-v','error','-xerror',...input,'-i','-','-c:v','libx264','-preset',args.preset||'medium','-crf',String(args.crf||18),'-pix_fmt','yuv420p','-r',String(fps),out,...extra],{stdio:['pipe','inherit','inherit']});
       completion=childDone(ff,'Frame encoder');completion.catch(()=>{});
       await pipeline((async function*(){
         for(let f=a;f<b;f++){
-          const img=await shot(page,f,true);done++;
+          const img=await shot(page,f,true,m,dimensions);done++;if(m)m.frames++;
           if(done%48===0)console.log(`  ${done}/${f1-f0} frames`);
-          yield img;
+          const pushStart=performance.now();yield img;
+          if(m)m.pipe_wait_ms+=performance.now()-pushStart;
         }
       })(),ff.stdin);
-      await completion;await assertPage(page);await collectVisualNotes(page);return out;
+      const drained=performance.now();await completion;
+      if(m){m.encoder_lifetime_ms=performance.now()-encStart;m.encoder_tail_ms=performance.now()-drained;
+        if(INPUT_HASH)m.input_hashes=fs.readFileSync(hashFile,'utf8').split('\n').filter(l=>l.trim()&&!l.startsWith('#')).map(l=>l.split(',').at(-1).trim());}
+      await assertPage(page);await collectVisualNotes(page);return out;
     }finally{if(ff&&ff.exitCode===null){ff.kill();await completion?.catch(()=>{});}if(browser)await browser.close();}
   }
   try{
@@ -244,8 +321,10 @@ async function renderVideo() {
     const list=path.join(partsDir,'list.txt');fs.writeFileSync(list,parts.map(p=>`file '${path.basename(p)}'`).join('\n'));
     targetVideo=outputPath();fs.mkdirSync(path.dirname(targetVideo),{recursive:true});
     pendingVideo=path.join(path.dirname(targetVideo),`.unverified-${randomUUID()}.mp4`);
+    const concatStart=performance.now();
     await childDone(spawn('ffmpeg',['-y','-v','error','-xerror','-f','concat','-safe','0','-i',list,'-c','copy','-movflags','+faststart',pendingVideo],{stdio:'inherit'}),'Concat');
     if(done!==f1-f0)throw new Error('Incomplete frame production');
+    if(PROFILE){profile.concat_ms=performance.now()-concatStart;profile.render_ms=performance.now()-renderStart;profile.frames=done;}
     console.log(`Rendered candidate (${fmtT((Date.now()-t0)/1000)})`);
   }finally{fs.rmSync(partsDir,{recursive:true,force:true});}
 }
@@ -326,7 +405,7 @@ try {
   if(args['qc-only']){await renderQualityQC('qc-only');renderOk=true;}
   else if (args.sheet || args.stills || args.styles){await renderStills();renderOk=true;}
   else {await renderVideo();renderOk=true;}
-  if(renderOk&&operation!=='style'&&!args['qc-only']&&!args['skip-qc'])await renderQualityQC(args.sheet?'contact-sheet':(args.stills||args.styles)?'stills':'video');
+  if(renderOk&&operation!=='style'&&!args['qc-only']&&!args['skip-qc']){const qcStart=performance.now();await renderQualityQC(args.sheet?'contact-sheet':(args.stills||args.styles)?'stills':'video');if(PROFILE)profile.qc_ms=performance.now()-qcStart;}
   if(!production.example){
     manager('verify');
     if(strictReview&&(!qualityReport||!['REVIEW','PARTIALLY_TESTED'].includes(qualityReport.status)||!qualityReport.planned_samples||qualityReport.reviewed_samples!==qualityReport.planned_samples))throw new Error('Managed preview QC incomplete');
@@ -369,5 +448,6 @@ finally {
   for (const file of [gap.md, gap.json, ...(continuity ? [continuity.md, continuity.json] : [])]) fs.copyFileSync(file, path.join(delivery, path.basename(file)));
   console.log(`[visual library] ${gap.total} missing asset type(s). Separate reports: ${delivery}/missing_visual_assets.md and .json`);
   fs.rmSync(pmFile,{force:true});
+  if(PROFILE){profile.process_ms=performance.now()-profileStart;profile.exit_code=process.exitCode||0;fs.writeFileSync(path.join(BUILD,'frame_pipeline_profile.json'),JSON.stringify(profile,null,2)+'\n');}
   server.close();
 }

@@ -129,7 +129,7 @@
     "package-lock.json": "0aa7d7eb49f0b926a4d5179f552bd6b30583e720322b23ad7a5ed434854b3f75",
     "package.json": "50dc5bc63022a17ecae788502801235cf8bfcf02f4e464cd0212686fbbe954ac",
     "player.html": "bcec243e446e9aca1c19ff48e1969bef467813882aa74ea8dbf00a27eb9f2654",
-    "render.mjs": "4b3b74e972de35e849dda8881aee0811d782107751848d3211935f2fe3ea7ae1",
+    "render.mjs": "c408db4d65567990e3cb65e13cfa1f2f0c1a711094fe12306ca7c562158ad356",
     "tools/beats.py": "eec7ba64b662cf2c971daf5ac9dcfbe4ef24f1673bbf1e707e7050d9694da687",
     "tools/camera_quality.mjs": "8bf1e7180b23ea63e2bc0eebc19bb891bc53f4a90a39a46ddd02b13a786f93f1",
     "tools/check_director.mjs": "f70cb9fe56e6703e63d64e08670f31b080ef905776cc077e47dd6aee1ccceb3c",

@@ -1,0 +1,64 @@
+name: aiTrends v0.5.3 Direct Frame Pipeline A-B
+on:
+  push:
+    branches: ['aitrends/experiment-direct-frame-v053']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      AITRENDS_BROWSER_CHANNEL: chrome
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Start one bounded benchmark
+        run: date +%s > "$RUNNER_TEMP/direct-frame-job-start"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify immutable base
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = bd5c0d6f2166ad409dc9526c3788904eaf79fab1
+          mkdir -p direct-frame-evidence
+          git rev-parse HEAD > direct-frame-evidence/SOURCE_COMMIT.txt
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install same runtime and preserve existing guards
+        working-directory: plugin/skills/make-2d-video/kit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install numpy scipy
+          test -x /opt/google/chrome/chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install-deps chromium
+          { node --version; npm --version; python --version; /opt/google/chrome/chrome --version; ffmpeg -version; ffprobe -version; npm ls --depth=0; python -m pip freeze; } > "$GITHUB_WORKSPACE/direct-frame-evidence/runtime.txt"
+          node --check render.mjs
+          python -m py_compile "$GITHUB_WORKSPACE/scripts/aitrends_direct_frame_benchmark.py"
+          node tools/version_guard.mjs
+          python -m unittest discover -s tools -p 'test_*.py'
+          for test in tools/test_*.mjs; do node "$test"; done
+      - name: Same runner, silent A-B renders with profiling and parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/aitrends_direct_frame_benchmark.py --job-start "$RUNNER_TEMP/direct-frame-job-start"
+      - name: Upload results even when the benchmark is inconclusive
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: aitrends-direct-frame-v053-evidence
+          path: direct-frame-evidence/
+          if-no-files-found: warn
+          retention-days: 7
