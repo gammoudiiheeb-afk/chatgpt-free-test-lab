@@ -1,12 +1,12 @@
 {
   "schema": "if-invers.top-subtitles-request.v1",
   "phase": "render",
-  "stage": "preview",
+  "stage": "final",
   "source_checkpoint": {
-    "artifact_name": "if-invers-tomorrow-top-subtitles-project-45638255755-1",
-    "file_name": "if-invers-tomorrow-short-top-subtitles-sound.zip",
-    "sha256": "e10fa811df31ca559ad4f6c27a47849e25ba67a676a021ed536fbf6437694249",
-    "run_id": 45638255755
+    "artifact_name": "if-invers-tomorrow-top-subtitles-project-45638637205-1",
+    "file_name": "if-invers-tomorrow-short-top-subtitles-preview.zip",
+    "sha256": "c9e3f94f89921742f055303db2dfded2e804debd2b61fd0e632435752d5fbbc9",
+    "run_id": 45638637205
   },
   "owner_authorization": {
     "date": "2026-11-25",
@@ -32,23 +32,20 @@
     ]
   },
   "director_review": {
-    "stage": "sound",
-    "review_id": "c175535db5b74bd1a0d3c60cd3c322fa",
+    "stage": "preview",
+    "review_id": "2eaed5ee752447518beb639554a414d8",
     "decision": "ACCEPTED_AFTER_INSPECTION",
     "review_files_sha256": {
-      "build/mix.wav": "acb85ec5e7ba4ad95d244583df87be0603909ab74b0f79b143cea6b0246bd211",
-      "build/voice_full.wav": "79a6d2ba083f0f6623337d54a16552048e5f4cb514e9209ec537814d50a47719",
-      "out/audio_timing_qc.json": "b7120ecfe059524b7c5d5a4315fea7654f10529f536429598f81e99aca8aa414",
-      "out/audio_timing_qc.md": "82f9f15e08bd6c63ca52f9f18dd20c1bc63833be5afd584a571330c17f268edb",
-      "out/missing_sound_assets.md": "891afd6247fd8c79b2fa44820c59652dae4d229c671a8a87caf9e0dc776ce23d",
-      "out/missing_sound_assets.json": "9c0b2b8a0d0279dd92d4d92e517a3b21c206bda4d2fb2293876305153576a939"
+      "build/review_preview.mp4": "fcb35d1aaa1d17776ed067a145f5ab5480b6452b6449417b7001d0d57c2b8cd8",
+      "build/visual_quality.json": "0e5e95cd272e555007b563118e581bce4a154306bbc0be429b46c9bfbc26a5bb"
     },
-    "scope": "Root inspected the actual saved sound review hashes, complete decoded narration preservation, independent native-processing PCM equality and ten waveform timing windows. Objective audio fidelity/timing review only; no perceptual listening or continuous A/V playback is claimed.",
+    "scope": "Root inspected all94selected actual full-preview MP4frames across six contact sheets spanning all21shots and allthreeparts, plus the actual media/audio/preservation reports. Independent audio reviewer verified exact review media and objective decoded AAC/timestamp evidence. Sampled visual inspection and objective audio alignment only; no continuous playback or perceptual listening is claimed.",
     "findings": [
-      "Saved lossless narration is sample-for-sample equal to the complete58.4s original, with unchanged original and122-word timeline hashes.",
-      "Actual master matches independently reproduced unchanged native processing exactly across2,804,000stereo frames, zero differing samples; all ten raw and residual alignment windows have zero lag.",
-      "Only800zero-padding samples extend the58.4s narration to the58.416667s picture boundary. Original finalspokenword and450ms tail are retained.",
-      "All six exact savedreviewfiles match their receipt hashes; no missing audio assets, music or addedSFX. Native perceptualchecks remainNOT_TESTED; full encoded A/V timing will be checked after next native preview."
+      "All three parts appear in original story order with top captions; no old bottom subtitles or important face/phone/controls occlusion in inspected frames. EARLIER and phone-text-only reveals remain clear.",
+      "All1402frames decode at24fps, frame timestamps are continuous, both audio/video start at0; camera coveragePASS and63native pixel samples pass.",
+      "Complete58.4s original recording and122-word timeline remain preserved. All ten decodedAAC-vs-approved-master windows have zero measured samplelag, including both part boundaries and final phrase.",
+      "AAC correlations range0.99399754–0.99983451; full original450ms endingtail is retained. Approved native master matches independentexpected processing exactly across allsamples.",
+      "All52protectedproject/reviewfiles remain unchanged. Final must be a fresh native1080x1920 render with the exactapprovedmaster, not a scaled preview."
     ],
     "user_authorization_basis": "Latest user explicitly requested complete export after assistant review, with no YouTube publication."
   }
