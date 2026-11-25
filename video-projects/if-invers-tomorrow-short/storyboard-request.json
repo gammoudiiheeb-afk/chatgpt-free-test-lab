@@ -1,0 +1,18 @@
+{
+  "schema": "if-invers.storyboard-request.v1",
+  "phase": "align",
+  "source_checkpoint": {
+    "run_id": 45581302507,
+    "artifact_name": "if-invers-tomorrow-intake-project-45581302507-1",
+    "file_name": "if-invers-tomorrow-short-intake.zip",
+    "sha256": "559835040db15951a6200c2acec1d5e294c8d726302afe311d72c45f0becc1b6"
+  },
+  "owner_approval": {
+    "stage": "intake",
+    "approved_review_id": "f5ffe4f9eddc4e93b3473af4de7d86cd",
+    "date": "2026-11-25",
+    "message": "موافق على الإعداد، ابدأ الستوريبورد"
+  },
+  "model": "small",
+  "language": "en"
+}

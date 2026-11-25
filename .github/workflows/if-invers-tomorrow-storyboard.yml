@@ -1,0 +1,65 @@
+name: If Invers — Tomorrow Short storyboard
+
+on:
+  push:
+    branches: ['if-invers/tomorrow-short-v051']
+    paths:
+      - '.github/workflows/if-invers-tomorrow-storyboard.yml'
+      - 'scripts/if_invers_tomorrow_storyboard.py'
+      - 'video-projects/if-invers-tomorrow-short/storyboard-request.json'
+      - 'video-projects/if-invers-tomorrow-short/storyboard/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: if-invers-tomorrow-short-storyboard-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  storyboard:
+    if: github.ref == 'refs/heads/if-invers/tomorrow-short-v051'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONUNBUFFERED: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install narration-alignment dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v gh
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          python -m pip install numpy scipy faster-whisper
+      - name: Restore the exact checkpoint and perform the requested storyboard work
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/if_invers_tomorrow_storyboard.py
+      - name: Upload storyboard evidence without approval tokens
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: if-invers-tomorrow-storyboard-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/if-invers-tomorrow-storyboard/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Upload complete project checkpoint for owner review and continuation
+        if: success()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: if-invers-tomorrow-storyboard-project-${{ github.run_id }}-${{ github.run_attempt }}
+          path: work/storyboard-checkpoints/*.zip
+          if-no-files-found: error
+          retention-days: 30
