@@ -8,10 +8,13 @@ import argparse
 import hashlib
 import json
 import subprocess
+import tempfile
 from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
+from scipy import signal
+from scipy.io import wavfile
 
 RATE = 48000
 VOICE_SHA = "8e818922c2edc5ee68458b8bcc56044a823bfcfaa6a05b305b17dfaa66351905"
@@ -89,6 +92,41 @@ def probe(path):
     return json.loads(invoke(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)]))
 
 
+def expected_native_master(original, config, scratch):
+    """Independently reproduce the verified v0.5.1 voice-only mastering chain.
+
+    These are analysis files outside the project. The delivered master is never
+    replaced. Complete decoded PCM equality tests the actual native output.
+    """
+    scratch = Path(scratch)
+    scratch.mkdir(parents=True, exist_ok=True)
+    padded = np.pad(original, ((0, MASTER_SAMPLES - len(original)), (0, 0)))
+    sos = signal.butter(2, 25, btype="lowpass", fs=RATE, output="sos")
+    low = signal.sosfilt(sos, padded, axis=0).astype(np.float32)
+    mixed = padded - low
+    peak = float(np.abs(mixed).max())
+    softclip = peak > .95
+    if softclip:
+        mixed = np.tanh(mixed / peak * 1.2) / np.tanh(1.2) * .95
+    loudnorm = f"loudnorm=I={config.get('loudness', -14)}:TP=-1.5:LRA=11"
+    with tempfile.TemporaryDirectory(prefix="expected-native-master-", dir=scratch) as folder:
+        raw, mastered = Path(folder) / "raw.wav", Path(folder) / "master.wav"
+        wavfile.write(raw, RATE, (np.clip(mixed, -1, 1) * 32767).astype(np.int16))
+        invoke(["ffmpeg", "-nostdin", "-y", "-v", "error", "-xerror", "-i", str(raw),
+                "-af", loudnorm, "-ar", str(RATE), str(mastered)])
+        expected = decoded(mastered)
+    description = {"runtime_chain": "aiTrends 0.5.1 original-voice-only mastering",
+        "steps": ["Preserve original decoded 48kHz stereo PCM and zero-pad to the frame-aligned sample count.",
+                  "Subtract a second-order causal Butterworth lowpass at25Hz using float32 sosfilt output.",
+                  "Apply the native tanh soft clip only when the pre-master peak exceeds0.95.",
+                  "Quantize to PCM16 with clip(-1,1), multiply32767 and int16 conversion.",
+                  "Run native single-pass FFmpeg loudnorm and return to48kHz PCM16."],
+        "pre_softclip_peak": peak, "softclip_triggered": softclip,
+        "loudnorm_filter": loudnorm, "expected_samples": len(expected),
+        "expected_decoded_pcm_sha256": hashlib.sha256(expected.tobytes()).hexdigest()}
+    return expected, description
+
+
 def listening_excerpts(source, report_path, stage):
     excerpt_dir = Path(report_path).resolve().parent / "listening-excerpts"
     excerpt_dir.mkdir(parents=True, exist_ok=True)
@@ -138,12 +176,28 @@ def audit(a, result):
     if len(master) != MASTER_SAMPLES:
         raise ValueError("Approved master is not the exact frame-aligned duration")
     before_mux = alignments(original, master)
-    if any(abs(v["lag_samples"]) > 48 or v["correlation"] < .97 for v in before_mux):
-        raise ValueError("Master differs in timing from original narration")
     result["master"] = {"sha256": digest(a.master), "samples": len(master),
                         "duration_seconds": len(master) / RATE,
                         "picture_extension_samples": MASTER_SAMPLES - VOICE_SAMPLES,
-                        "source_alignment_windows": before_mux}
+                        "source_alignment_windows": before_mux,
+                        "raw_waveform_note": "Raw correlation can change with native filtering and dynamic loudness normalization; timing lag remains checked separately."}
+    if any(abs(v["lag_samples"]) > 48 for v in before_mux):
+        raise ValueError("Master has a temporal offset from original narration")
+    expected, chain = expected_native_master(original, config, Path(a.report).resolve().parent)
+    if expected.shape != master.shape:
+        raise ValueError("Expected native master sample coverage differs from actual master")
+    difference = expected - master
+    exact = bool(np.array_equal(expected, master))
+    expected_windows = alignments(expected, master)
+    result["master"]["expected_native_processing"] = {**chain,
+        "actual_decoded_pcm_sha256": hashlib.sha256(master.tobytes()).hexdigest(),
+        "exact_decoded_pcm": exact,
+        "different_sample_values": int(np.count_nonzero(difference)),
+        "different_stereo_frames": int(np.count_nonzero(np.any(difference != 0, axis=1))),
+        "maximum_absolute_error": float(np.abs(difference).max()),
+        "alignment_windows": expected_windows}
+    if not exact or any(v["lag_samples"] != 0 for v in expected_windows):
+        raise ValueError("Actual master does not exactly match independently reproduced native processing")
     result["stage"] = "sound" if not a.video else ("preview" if a.expected_width == 540 else "final")
     if not a.video:
         result["media_timing_verified"] = False
@@ -217,6 +271,7 @@ def main():
               "perceptual_playback_review": "NOT_TESTED",
               "limitations": ["Word timing is preserved from the existing ASR timeline; this does not re-align or certify ASR accuracy.",
                               "Waveform timing and presentation timestamps do not certify perceived acting or lip synchronization.",
+                              "Native mastering changes the raw waveform; exact independently reconstructed native PCM is the mastering-fidelity gate.",
                               "The AAC waveform can differ slightly from its approved PCM master due to encoding."]}
     try:
         audit(a, result)
