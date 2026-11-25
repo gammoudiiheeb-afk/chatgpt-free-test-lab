@@ -28,6 +28,7 @@ Use this release's bundled `kit/`, installed into a writable `aitrends-2d-studio
 | [engine-api.md](references/engine-api.md) | Config, scene APIs, shot schema, visual and camera libraries |
 | [cinematic-camera.md](references/cinematic-camera.md) | World-space camera plans, targets, composition, deterministic movement and camera QC |
 | [procedural-visual-builder.md](references/procedural-visual-builder.md) | Assemble original sets and use the shared depth/occlusion rule |
+| [unified-director.md](references/unified-director.md) | Optional approved-beat compiler and unified camera, acting and procedural-set workflow |
 | [character-acting.md](references/character-acting.md) | Grounded walking, seat alignment and continuous hand/prop contact |
 | [visual-motion-api.md](references/visual-motion-api.md) | IK, moving props, tracking badges and shadows |
 | [spatial-2d-continuity.md](references/spatial-2d-continuity.md) | Connected spaces, windows, depth and spatial validation |
@@ -43,7 +44,7 @@ From the verified studio, run `python tools/new_project.py --name <slug> --voice
 
 ## 2. Storyboard
 
-After intake approval, begin `storyboard`. Read [story-breakdown.md](references/story-breakdown.md), [style-bible.md](references/style-bible.md), and [engine-api.md](references/engine-api.md). Build the timing data from the original narration, `story/bible.md`, `scenes/cast.js`, and contiguous `story/shots.json`. Plan space continuity before approval. Mark new world-space V2 shots with `"camera":{"version":2}`; use [cinematic-camera.md](references/cinematic-camera.md) for their geometry and framing. Submit, show the saved plan and stop. Its approval creates the ordered batch plan using the configured batch size. No batch order or timestamps may be silently changed.
+After intake approval, begin `storyboard`. Read [story-breakdown.md](references/story-breakdown.md), [style-bible.md](references/style-bible.md), and [engine-api.md](references/engine-api.md). Build the timing data from the original narration, `story/bible.md`, `scenes/cast.js`, and contiguous `story/shots.json`. Plan space continuity before approval. For supported actions, optionally use the [Unified Director](references/unified-director.md) plan, keeping shot timing and approval with the Production Manager. Mark new world-space V2 shots with `"camera":{"version":2}`; use [cinematic-camera.md](references/cinematic-camera.md) for their geometry and framing. Submit, show the saved plan and stop. Its approval creates the ordered batch plan using the configured batch size. No batch order or timestamps may be silently changed.
 
 ## 3. Visual style
 

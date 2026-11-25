@@ -1,25 +1,10 @@
 # aiTrends Development and Video Test Lab
 
-The current plugin development branch is `aitrends/mission-003-camera-v2`.
-The repository is private. The original production assets remain preserved.
+Mission 006 — Unified Director — continues on `aitrends/mission-006-unified-director` from the approved v0.4.5. Active source is [plugin/](plugin/); older upgrade inputs in [baselines/](baselines/) are preserved and never installed alongside it.
 
-## Current development: Mission 003 — Cinematic Camera V2
+The [Mission 006 workflow](.github/workflows/aitrends-mission006.yml) runs release guards, Python/JS regressions, real Chrome depth-pixel checks, native horizontal and vertical previews, decoding and package integrity checks. Review the artifacts tied to the exact run and commit. Diagnostic files are separate from the video; packages are uploaded only when required checks pass.
 
-- **Active source:** [`plugin/`](plugin/), containing the current native plugin.
-- **Preserved upgrade inputs:** [`baselines/`](baselines/), never included in the
-  active plugin package or treated as additional installed plugins.
-- **Acceptance:** [aiTrends Mission 003 acceptance](.github/workflows/aitrends-mission003.yml).
-  Source changes on the development branch run Python/JavaScript tests, actual
-  browser integration, landscape and portrait native camera renders, media
-  validation and fresh-package integrity checks.
-- **Release artifacts:** the `.plugin` is uploaded only after all required
-  checks pass. Logs and diagnostic evidence are uploaded on failure too.
-- **Operating guide and evidence:** [AITRENDS_REMOTE_DEVELOPMENT.md](docs/AITRENDS_REMOTE_DEVELOPMENT.md).
-
-Do not merge to main or start the next mission without the user's approval.
-Automated success does not approve cinematic quality or a user's production.
-Use only the current source in `plugin/`; the archived inputs below retain the
-old production experiments and are not instructions for new plugin development.
+See the [remote development guide](docs/AITRENDS_REMOTE_DEVELOPMENT.md). No automatic merge or next mission. Artistic approval belongs to the user.
 
 ## Preserved production experiments
 

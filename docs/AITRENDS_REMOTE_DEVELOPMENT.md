@@ -60,20 +60,7 @@ updates do not constitute another test run. Artifacts have seven-day retention.
 
 ## Current mission
 
-Mission 002 v0.4.0 was approved by the user. Mission 003, Cinematic Camera V2,
-continues as v0.4.2 in `plugin/`, based on the earlier v0.4.1 candidate. This
-version adds the tested secure browser selection to the actual renderer,
-locked npm dependencies, stronger failure assertions and state migration from
-the candidate. The dedicated `aitrends-mission003.yml` workflow runs the current
-acceptance harness, including native landscape and portrait diagnostics.
-Mission acceptance is pending the exact source commit's successful Actions
-results and the user's review. Older v0.3.8 workflows do not certify this code.
-
-For Mission 003, retain the exact v0.4.0 plugin outside the current source tree
-as the upgrade fixture. Its SHA-256 is
-`811062729c22d94e070dc5ccce7e01f9acb5d451aea1bd19d2e5ced512087897`.
-The preserved earlier candidate's SHA-256 is
-`d1a40c7e8dc87667bc5e32d581801b52aed43ca0122bc42a7cb5026af8f9b45b`.
+Mission 005 v0.4.5 is the approved baseline for Mission 006, Unified Director v0.5.0. Use `aitrends/mission-006-unified-director` and the dedicated acceptance workflow. The existing v0.4.0 and v0.4.1 upgrade fixtures remain preserved. The earlier environment preflight above is historical, not evidence for the current release.
 
 ## Acceptance requirements
 
@@ -82,7 +69,7 @@ The preserved earlier candidate's SHA-256 is
   original v0.4.0 `--legacy` archive to the upgrade tests.
 - Inspect logs and correct failures in actual source. Keep Version Guard enabled
   and update the release manifest when managed files change.
-- Render the current camera example with the native player and Chromium, retain
+- Render the Unified Director example with the native player and Chromium, retain
   frame coverage and quality reports, and verify the entire MP4 with FFmpeg and
   FFprobe. Do not use `--skip-qc` as acceptance evidence.
 - Upload logs even on failure. Upload a releasable `.plugin` only after all
@@ -90,6 +77,6 @@ The preserved earlier candidate's SHA-256 is
   commit and its SHA-256. Exclude dependencies, caches, build outputs and old
   releases from the package.
 - Human review decides cinematic quality. Automated PASS alone cannot approve
-  a mission. Wait for the user's explicit approval before starting Mission 004.
+  a mission. Wait for the user's explicit approval before starting the next mission.
 
 No automatic publishing, production approval, or merge is part of this workflow.

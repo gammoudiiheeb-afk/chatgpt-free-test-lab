@@ -1,5 +1,6 @@
 # Release history (informational only)
 
+- **0.5.0 — Mission 006:** Unified Director for approved story beats, shared camera/acting/set integration, and Chrome regression for partial depth occlusion.
 - **0.4.5 — Mission 005:** procedural visual builder, reusable depth compositing and interaction anchors, plus native proof renders in both aspects.
 
 - **0.4.4 — Mission 004 correction:** an actor occludes the resting cup when crossing in front. The held cup still travels with the hand.
