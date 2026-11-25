@@ -1,12 +1,12 @@
 {
   "schema": "if-invers.top-subtitles-request.v1",
   "phase": "render",
-  "stage": "batch-001",
+  "stage": "batch-002",
   "source_checkpoint": {
-    "run_id": 45633076976,
-    "artifact_name": "if-invers-tomorrow-top-subtitles-project-45633076976-1",
-    "file_name": "if-invers-tomorrow-short-top-subtitles-preflight.zip",
-    "sha256": "ed0d3b8fe4312cb7793b5c2e28c9d3ef2df30423b382652931d699562cbf5d88"
+    "artifact_name": "if-invers-tomorrow-top-subtitles-project-45634084815-1",
+    "file_name": "if-invers-tomorrow-short-top-subtitles-batch-001.zip",
+    "sha256": "cd4acf1c7a4e3872755c0fc11fe3801aa362b11fee28e69aeb3039feab861a30",
+    "run_id": 45634084815
   },
   "owner_authorization": {
     "date": "2026-11-25",
@@ -30,6 +30,22 @@
       "Original phone-text-only shots remain unchanged; lower captions removed fromother shots.",
       "Supported GLauto retains all objects/text/framing/blur in inspected comparisons and is faster across3samplecaptures; not bit-identical raster."
     ]
+  },
+  "director_review": {
+    "stage": "batch-001",
+    "review_id": "857c8fa1f3974c87a4d274a20f15576e",
+    "decision": "ACCEPTED_AFTER_INSPECTION",
+    "review_files_sha256": {
+      "build/batch_preview.mp4": "06be21d7b89dfa988ed724c12cc59e6cea57044483c65a69475f781344a55eb7",
+      "build/visual_quality.json": "6969a2daa37670afae4b370f69996469a3155068247bf41da1b75181c6d05906"
+    },
+    "scope": "Root reviewed all34selected actual MP4frames across3sheets; independent reviewer also inspected those and fullframes015/031. Sampled frame-sequence inspection, not continuous playback/audio synchronization.",
+    "findings": [
+      "Top subtitles fit with no bottom duplicates throughout reviewed first-part frames.",
+      "EARLIER badge remains separate; faces, phone message/header/sender, door and hand remain clear.",
+      "Original ordered visual beats and unchanged word timeline retained; native614-frame and24-sample coverage PASS."
+    ],
+    "user_authorization_basis": "Latest user explicitly requested complete export after assistant review, with no YouTube publication."
   }
 }
 
