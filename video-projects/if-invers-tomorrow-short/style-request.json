@@ -1,11 +1,11 @@
 {
   "schema": "if-invers.style-request.v1",
-  "phase": "render",
+  "phase": "submit",
   "source_checkpoint": {
-    "run_id": 45591197548,
-    "artifact_name": "if-invers-tomorrow-style-project-45591197548-1",
+    "run_id": 45591870890,
+    "artifact_name": "if-invers-tomorrow-style-project-45591870890-1",
     "file_name": "if-invers-tomorrow-short-style-render.zip",
-    "sha256": "c92c134a4e9798c34eea9438bc390987b98d7b57260655ba4598fc6b5d41f225"
+    "sha256": "5f36a87e6601dcb7c53a1c9168ce6e096f9f99ca0f88a9efb15f641e25b0fb3e"
   },
   "owner_approval": {
     "stage": "storyboard",
@@ -31,5 +31,19 @@
     "scenes/shared/phone.js",
     "scenes/shared/captions.js",
     "style/identity.md"
-  ]
+  ],
+  "expected_style_review_id": "035ffb2fc3a6437bb589ae083894f09d",
+  "director_inspection": {
+    "date": "2026-11-25",
+    "result": "READY_FOR_OWNER_STYLE_REVIEW",
+    "sheet_sha256": "ff63b291977092052ac67e8c04a1d775170faa26f84945902aac4e26ad47c074",
+    "scope": "All eight representative stills visually inspected in the exact saved sheet; station and close-up corrections also checked at individual image size. No motion or A/V quality claim.",
+    "resolved": [
+      "Concern expression instead of angry brow slope",
+      "Close-up body continues below frame",
+      "Damaged cab visible inside portrait view"
+    ],
+    "owner_style_approval": false
+  }
 }
+
