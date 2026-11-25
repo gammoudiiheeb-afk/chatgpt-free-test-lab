@@ -29,6 +29,7 @@ Use this release's bundled `kit/`, installed into a writable `aitrends-2d-studio
 | [cinematic-camera.md](references/cinematic-camera.md) | World-space camera plans, targets, composition, deterministic movement and camera QC |
 | [procedural-visual-builder.md](references/procedural-visual-builder.md) | Assemble original sets and use the shared depth/occlusion rule |
 | [unified-director.md](references/unified-director.md) | Optional approved-beat compiler and unified camera, acting and procedural-set workflow |
+| [facial-acting.md](references/facial-acting.md) | Optional expression tracks on the same character rig |
 | [character-acting.md](references/character-acting.md) | Grounded walking, seat alignment and continuous hand/prop contact |
 | [visual-motion-api.md](references/visual-motion-api.md) | IK, moving props, tracking badges and shadows |
 | [spatial-2d-continuity.md](references/spatial-2d-continuity.md) | Connected spaces, windows, depth and spatial validation |

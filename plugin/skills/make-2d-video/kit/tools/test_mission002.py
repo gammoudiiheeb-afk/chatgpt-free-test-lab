@@ -110,8 +110,8 @@ class ManagerTests(unittest.TestCase):
         for cmd in [('node',str(ROOT/'render.mjs'),'--batch-preview'),('node',str(ROOT/'render.mjs')), (sys.executable,str(ROOT/'audio/mix.py'),'--audio-only'),(sys.executable,str(ROOT/'audio/mix.py'))]:
             self.assertIn('state missing',run(self.p,*cmd,ok=False).stderr)
         self.assertFalse((self.p/'out/Mission002.mp4').exists())
-    def test_director_diagnostics_never_authorize_production(self):
-        for name in ('director-v1', 'director-v1-portrait'):
+    def test_bundled_diagnostics_never_authorize_production(self):
+        for name in ('director-v1', 'director-v1-portrait', 'face-v1', 'face-v1-portrait'):
             bundled = ROOT/'examples'/name
             self.assertEqual(authorize(bundled,'diagnostic'), {'example':True})
             self.assertIn('state missing',run(bundled,'node',str(ROOT/'render.mjs'),ok=False).stderr)

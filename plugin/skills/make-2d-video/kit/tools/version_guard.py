@@ -1,4 +1,4 @@
-"""aiTrends Studio v0.5.0 Version Guard: offline integrity and safe kit updates.
+"""aiTrends Studio v0.5.1 Version Guard: offline integrity and safe kit updates.
 
 Use from the *bundled plugin* copy to upgrade a workspace installation:
   python <plugin>/kit/tools/version_guard.py plan --target <workspace>/aitrends-2d-studio
@@ -22,7 +22,7 @@ import uuid
 
 MANIFEST_NAME = 'release-manifest.json'
 HISTORY_NAME = 'tools/version_guard_history.json'
-VERSION = '0.5.0'
+VERSION = '0.5.1'
 
 
 def _digest(path):

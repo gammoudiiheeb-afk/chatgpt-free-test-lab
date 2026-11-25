@@ -1,0 +1,18 @@
+{
+  "title": "First glance",
+  "duration": 8,
+  "shots": [
+    {
+      "id": "first_glance",
+      "start": 0,
+      "end": 8,
+      "line": "",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      }
+    }
+  ]
+}
