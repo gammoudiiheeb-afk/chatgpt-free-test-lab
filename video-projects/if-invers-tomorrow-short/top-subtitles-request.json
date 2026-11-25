@@ -1,12 +1,12 @@
 {
   "schema": "if-invers.top-subtitles-request.v1",
   "phase": "render",
-  "stage": "batch-002",
+  "stage": "batch-003",
   "source_checkpoint": {
-    "artifact_name": "if-invers-tomorrow-top-subtitles-project-45634084815-1",
-    "file_name": "if-invers-tomorrow-short-top-subtitles-batch-001.zip",
-    "sha256": "cd4acf1c7a4e3872755c0fc11fe3801aa362b11fee28e69aeb3039feab861a30",
-    "run_id": 45634084815
+    "artifact_name": "if-invers-tomorrow-top-subtitles-project-45635097741-1",
+    "file_name": "if-invers-tomorrow-short-top-subtitles-batch-002.zip",
+    "sha256": "6ce56daf183f75824e994592900b2d059f98bce6548d65ecc6c9e246118a5e84",
+    "run_id": 45635097741
   },
   "owner_authorization": {
     "date": "2026-11-25",
@@ -32,20 +32,20 @@
     ]
   },
   "director_review": {
-    "stage": "batch-001",
-    "review_id": "857c8fa1f3974c87a4d274a20f15576e",
+    "stage": "batch-002",
+    "review_id": "d1ed71806074489997184a939c97a04b",
     "decision": "ACCEPTED_AFTER_INSPECTION",
     "review_files_sha256": {
-      "build/batch_preview.mp4": "06be21d7b89dfa988ed724c12cc59e6cea57044483c65a69475f781344a55eb7",
-      "build/visual_quality.json": "6969a2daa37670afae4b370f69996469a3155068247bf41da1b75181c6d05906"
+      "build/batch_preview.mp4": "e456f4c6ef2945a63eaf570a6491e17db4e8f5d34a9da13919b4c0ad6dc496a0",
+      "build/visual_quality.json": "71dac615ea0d1972eb097c7a0d51451b301bbe3a599f3bddee02fcea4a7b33d5"
     },
-    "scope": "Root reviewed all34selected actual MP4frames across3sheets; independent reviewer also inspected those and fullframes015/031. Sampled frame-sequence inspection, not continuous playback/audio synchronization.",
+    "scope": "Root and independent visual reviewer inspected 35 decoded MP4 frames across three contact sheets. Independent reviewer additionally inspected full-size frames at 26.4167s, 31.2917s and 39.75s. This is sampled decoded-frame review, not continuous playback or audio review.",
     "findings": [
-      "Top subtitles fit with no bottom duplicates throughout reviewed first-part frames.",
-      "EARLIER badge remains separate; faces, phone message/header/sender, door and hand remain clear.",
-      "Original ordered visual beats and unchanged word timeline retained; native614-frame and24-sample coverage PASS."
+      "All visible narration captions remain readable at the top with no old lower subtitles; EARLIER badge is separate.",
+      "Faces, held phone, phone headers, sender, TODAY/TOMORROW and subsequent warnings remain unobscured.",
+      "Original s013 and s016 phone-text-only treatment is preserved without duplicate subtitles.",
+      "Exact 485-frame media integrity, 24fps, native camera evidence and preservation hashes pass. Native pixel QC sampled 24 frames; all checked samples pass."
     ],
     "user_authorization_basis": "Latest user explicitly requested complete export after assistant review, with no YouTube publication."
   }
 }
-
