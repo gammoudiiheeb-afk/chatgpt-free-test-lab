@@ -1,0 +1,91 @@
+{
+  "source": "whisper:small.en",
+  "source_words_sha256": "af51e8ec0ec9d95fe4ae0fe43cbece435cff94a287acfe8bc073f6d994791b5a",
+  "source_audio_sha256": "8e818922c2edc5ee68458b8bcc56044a823bfcfaa6a05b305b17dfaa66351905",
+  "full_audio_duration_s": 58.4,
+  "words": 122,
+  "text_review": "Transcript read and story coverage checked; no ASR words rewritten. Untouched ASR originals remain in timeline/asr-original/.",
+  "timing_review": "ASR estimates retained; not claimed as human-listened or sample-accurate timing.",
+  "critical_cues": [
+    {
+      "shot": "s003",
+      "event": "message_focus",
+      "global_seconds": 8.15,
+      "timing_source": "ASR estimate; verify in visual review"
+    },
+    {
+      "shot": "s004",
+      "event": "original_arrival",
+      "global_seconds": 10.25,
+      "timing_source": "ASR estimate; verify in visual review"
+    },
+    {
+      "shot": "s005",
+      "event": "first_warning",
+      "global_seconds": 12.85,
+      "timing_source": "ASR estimate; verify in visual review"
+    },
+    {
+      "shot": "s008",
+      "event": "sender_identity",
+      "global_seconds": 24.01,
+      "timing_source": "ASR estimate; verify in visual review"
+    },
+    {
+      "shot": "s010",
+      "event": "return_to_present",
+      "global_seconds": 27.27,
+      "timing_source": "ASR estimate; verify in visual review"
+    },
+    {
+      "shot": "s012",
+      "event": "date_setup",
+      "global_seconds": 35.55,
+      "timing_source": "ASR estimate; verify in visual review"
+    },
+    {
+      "shot": "s013",
+      "event": "tomorrow_reveal",
+      "global_seconds": 37.03,
+      "timing_source": "ASR estimate; verify in visual review"
+    },
+    {
+      "shot": "s014",
+      "event": "second_buzz",
+      "global_seconds": 39.71,
+      "timing_source": "ASR estimate; verify in visual review"
+    },
+    {
+      "shot": "s015",
+      "event": "survived_message",
+      "global_seconds": 41.07,
+      "timing_source": "ASR estimate; verify in visual review"
+    },
+    {
+      "shot": "s016",
+      "event": "call_warning",
+      "global_seconds": 43.85,
+      "timing_source": "ASR estimate; verify in visual review"
+    },
+    {
+      "shot": "s018",
+      "event": "sister_call",
+      "global_seconds": 48.21,
+      "timing_source": "ASR estimate; verify in visual review"
+    },
+    {
+      "shot": "s020",
+      "event": "finger_move",
+      "global_seconds": 52.25,
+      "timing_source": "ASR estimate; verify in visual review"
+    },
+    {
+      "shot": "s020",
+      "event": "answer_question",
+      "global_seconds": 54.33,
+      "timing_source": "ASR estimate; verify in visual review"
+    }
+  ],
+  "picture_coverage": "Continuous 0.000–58.400 seconds, preserving recorded silence.",
+  "perceptual_av_sync": "NOT_TESTED; production picture does not exist at storyboard stage."
+}

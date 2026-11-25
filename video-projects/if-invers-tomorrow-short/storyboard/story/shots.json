@@ -1,0 +1,713 @@
+{
+  "title": "What If You Got a Message From Tomorrow?",
+  "duration": 58.4,
+  "planning_basis": "Original owner narration, whisper:small.en word timeline, read after alignment. Timing values remain ASR estimates.",
+  "shots": [
+    {
+      "id": "s001",
+      "start": 0,
+      "end": 1.48,
+      "line": "A train just crashed,",
+      "scene": "A carriage slides diagonally beyond a fixed concourse barrier; a brief shower of sparks and dust makes the rail accident readable in the first frame.",
+      "set": "station_concourse",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Tight vertical action framing with receding track lines; one restrained impact jolt, then settle. Keep the safe concourse visibly separate from the rails.\nContinuity and sound intent: Train motion is already underway at frame zero. A short metal impact under the voice on crashed; no explosion, bodies or additional speech.",
+      "direction": {
+        "word_indices": [
+          0,
+          3
+        ],
+        "ar": "نبدأ مباشرة بعربة قطار تنحرف خلف حاجز الرصيف، وشرر وغبار محدودين. حركة واحدة واضحة تشدّ العين، ثم تستقر الكاميرا.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "custom carriage and rail geometry",
+          "fixed concourse barrier"
+        ],
+        "cue_times": []
+      }
+    },
+    {
+      "id": "s002",
+      "start": 1.48,
+      "end": 5.78,
+      "line": "and you were supposed to be on it.",
+      "scene": "The protagonist stands alive on the safe side of that same barrier, holding an unused train ticket in the right hand while the damaged carriage remains behind.",
+      "set": "station_concourse",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Medium framing puts the face above the phone-side hand; slowly advance toward the face and ticket. Preserve carriage direction and the same station lamp from the opening.\nContinuity and sound intent: The hero looks from the wreck to the unused ticket. Low wreck rumble recedes below narration; shock is physical stillness, not frantic arm motion.",
+      "direction": {
+        "word_indices": [
+          4,
+          11
+        ],
+        "ar": "نكشف البطل واقفًا سالمًا، والتذكرة مازالت في يده. القطار المتضرّر وراءه يربط جملة «كان المفروض تكون فيه» بالصورة.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "unused train ticket",
+          "same carriage aftermath"
+        ],
+        "cue_times": []
+      }
+    },
+    {
+      "id": "s003",
+      "start": 5.78,
+      "end": 9.92,
+      "line": "But something saved your life. A text message.",
+      "scene": "The hero pockets the ticket with the right hand and raises the charcoal phone in the left; its message notification becomes the new focal point.",
+      "set": "station_concourse",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: One motivated push from the face to the raised phone. Show a message icon or notification presence; keep sender and date outside the readable area.\nContinuity and sound intent: At A text message the glow draws the gaze to the phone. Do not introduce a fresh present-day incoming text; this is the already-received warning being recalled.",
+      "direction": {
+        "word_indices": [
+          12,
+          19
+        ],
+        "ar": "تنتقل العين من النجاة إلى السبب: البطل يرفع الهاتف وتبرز علامة الرسالة. رقم المرسل والتاريخ يبقوا خارج الجزء المقروء.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "wrist-attached charcoal phone"
+        ],
+        "cue_times": [
+          {
+            "event": "message_focus",
+            "global_seconds": 8.15,
+            "timing_source": "ASR estimate; verify in visual review"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s004",
+      "start": 9.92,
+      "end": 12.7,
+      "line": "It arrived just before you left home.",
+      "scene": "An earlier-at-home match cut shows the same phone and hand beside the front-door handle; the hero is ready to leave when the warning arrives.",
+      "set": "home_threshold",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Match phone position across the cut, then reveal the doorway in a medium view. A small EARLIER label establishes the time change; warm interior light distinguishes the memory.\nContinuity and sound intent: One restrained notification cue for the original arrival. The hand pauses before the door; no additional room or travel montage.",
+      "direction": {
+        "word_indices": [
+          20,
+          26
+        ],
+        "ar": "نرجع إلى ما قبل الخروج من الدار، مع كلمة EARLIER صغيرة وواضحة. نفس الهاتف ونفس اليد يربطوا الانتقال، واليد تتوقف قرب مقبض الباب.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "home doorway",
+          "key hook",
+          "coat peg"
+        ],
+        "cue_times": [
+          {
+            "event": "original_arrival",
+            "global_seconds": 10.25,
+            "timing_source": "ASR estimate; verify in visual review"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s005",
+      "start": 12.7,
+      "end": 16.9,
+      "line": "Don't get on the train. No explanation.",
+      "scene": "A stable phone insert reveals the lone warning: DON’T GET ON THE TRAIN. Empty conversation space beneath it visually supports No explanation.",
+      "set": "phone_at_home",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Front-facing readable phone screen; sender and timestamp remain beyond the crop. Lock the camera while the warning is read, then expose the empty thread below without revealing the date.\nContinuity and sound intent: Reveal the complete warning at the spoken Don’t. Exact-message captions are suppressed for this insert so two copies do not compete.\nCaption exception: show only the listed context words progressively in the lower caption band; the quoted warning/sender/message remains readable inside the phone.",
+      "direction": {
+        "word_indices": [
+          27,
+          33
+        ],
+        "ar": "نقرأ التحذير كاملًا داخل الهاتف: DON’T GET ON THE TRAIN. وبعده تظهر مساحة محادثة فارغة، فيتجسّد غياب التفسير من غير كلام إضافي.",
+        "caption_mode": "mixed_phone_and_progressive",
+        "required_project_assets": [
+          "custom message screen"
+        ],
+        "cue_times": [
+          {
+            "event": "first_warning",
+            "global_seconds": 12.85,
+            "timing_source": "ASR estimate; verify in visual review"
+          }
+        ],
+        "context_caption_word_indices": [
+          32,
+          33
+        ]
+      }
+    },
+    {
+      "id": "s006",
+      "start": 16.9,
+      "end": 19.14,
+      "line": "No warning about what would happen.",
+      "scene": "The hero looks between the unexplained warning and the still-closed front door, unsure whether to take it seriously.",
+      "set": "home_threshold",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Close reaction with the phone edge in the foreground. Keep the mouth quiet; use eyes, brow asymmetry and a small head turn.\nContinuity and sound intent: No imaginary prediction montage. The narrator remains off-screen; the character does not lip-sync to the narration.",
+      "direction": {
+        "word_indices": [
+          34,
+          39
+        ],
+        "ar": "لقطة ردّة فعل: نظرة للهاتف ثم للباب، وحيرة واضحة. ما نزيدوش رؤى أو أحداث لم يذكرها التسجيل.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "consistent face and phone grip"
+        ],
+        "cue_times": []
+      }
+    },
+    {
+      "id": "s007",
+      "start": 19.14,
+      "end": 21.64,
+      "line": "Just one terrifying detail.",
+      "scene": "The hero brings the phone closer and the framing moves toward the top of the original message, preparing the sender discovery.",
+      "set": "phone_at_home",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Over-the-shoulder close-up. The sender field is still clipped until its narrated reveal; the date remains wholly hidden.\nContinuity and sound intent: A small inward breath or hand tension may be shown visually; no added spoken words or glitch text.",
+      "direction": {
+        "word_indices": [
+          40,
+          43
+        ],
+        "ar": "نقربوا للهاتف تدريجيًا استعدادًا للتفصيل المخيف. نخلي كشف المرسل للمشهد التالي، والتاريخ ما يظهرش.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "message header continuation"
+        ],
+        "cue_times": []
+      }
+    },
+    {
+      "id": "s008",
+      "start": 21.64,
+      "end": 25.58,
+      "line": "The message came from your own number.",
+      "scene": "The original message header resolves into FROM: YOUR NUMBER; the hero’s reflected gaze fixes on it while the warning remains recognizable below.",
+      "set": "phone_at_home",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Controlled upward reveal ending in a locked phone insert. The identifying label becomes readable on your own number, not when this shot first begins.\nContinuity and sound intent: Use a fictional, simplified message UI with no real telephone number. One restrained emphasis cue; no caller identity beyond the hero’s own number is invented.\nCaption exception: show only the listed context words progressively in the lower caption band; the quoted warning/sender/message remains readable inside the phone.",
+      "direction": {
+        "word_indices": [
+          44,
+          50
+        ],
+        "ar": "عند «your own number» ينكشف العنوان FROM: YOUR NUMBER. نثبت الصورة باش المعلومة تتفهم، مع بقاء نفس التحذير داخل نفس المحادثة.",
+        "caption_mode": "mixed_phone_and_progressive",
+        "required_project_assets": [
+          "sender identity field"
+        ],
+        "cue_times": [
+          {
+            "event": "sender_identity",
+            "global_seconds": 24.01,
+            "timing_source": "ASR estimate; verify in visual review"
+          }
+        ],
+        "context_caption_word_indices": [
+          44,
+          45,
+          46,
+          47
+        ]
+      }
+    },
+    {
+      "id": "s009",
+      "start": 25.58,
+      "end": 27.27,
+      "line": "You thought someone was playing a prank",
+      "scene": "The earlier-at-home hero gives the phone a brief skeptical half-smile, as though the message might be a prank.",
+      "set": "home_threshold",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Small, readable face reaction matching the previous home geography. Do not show the hero boarding a train or dismissing the warning in text.\nContinuity and sound intent: This fleeting skepticism resolves with the next return to the already-established present. The audio flows continuously across the cut.",
+      "direction": {
+        "word_indices": [
+          51,
+          57
+        ],
+        "ar": "نلمح ابتسامة شك قصيرة: يمكن تكون مقلبًا. ما نوريهوش يركب القطار أو يعمل قرارًا يناقض نجاته.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "skeptical facial track"
+        ],
+        "cue_times": []
+      }
+    },
+    {
+      "id": "s010",
+      "start": 27.27,
+      "end": 30.42,
+      "line": "until the train actually crashed.",
+      "scene": "A match cut returns to the present wreck and the hero’s lost smile; the same tilted carriage and station landmark prove the earlier warning mattered.",
+      "set": "station_concourse",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Reuse the opening wreck state, direction and safe barrier. Show settled damage and drifting dust; do not reset the train or stage a second collision.\nContinuity and sound intent: The word until bridges memory to the present. A low remembered impact texture is optional; no second large crash sound.",
+      "direction": {
+        "word_indices": [
+          58,
+          62
+        ],
+        "ar": "نرجعوا للحاضر ولنفس القطار المتضرّر من الافتتاح. ابتسامة الشك تختفي: هذا تأكيد للحادث نفسه، موش حادث ثانٍ.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "persistent wreck-state geometry"
+        ],
+        "cue_times": [
+          {
+            "event": "return_to_present",
+            "global_seconds": 27.27,
+            "timing_source": "ASR estimate; verify in visual review"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s011",
+      "start": 30.42,
+      "end": 32.98,
+      "line": "Then you noticed something impossible.",
+      "scene": "The hero notices another detail, lowers the gaze from the wreck and opens the original message’s information view with the right index finger.",
+      "set": "station_concourse",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Medium over-the-shoulder view moving toward the phone. Preserve left-hand support, case shape and station background.\nContinuity and sound intent: One deliberate tap opens message details; the date value is not readable yet. This is a motivated interface action, not a random screen change.",
+      "direction": {
+        "word_indices": [
+          63,
+          67
+        ],
+        "ar": "البطل يلاحظ حاجة أخرى ويفتح تفاصيل الرسالة بلمسة واضحة. ما نبدلوش شاشة الهاتف من غير فعل مفهوم.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "message-details view",
+          "right-index tap"
+        ],
+        "cue_times": []
+      }
+    },
+    {
+      "id": "s012",
+      "start": 32.98,
+      "end": 36.88,
+      "line": "The message wasn't sent yesterday. It was sent",
+      "scene": "Message details show RECEIVED: TODAY and the SENT label while the sent-date value stays below the framing; the camera slowly approaches that field.",
+      "set": "phone_at_station",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Maintain one continuous reading direction from the preceding phone view. Hold through the pause after It was sent; do not flash YESTERDAY or animate a date changing.\nContinuity and sound intent: The data is fixed and impossible, not a glitch. Music intent is to thin out as the reveal approaches; original recorded silence remains intact.",
+      "direction": {
+        "word_indices": [
+          68,
+          75
+        ],
+        "ar": "نفتح تفاصيل الرسالة: RECEIVED: TODAY ظاهر، وقيمة تاريخ الإرسال مازالت خارج الكادر. نستغل وقفة «It was sent…» من غير تغيير تاريخ وهمي على الشاشة.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "stable message date fields"
+        ],
+        "cue_times": [
+          {
+            "event": "date_setup",
+            "global_seconds": 35.55,
+            "timing_source": "ASR estimate; verify in visual review"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s013",
+      "start": 36.88,
+      "end": 38.56,
+      "line": "tomorrow.",
+      "scene": "The sent-date value enters the frame and reads TOMORROW, stable beside the earlier RECEIVED: TODAY information.",
+      "set": "phone_at_station",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Complete the reveal on the spoken word tomorrow, then hold the readable field without shake, glitching or extra typography.\nContinuity and sound intent: A brief reduction of music and ambience makes this the central impossible discovery; this is planned sound direction, not an alteration to narration.",
+      "direction": {
+        "word_indices": [
+          76,
+          76
+        ],
+        "ar": "مع كلمة tomorrow تنكشف TOMORROW داخل خانة الإرسال. نثبتها ونهدّئ الخلفية الصوتية باش المفارقة توصل بوضوح.",
+        "caption_mode": "phone_text_only",
+        "required_project_assets": [
+          "TOMORROW date reveal"
+        ],
+        "cue_times": [
+          {
+            "event": "tomorrow_reveal",
+            "global_seconds": 37.03,
+            "timing_source": "ASR estimate; verify in visual review"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s014",
+      "start": 38.56,
+      "end": 40.92,
+      "line": "Suddenly, your phone buzzes again.",
+      "scene": "The same phone vibrates in the hero’s left hand; an incoming notification interrupts the details view and the right finger returns to the conversation.",
+      "set": "station_concourse",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Close hand-and-face framing. Use a small, bounded phone vibration with hand contact preserved, followed by a visible tap rather than a floating prop.\nContinuity and sound intent: The new buzz lands on buzzes. Keep the notification preview unreadable until the next quoted message.",
+      "direction": {
+        "word_indices": [
+          77,
+          81
+        ],
+        "ar": "الهاتف يهتز في اليد، وتجي رسالة جديدة. نوري لمسة الرجوع للمحادثة باش اتصال المشاهد يبقى مفهومًا.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "hand-connected phone vibration"
+        ],
+        "cue_times": [
+          {
+            "event": "second_buzz",
+            "global_seconds": 39.71,
+            "timing_source": "ASR estimate; verify in visual review"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s015",
+      "start": 40.92,
+      "end": 43.7,
+      "line": "You survived. But now,",
+      "scene": "A new message reads YOU SURVIVED. The hero’s reflected face tightens as the narrator says But now, while the warning has not yet been revealed.",
+      "set": "phone_at_station",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Stable close-up of the same conversation. Preserve original warning history above or outside the current crop; reveal only the new message being narrated.\nContinuity and sound intent: Do not add typing indicators or imply a live connection to the future. The next warning arrives as a separate bubble on its own cue.\nCaption exception: show only the listed context words progressively in the lower caption band; the quoted warning/sender/message remains readable inside the phone.",
+      "direction": {
+        "word_indices": [
+          82,
+          85
+        ],
+        "ar": "تظهر YOU SURVIVED. ونخلي وقفة «But now…» تعمل توتّر، من غير إظهار التحذير القادم قبل وقته.",
+        "caption_mode": "mixed_phone_and_progressive",
+        "required_project_assets": [
+          "new message bubble"
+        ],
+        "cue_times": [
+          {
+            "event": "survived_message",
+            "global_seconds": 41.07,
+            "timing_source": "ASR estimate; verify in visual review"
+          }
+        ],
+        "context_caption_word_indices": [
+          84,
+          85
+        ]
+      }
+    },
+    {
+      "id": "s016",
+      "start": 43.7,
+      "end": 45.78,
+      "line": "don't answer her call.",
+      "scene": "A second new bubble reveals BUT NOW… DON’T ANSWER HER CALL, arranged as a short prefix and two large warning lines.",
+      "set": "phone_at_station",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Keep the warning in the upper-middle screen area that will remain visible when the incoming-call card appears below it.\nContinuity and sound intent: The warning becomes readable at don’t answer her call. No additional explanation, crime, danger source or sister dialogue is added.",
+      "direction": {
+        "word_indices": [
+          86,
+          89
+        ],
+        "ar": "تظهر الرسالة الثانية: BUT NOW… DON’T ANSWER HER CALL. نحطّها أعلى الشاشة باش تبقى مقروءة وقت تظهر المكالمة تحتها.",
+        "caption_mode": "phone_text_only",
+        "required_project_assets": [
+          "second warning bubble"
+        ],
+        "cue_times": [
+          {
+            "event": "call_warning",
+            "global_seconds": 43.85,
+            "timing_source": "ASR estimate; verify in visual review"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s017",
+      "start": 45.78,
+      "end": 48.06,
+      "line": "And at that exact moment,",
+      "scene": "The hero freezes with the phone raised, waiting in the same station space as the narration reaches at that exact moment.",
+      "set": "station_concourse",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: A restrained reaction hold keeps the phone and eyes together. Do not display the caller’s name before its narrated arrival.\nContinuity and sound intent: Maintain quiet tension. Incoming-call sound and interface begin on the following cue, not as an unrelated transition whoosh.",
+      "direction": {
+        "word_indices": [
+          90,
+          94
+        ],
+        "ar": "وقفة قصيرة على الوجه والهاتف قبل الاتصال. اسم المتصل يبقى مخفيًا حتى لحظة وصول المكالمة.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "held reaction"
+        ],
+        "cue_times": []
+      }
+    },
+    {
+      "id": "s018",
+      "start": 48.06,
+      "end": 49.84,
+      "line": "your sister starts calling.",
+      "scene": "An incoming-call card labeled SISTER appears over the lower part of the message screen; the warning remains readable above the call card.",
+      "set": "phone_at_station",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Generic fictional call UI, large SISTER label and separated red decline/green answer controls. Keep the same avatar, name and button positions in every later insert.\nContinuity and sound intent: Call interface and ringtone begin as your sister starts calling. No voice answers from the sister and no new identity is invented.",
+      "direction": {
+        "word_indices": [
+          95,
+          98
+        ],
+        "ar": "تظهر SISTER في بطاقة اتصال أسفل التحذير. المشاهد يشوف المكالمة والرسالة مع بعضهم: هذا هو الاختيار اللي نحبّوه يعيش فيه.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "incoming-call card",
+          "SISTER caller label"
+        ],
+        "cue_times": [
+          {
+            "event": "sister_call",
+            "global_seconds": 48.21,
+            "timing_source": "ASR estimate; verify in visual review"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s019",
+      "start": 49.84,
+      "end": 51.64,
+      "line": "You stare at the screen.",
+      "scene": "A close face reaction shows the hero staring at the phone: eyes fixed, brows tense, mouth still, with the call continuing.",
+      "set": "station_concourse",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Hold the expression clearly instead of adding a new camera trick. Cool phone light separates the face from the soft wreck background.\nContinuity and sound intent: A quiet breath or restrained tension in the shoulders is enough. Do not lip-sync the third-person narrator.",
+      "direction": {
+        "word_indices": [
+          99,
+          103
+        ],
+        "ar": "لقطة قريبة للوجه: عينان ثابتتان، حاجبان مشدودان، وفم ساكن. التمثيل يوضّح التردّد من غير حركة زائدة.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "readable hesitation expression"
+        ],
+        "cue_times": []
+      }
+    },
+    {
+      "id": "s020",
+      "start": 51.64,
+      "end": 55.56,
+      "line": "Your finger moves toward the answer button. Would you answer?",
+      "scene": "The right index finger approaches the green answer control while the left hand supports the phone; it stops visibly before touching during Would you answer?",
+      "set": "phone_at_station",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Lock the screen and hand framing. Place captions below the phone rather than across the controls; keep warning, caller identity and untouched answer control readable.\nContinuity and sound intent: Movement starts on moves and settles before the question ends. The button never changes to an answered state and no call timer appears.",
+      "direction": {
+        "word_indices": [
+          104,
+          113
+        ],
+        "ar": "الإصبع يتحرّك نحو زر الإجابة، ثم يتوقّف قبل اللمس. نخلي السؤال في الصوت والاختيار واضحين في نفس الصورة.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "approach-and-stop finger motion"
+        ],
+        "cue_times": [
+          {
+            "event": "finger_move",
+            "global_seconds": 52.25,
+            "timing_source": "ASR estimate; verify in visual review"
+          },
+          {
+            "event": "answer_question",
+            "global_seconds": 54.33,
+            "timing_source": "ASR estimate; verify in visual review"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s021",
+      "start": 55.56,
+      "end": 58.4,
+      "line": "Or would you trust a message from tomorrow?",
+      "scene": "A very small pullback holds the unresolved choice: SISTER is still calling, the warning is above it, and the finger remains suspended before answer.",
+      "set": "phone_at_station",
+      "bars": "none",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "captions": false,
+      "notes": "Framing and acting: Finish on this active dilemma without a title card. Keep the final recorded tail and do not show a decision; the opening impact can follow naturally on replay.\nContinuity and sound intent: Preserve the last spoken question and every original sample. No spoken CTA, logo outro, extra sister line or fabricated resolution.",
+      "direction": {
+        "word_indices": [
+          114,
+          121
+        ],
+        "ar": "نختم بالمكالمة مستمرة، والتحذير ظاهر، والإصبع متوقف. ما نعطيش جوابًا بدل المشاهد، وما نضيفش خاتمة إعلانية تطوّل النهاية.",
+        "caption_mode": "project_progressive",
+        "required_project_assets": [
+          "unresolved simultaneous warning and call"
+        ],
+        "cue_times": []
+      }
+    }
+  ]
+}

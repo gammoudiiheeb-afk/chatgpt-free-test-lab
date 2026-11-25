@@ -1,18 +1,17 @@
 {
   "schema": "if-invers.storyboard-request.v1",
-  "phase": "align",
+  "phase": "submit",
   "source_checkpoint": {
-    "run_id": 45581302507,
-    "artifact_name": "if-invers-tomorrow-intake-project-45581302507-1",
-    "file_name": "if-invers-tomorrow-short-intake.zip",
-    "sha256": "559835040db15951a6200c2acec1d5e294c8d726302afe311d72c45f0becc1b6"
+    "run_id": 45585514175,
+    "artifact_name": "if-invers-tomorrow-storyboard-project-45585514175-1",
+    "file_name": "if-invers-tomorrow-short-storyboard-align.zip",
+    "sha256": "632a6add4c3afe39ced351b67e25684d5b41cc98e27efab67b4a85fe80eaa1e1"
   },
-  "owner_approval": {
-    "stage": "intake",
-    "approved_review_id": "f5ffe4f9eddc4e93b3473af4de7d86cd",
-    "date": "2026-11-25",
-    "message": "موافق على الإعداد، ابدأ الستوريبورد"
-  },
-  "model": "small",
-  "language": "en"
+  "storyboard_files": [
+    "story/shots.json",
+    "story/bible.md",
+    "story/shotlist.csv",
+    "story/visual_review.md",
+    "timeline/timing-review.json"
+  ]
 }
