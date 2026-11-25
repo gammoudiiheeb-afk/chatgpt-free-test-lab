@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/if-invers-tomorrow-batch03.yml'
       - 'scripts/if_invers_tomorrow_batch03.py'
+      - 'scripts/if_invers_tomorrow_batch03_parity.mjs'
       - 'video-projects/if-invers-tomorrow-short/batch03-request.json'
       - 'video-projects/if-invers-tomorrow-short/batch003/**'
   workflow_dispatch:
@@ -22,7 +23,7 @@ jobs:
   batch03:
     if: github.ref == 'refs/heads/if-invers/tomorrow-short-v051'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     env:
       AITRENDS_BROWSER_CHANNEL: chrome
       PYTHONUNBUFFERED: '1'

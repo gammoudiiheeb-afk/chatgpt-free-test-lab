@@ -38,7 +38,7 @@ function hesitationPose(t) {
 registerShot('s019',{draw(g,t,info){
   cameraView(g,{plan:starePlan,t},w=>{
     drawHeldReaction(w,info.globalT,{pose:hesitationPose(t),look:[.25,.35],
-      softBackground:true});
+      softBackground:true,cacheBackground:true});
   });
   drawProgressiveCaptions(g,info);
 }});
@@ -52,11 +52,24 @@ const endingPlan=createCallReadingPlan('s021',{
   mode:'dolly',from:CALL_READING_VIEW,to:FINAL_CHOICE_END_VIEW,
 });
 
+// Keep the approved progressive words and lower caption band while reserving
+// the lower-right hand's approach path. The shared caption source is unchanged.
+export const CHOICE_CAPTION_LAYOUT=Object.freeze({scale:.85,centerX:480,anchorY:1590});
+function drawChoiceCaptions(g,info) {
+  const {scale,centerX,anchorY}=CHOICE_CAPTION_LAYOUT;
+  g.save();
+  g.translate(centerX,anchorY);g.scale(scale,scale);
+  g.translate(-E.W/2,-anchorY);
+  drawProgressiveCaptions(g,info);
+  g.restore();
+}
+
 function drawUnresolvedCall(g,t,info,plan) {
   cameraView(g,{plan,t},w=>{
-    drawCallReadingComposition(w,info.globalT,{withFinger:true});
+    drawCallReadingComposition(w,info.globalT,{withFinger:true,
+      cacheBackground:info.shot.id==='s020'});
   });
-  drawProgressiveCaptions(g,info);
+  drawChoiceCaptions(g,info);
 }
 
 registerShot('s020',{draw(g,t,info){drawUnresolvedCall(g,t,info,answerPlan);}});

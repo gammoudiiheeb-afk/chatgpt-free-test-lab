@@ -13,6 +13,97 @@ export const CALL_READING_BOX=Object.freeze({x:207,y:255,width:669,height:1140})
 export const HELD_PHONE_POSE=Object.freeze({...HERO_POSES.phone,
   head:[8,-204],eF:[13,-135],hF:[18,-103]});
 
+// A content cache for explicitly opted-in locked-camera backgrounds only.
+// Capture the original per-primitive blur at the exact output transform; never
+// substitute a lower-resolution backdrop or blur a precomposited station.
+const BACKGROUND_CACHE_MAX_ENTRIES=3;
+const BACKGROUND_CACHE_MAX_BYTES=24*1024*1024;
+const backgroundCache=new Map();
+let backgroundCacheBytes=0,backgroundCacheEnabled=true;
+const backgroundCacheStats={hits:0,misses:0,bypasses:0};
+const CANVAS_STATE_KEYS=Object.freeze([
+  'globalAlpha','globalCompositeOperation','filter',
+  'shadowBlur','shadowColor','shadowOffsetX','shadowOffsetY',
+  'fillStyle','strokeStyle','lineWidth','lineCap','lineJoin','miterLimit',
+  'lineDashOffset','font','textAlign','textBaseline','direction',
+  'fontKerning','fontStretch','fontVariantCaps','letterSpacing','wordSpacing',
+  'textRendering','imageSmoothingEnabled','imageSmoothingQuality',
+]);
+
+function releaseBackground(entry) {
+  backgroundCacheBytes-=entry.bytes;
+  entry.canvas.width=0;entry.canvas.height=0;
+}
+
+// These inspection hooks never draw diagnostics or alter Production Manager.
+export function clearBatch03BackgroundCache() {
+  for(const entry of backgroundCache.values())releaseBackground(entry);
+  backgroundCache.clear();backgroundCacheBytes=0;
+  backgroundCacheStats.hits=0;backgroundCacheStats.misses=0;backgroundCacheStats.bypasses=0;
+}
+export function setBatch03BackgroundCacheEnabled(enabled) {
+  if(typeof enabled!=='boolean')throw new TypeError('Background cache toggle must be boolean');
+  if(backgroundCacheEnabled!==enabled)clearBatch03BackgroundCache();
+  backgroundCacheEnabled=enabled;
+}
+export function getBatch03BackgroundCacheStats() {
+  return {...backgroundCacheStats,enabled:backgroundCacheEnabled,
+    entries:backgroundCache.size,bytes:backgroundCacheBytes};
+}
+
+function drawStationBackground(g,globalT,{dim=.30,cacheBackground=false}={}) {
+  const fallback=()=>{backgroundCacheStats.bypasses++;softStation(g,globalT,{dim});};
+  // The ordinary native drawing path also supports non-browser geometry/QC
+  // contexts. Caching is optional; no DOM or matrix method is assumed there.
+  if(!cacheBackground||!backgroundCacheEnabled||typeof document==='undefined'||
+    typeof document.createElement!=='function'||typeof g.getTransform!=='function'||
+    typeof g.getLineDash!=='function'||!g.canvas)return fallback();
+  const width=g.canvas.width,height=g.canvas.height,bytes=width*height*4;
+  if(!Number.isInteger(width)||!Number.isInteger(height)||width<=0||height<=0||
+    bytes>BACKGROUND_CACHE_MAX_BYTES)return fallback();
+  const matrix=g.getTransform();
+  if(!matrix)return fallback();
+  const transform=[matrix.a,matrix.b,matrix.c,matrix.d,matrix.e,matrix.f];
+  if(!transform.every(Number.isFinite))return fallback();
+  const state=Object.fromEntries(CANVAS_STATE_KEYS.filter(key=>key in g).map(key=>[key,g[key]]));
+  const dash=Array.from(g.getLineDash());
+  const key=JSON.stringify({width,height,transform,dim,style:S(),
+    state:Object.fromEntries(Object.entries(state).map(([name,value])=>
+      [name,typeof value==='object'?String(value):value])),dash});
+  let entry=backgroundCache.get(key);
+  if(entry) {
+    backgroundCacheStats.hits++;
+    backgroundCache.delete(key);backgroundCache.set(key,entry);
+  } else {
+    while(backgroundCache.size>=BACKGROUND_CACHE_MAX_ENTRIES||
+      backgroundCacheBytes+bytes>BACKGROUND_CACHE_MAX_BYTES) {
+      const oldest=backgroundCache.keys().next().value;
+      releaseBackground(backgroundCache.get(oldest));backgroundCache.delete(oldest);
+    }
+    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+    const off=canvas.getContext('2d');
+    if(!off){canvas.width=0;canvas.height=0;return fallback();}
+    // Every opted-in call is the first painter within its one native camera.
+    // The player has filled that frame buffer opaque black. Reproduce that
+    // starting surface, full Canvas state and exact physical-pixel transform.
+    off.setTransform(1,0,0,1,0,0);off.fillStyle='#000';off.fillRect(0,0,width,height);
+    for(const [name,value]of Object.entries(state))if(name in off)off[name]=value;
+    off.setLineDash(dash);off.setTransform(...transform);
+    softStation(off,globalT,{dim});
+    entry={canvas,bytes};backgroundCache.set(key,entry);backgroundCacheBytes+=bytes;
+    backgroundCacheStats.misses++;
+  }
+  g.save();
+  try {
+    g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='copy';
+    g.filter='none';g.shadowBlur=0;g.shadowColor='rgba(0,0,0,0)';
+    g.shadowOffsetX=0;g.shadowOffsetY=0;
+    g.drawImage(entry.canvas,0,0);
+  } finally {g.restore();}
+  // Match the original helper's sole surviving Canvas property change.
+  g.fillStyle=alpha(S().ink,dim);
+}
+
 export function shotDuration(id) {
   const shot=E.shots.find(s=>s.id===id);
   if(!shot)throw new Error('Missing approved batch-003 shot '+id);
@@ -30,8 +121,8 @@ export function createCallReadingPlan(id,{mode='locked',from=CALL_READING_VIEW,
     composition:{x:.5,y:.45},fit:true});
 }
 
-export function drawCallReadingComposition(g,globalT,{withFinger=false}={}) {
-  softStation(g,globalT);
+export function drawCallReadingComposition(g,globalT,{withFinger=false,cacheBackground=false}={}) {
+  drawStationBackground(g,globalT,{cacheBackground});
   // The approved shared drawing gates SISTER and both controls at48.21. Its
   // finger starts at52.25 and stops with a gap; it has no answered state.
   drawPhoneInsert(g,{mode:'call',globalT,withFinger});
@@ -64,8 +155,8 @@ export function smallConversationPhone(g,hand,globalT,{tilt=-.07,scale=2.5}={}) 
 }
 
 export function drawHeldReaction(g,globalT,{pose=HELD_PHONE_POSE,
-  look=[.25,.35],phoneTilt=-.07,softBackground=false,faceActing}={}) {
-  if(softBackground)softStation(g,globalT,{dim:.13});
+  look=[.25,.35],phoneTilt=-.07,softBackground=false,cacheBackground=false,faceActing}={}) {
+  if(softBackground)drawStationBackground(g,globalT,{dim:.13,cacheBackground});
   else drawStation(g,globalT,{pass:'back',wreck:true,atmosphere:false});
   const actor=drawHero(g,{...STATION_ACTOR,t:globalT,pose,expression:'worried',
     look,faceActing,breathing:false,blink:false});

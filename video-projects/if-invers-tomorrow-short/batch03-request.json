@@ -2,10 +2,10 @@
   "schema": "if-invers.batch03-request.v1",
   "phase": "render",
   "source_checkpoint": {
-    "run_id": 45608154592,
-    "artifact_name": "if-invers-tomorrow-batch02-project-45608154592-1",
-    "file_name": "if-invers-tomorrow-short-batch02-submit.zip",
-    "sha256": "ab0021b5e5eff274d0aecee386218c63eae6aab2646065bf3c525b4d53d9afcc"
+    "run_id": 45615797315,
+    "artifact_name": "if-invers-tomorrow-batch03-project-45615797315-1",
+    "file_name": "if-invers-tomorrow-short-batch03-render.zip",
+    "sha256": "406e219de757fe188287698757906da442c6926b8728f9cd68761ce777750b19"
   },
   "owner_approval": {
     "stage": "batch-002",
@@ -64,5 +64,11 @@
     57.958333,
     58.125,
     58.375
-  ]
+  ],
+  "revision": {
+    "source_review_id": "c0918e51f8894d76b516fcc696e645d4",
+    "source_mp4_sha256": "ef43b43a27fdbe1ec7a634c6d511cbb5894bd91d0fe9f7360c91abf992ba4bf6",
+    "reason": "Director inspection found that the s020 caption plate crosses the lower approaching index finger at52.75s; the long ending caption also crosses the right wrist. Adjust only batch003 caption group bounds while preserving words, times, shared assets and earlier batches.",
+    "performance_change": "Reuse unchanged static station pixels only at locked batch003 camera poses, subject to real Chromium full-frame parity checks before the official rerender. Dynamic content and s021 camera path remain live."
+  }
 }
