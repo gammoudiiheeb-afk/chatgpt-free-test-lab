@@ -1,0 +1,101 @@
+{
+  "schema": "if-invers.top-captions-layout.v1",
+  "scope": "Caption layout only; preserve narration, timeline, shots, cameras, character, phone and scene motion.",
+  "coordinates": "1080x1920 logical pixels",
+  "baseline_y": 208,
+  "plate_vertical_range": [
+    157,
+    259
+  ],
+  "declared_safe_rectangle": {
+    "x": 80,
+    "y": 154,
+    "width": 920,
+    "height": 126
+  },
+  "normal": {
+    "center_x": 540,
+    "max_text_width": 840,
+    "plate_max_width": 892,
+    "minimum_side_margin": 94
+  },
+  "earlier_badge_shots": [
+    "s004",
+    "s009"
+  ],
+  "earlier_badge": {
+    "x": 84,
+    "y": 156,
+    "width": 181,
+    "height": 56
+  },
+  "badge_shot_caption": {
+    "center_x": 640,
+    "max_text_width": 588,
+    "plate_max_width": 640,
+    "minimum_left_edge": 320,
+    "maximum_right_edge": 960
+  },
+  "unchanged_timing_function": true,
+  "removed_lower_band_wrapper": "s020/s021 now call the same upper-caption helper directly.",
+  "visual_review_times": {
+    "batch-001": [
+      0.92,
+      3.75,
+      6.92,
+      8.96,
+      10.92,
+      11.64,
+      15.84,
+      18.0,
+      20.75,
+      23.5,
+      24.5
+    ],
+    "batch-002": [
+      26.45,
+      27.04,
+      28.92,
+      31.3,
+      31.8,
+      34.0,
+      35.96,
+      37.4,
+      39.8,
+      42.8,
+      44.5
+    ],
+    "batch-003": [
+      46.7,
+      47.1,
+      49.05,
+      50.76,
+      51.05,
+      52.75,
+      53.3,
+      54.8,
+      56.4,
+      57.7,
+      58.375
+    ]
+  },
+  "phone_text_only_shots": [
+    "s013",
+    "s016"
+  ],
+  "phone_message_policy": "Keep existing phone text in-world; do not duplicate it as new subtitles.",
+  "validation_notes": [
+    "Use qa/caption-layout-evaluate.mjs inside the actual native font-loaded browser; checks all1402frames without full-raster work.",
+    "Inspect final rendered frames for face, phone-header/date/warning and held-hand clearance; mathematical caption bounds alone are not semantic visual certification."
+  ],
+  "changed_files": [
+    {
+      "path": "scenes/batches/batch-003/final-choice.js",
+      "sha256": "ed6959b67c77dd258c8bdab9197281f0677c4f9d48d8d81d50a38a2b6e457fa6"
+    },
+    {
+      "path": "scenes/shared/captions.js",
+      "sha256": "f3221deffea6059095d6e02f702c7ae225019a477e39b18ec2dfe32810183419"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+name: If Invers — top subtitles and complete Short
+
+on:
+  push:
+    branches: ['if-invers/tomorrow-short-v051']
+    paths:
+      - '.github/workflows/if-invers-tomorrow-top-subtitles.yml'
+      - 'scripts/if_invers_tomorrow_top_subtitles.py'
+      - 'scripts/if_invers_tomorrow_top_preflight.mjs'
+      - 'scripts/audit_original_audio.py'
+      - 'video-projects/if-invers-tomorrow-short/top-subtitles-request.json'
+      - 'video-projects/if-invers-tomorrow-short/top-subtitles/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: if-invers-tomorrow-short-top-subtitles-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  revise-and-export:
+    if: github.ref == 'refs/heads/if-invers/tomorrow-short-v051'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      AITRENDS_BROWSER_CHANNEL: chrome
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check runner browser and install media validation tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v gh
+          test -x /opt/google/chrome/chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Restore the exact current project and perform the requested reviewed phase
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/if_invers_tomorrow_top_subtitles.py
+      - name: Upload media and diagnostic evidence without approval tokens
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: if-invers-tomorrow-top-subtitles-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/if-invers-tomorrow-top-subtitles/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Upload private project checkpoint for exact continuation
+        if: success()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: if-invers-tomorrow-top-subtitles-project-${{ github.run_id }}-${{ github.run_attempt }}
+          path: work/top-subtitles-checkpoints/*.zip
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,23 @@
+{
+  "schema": "if-invers.top-subtitles-request.v1",
+  "phase": "preflight",
+  "stage": "batch-001",
+  "source_checkpoint": {
+    "run_id": 45629602556,
+    "artifact_name": "if-invers-tomorrow-batch03-project-45629602556-1",
+    "file_name": "if-invers-tomorrow-short-batch03-submit.zip",
+    "sha256": "d91e18155d87cda3773e3568754439bd4e5c72f1eeec635928c0b4c5a00592b0"
+  },
+  "owner_authorization": {
+    "date": "2026-11-25",
+    "complete_export_after_assistant_review": true,
+    "publish_youtube": false,
+    "message": "عدّل شورت What If You Got a Message From Tomorrow? في المشروع الحالي. المطلوب نقل الـsubtitles إلى أعلى الكادر في الأجزاء الثلاثة الكل: 1 و2 و3. حافظ على توقيت النص والتسجيل الأصلي كاملًا، وخلّي الكتابة داخل المنطقة الآمنة للفيديو العمودي وبعيدة على العناصر المهمّة في الصورة. استعمل المشاهد الموجودة وأعد إخراج الأجزاء المتأثرة. بعد المراجعة، اجمع الأجزاء بالترتيب وصدّر فيديو واحد كامل بصيغة MP4 (1080×1920) مع صوتي الأصلي. تثبّت من موضع الترجمة في الأجزاء الثلاثة ومن تزامن الصوت، وبعد ابعثلي ملف الـMP4 مباشرة في الشات. ما تنشرش الفيديو على YouTube."
+  },
+  "workers": 2,
+  "narration_policy": "Complete original recording; no cuts, time shift, voice replacement, music or SFX additions. Native mastering only.",
+  "revision_files": [
+    "scenes/shared/captions.js",
+    "scenes/batches/batch-003/final-choice.js"
+  ]
+}
