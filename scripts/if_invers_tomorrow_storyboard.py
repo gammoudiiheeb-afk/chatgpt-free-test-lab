@@ -176,6 +176,15 @@ def align(request, status):
     if status.get("active", {}).get("id") != "storyboard" or status["stages"][0]["status"] != "APPROVED":
         raise RuntimeError("Official manager did not advance to storyboard after owner approval")
     manager("begin")
+    # The selected manager snapshots story/shots.json when authorizing ASR.
+    # Initialize only a new, unreviewed draft after intake has been approved.
+    # This is project authoring; no manager state or engine is edited.
+    draft = PROJECT / "story/shots.json"
+    if draft.exists():
+        raise RuntimeError("Fresh alignment expected no existing shot plan; refusing to overwrite it")
+    config = read_json(PROJECT / "config.json")
+    write_json(draft, {"title": config["title"], "duration": config["duration"],
+        "shots": [], "draft_status": "Awaiting original narration transcription"})
     model, lang = request.get("model"), request.get("language")
     if (model, lang) != ("small", "en"):
         raise RuntimeError("This request is configured for small.en narration alignment")
@@ -185,7 +194,9 @@ def align(request, status):
     raw.mkdir(parents=True, exist_ok=True)
     for name in ("words.json", "sentences.json", "transcript.txt"):
         shutil.copy2(PROJECT / "timeline" / name, raw / name)
-    run("draft-beats", [sys.executable, "tools/beats.py", "--project", f"projects/{SLUG}", "--tail", "0"])
+    if read_json(draft).get("shots") != []:
+        raise RuntimeError("Draft scaffold changed; refusing to replace authored shots")
+    run("draft-beats", [sys.executable, "tools/beats.py", "--project", f"projects/{SLUG}", "--tail", "0", "--force"])
     shutil.copytree(PROJECT / "timeline", REPORTS / "timeline", dirs_exist_ok=True)
     shutil.copy2(PROJECT / "story/shots.json", REPORTS / "shots.draft.json")
     status = manager("status")
