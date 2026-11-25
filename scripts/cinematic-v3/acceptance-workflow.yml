@@ -1,0 +1,86 @@
+# INACTIVE TEMPLATE. Copy into .github/workflows only after explicit budget approval.
+name: aiTrends Cinematic Direction V3 A-B acceptance
+on:
+  push:
+    branches: ['aitrends/cinematic-direction-v3']
+    paths: ['.github/workflows/aitrends-cinematic-direction-v3.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      AITRENDS_BROWSER_CHANNEL: chrome
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Start bounded single-run budget
+        run: date +%s > "$RUNNER_TEMP/v3-start"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify immutable release and approved activation-only commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=bd5c0d6f2166ad409dc9526c3788904eaf79fab1
+          candidate=$(git rev-parse HEAD^1)
+          test "$GITHUB_REF" = refs/heads/aitrends/cinematic-direction-v3
+          test "$(git rev-parse --is-shallow-repository)" = false
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "$candidate^1")" = "$base"
+          git merge-base --is-ancestor "$base" HEAD
+          test "$(git rev-list --count "$base..HEAD")" = 2
+          test "$(git diff --name-only "$candidate" HEAD)" = .github/workflows/aitrends-cinematic-direction-v3.yml
+          cmp scripts/cinematic-v3/acceptance-workflow.yml .github/workflows/aitrends-cinematic-direction-v3.yml
+          git diff --exit-code "$base" HEAD -- plugin/skills/make-2d-video/kit/render.mjs plugin/skills/make-2d-video/kit/engine/camera-v2.js plugin/skills/make-2d-video/kit/audio plugin/skills/make-2d-video/kit/tools/production_manager.py plugin/skills/make-2d-video/kit/tools/production_safety.py plugin/skills/make-2d-video/kit/tools/version_guard.mjs plugin/skills/make-2d-video/kit/tools/version_guard.py
+          mkdir -p "$RUNNER_TEMP/v3-A" "$RUNNER_TEMP/v3-B" v3-evidence
+          git archive "$base" plugin | tar -xf - -C "$RUNNER_TEMP/v3-A"
+          git archive "$candidate" plugin | tar -xf - -C "$RUNNER_TEMP/v3-B"
+          printf 'base=%s\ncandidate=%s\nworkflow=%s\n' "$base" "$candidate" "$GITHUB_SHA" > v3-evidence/COMMITS.txt
+          echo "V3_CANDIDATE_SHA=$candidate" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install identical runtime and run existing plus V3 tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          a="$RUNNER_TEMP/v3-A/plugin/skills/make-2d-video/kit"
+          b="$RUNNER_TEMP/v3-B/plugin/skills/make-2d-video/kit"
+          cmp "$a/package-lock.json" "$b/package-lock.json"
+          python -m pip install numpy scipy
+          test -x /opt/google/chrome/chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          (cd "$b" && npm ci --ignore-scripts --no-audit --no-fund && npx --no-install playwright install-deps chromium)
+          cp -a "$b/node_modules" "$a/node_modules"
+          { node --version; npm --version; python --version; /opt/google/chrome/chrome --version; ffmpeg -version; } > v3-evidence/runtime.txt
+          node "$a/tools/version_guard.mjs"
+          node "$b/tools/version_guard.mjs"
+          node --check scripts/cinematic-v3/audit.mjs
+          python -m py_compile scripts/cinematic-v3/prepare.py scripts/cinematic-v3/run.py
+          (cd "$b" && python -m unittest discover -s tools -p 'test_*.py' && for test in tools/test_*.mjs; do node "$test" || exit $?; done) 2>&1 | tee v3-evidence/regression.log
+      - name: Four silent previews, full pixel-order audit and paired timings
+        shell: bash
+        run: |
+          set -euo pipefail
+          a="$RUNNER_TEMP/v3-A/plugin/skills/make-2d-video/kit"
+          b="$RUNNER_TEMP/v3-B/plugin/skills/make-2d-video/kit"
+          python scripts/cinematic-v3/run.py --a "$a" --b "$b" --out v3-evidence --start "$RUNNER_TEMP/v3-start"
+      - name: Preserve evidence even if acceptance is inconclusive
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: aitrends-cinematic-direction-v3-evidence
+          path: v3-evidence/
+          if-no-files-found: warn
+          retention-days: 7
