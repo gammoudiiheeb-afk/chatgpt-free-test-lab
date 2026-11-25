@@ -1,12 +1,12 @@
 {
   "schema": "if-invers.top-subtitles-request.v1",
   "phase": "render",
-  "stage": "sound",
+  "stage": "preview",
   "source_checkpoint": {
-    "artifact_name": "if-invers-tomorrow-top-subtitles-project-45636540417-1",
-    "file_name": "if-invers-tomorrow-short-top-subtitles-batch-003.zip",
-    "sha256": "34aaf3198bb5a71c5706e7e89f5037e5a11b56d6abcfa8d025d34be5e21c584c",
-    "run_id": 45636540417
+    "artifact_name": "if-invers-tomorrow-top-subtitles-project-45638255755-1",
+    "file_name": "if-invers-tomorrow-short-top-subtitles-sound.zip",
+    "sha256": "e10fa811df31ca559ad4f6c27a47849e25ba67a676a021ed536fbf6437694249",
+    "run_id": 45638255755
   },
   "owner_authorization": {
     "date": "2026-11-25",
@@ -32,19 +32,23 @@
     ]
   },
   "director_review": {
-    "stage": "batch-003",
-    "review_id": "fb3951febcf8446eab718ac00c07a67f",
+    "stage": "sound",
+    "review_id": "c175535db5b74bd1a0d3c60cd3c322fa",
     "decision": "ACCEPTED_AFTER_INSPECTION",
     "review_files_sha256": {
-      "build/batch_preview.mp4": "0b56c028450359d0a6aeb94108e48eceacfba8a2b980a7f53d0cccbf5f79ab80",
-      "build/visual_quality.json": "488fb8066f96768fb62639991fa4f67471bdbdecb33cc02e50070620f0c907b2"
+      "build/mix.wav": "acb85ec5e7ba4ad95d244583df87be0603909ab74b0f79b143cea6b0246bd211",
+      "build/voice_full.wav": "79a6d2ba083f0f6623337d54a16552048e5f4cb514e9209ec537814d50a47719",
+      "out/audio_timing_qc.json": "b7120ecfe059524b7c5d5a4315fea7654f10529f536429598f81e99aca8aa414",
+      "out/audio_timing_qc.md": "82f9f15e08bd6c63ca52f9f18dd20c1bc63833be5afd584a571330c17f268edb",
+      "out/missing_sound_assets.md": "891afd6247fd8c79b2fa44820c59652dae4d229c671a8a87caf9e0dc776ce23d",
+      "out/missing_sound_assets.json": "9c0b2b8a0d0279dd92d4d92e517a3b21c206bda4d2fb2293876305153576a939"
     },
-    "scope": "Root inspected all25selected decoded MP4frames across two contact sheets plus full-size frame023 at57.7083s. Sampled decoded-frame visual inspection, not continuous playback or audio review.",
+    "scope": "Root inspected the actual saved sound review hashes, complete decoded narration preservation, independent native-processing PCM equality and ten waveform timing windows. Objective audio fidelity/timing review only; no perceptual listening or continuous A/V playback is claimed.",
     "findings": [
-      "Narration captions are consistently top-positioned through call arrival, finger movement and both final-question shots; no lower duplicate captions.",
-      "Face, phone sender and warning, SISTER label and both answer controls remain readable and unobscured.",
-      "The complete final caption is inside the safe margins with the original timing retained.",
-      "Exact303frames at24fps, complete native camera coverage and unchanged originalvoice/timeline/source hashes pass;15sampled native pixelchecks pass."
+      "Saved lossless narration is sample-for-sample equal to the complete58.4s original, with unchanged original and122-word timeline hashes.",
+      "Actual master matches independently reproduced unchanged native processing exactly across2,804,000stereo frames, zero differing samples; all ten raw and residual alignment windows have zero lag.",
+      "Only800zero-padding samples extend the58.4s narration to the58.416667s picture boundary. Original finalspokenword and450ms tail are retained.",
+      "All six exact savedreviewfiles match their receipt hashes; no missing audio assets, music or addedSFX. Native perceptualchecks remainNOT_TESTED; full encoded A/V timing will be checked after next native preview."
     ],
     "user_authorization_basis": "Latest user explicitly requested complete export after assistant review, with no YouTube publication."
   }
