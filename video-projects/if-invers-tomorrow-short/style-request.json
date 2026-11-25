@@ -1,0 +1,26 @@
+{
+  "schema": "if-invers.style-request.v1",
+  "phase": "render",
+  "source_checkpoint": {
+    "run_id": 45587606912,
+    "artifact_name": "if-invers-tomorrow-storyboard-project-45587606912-1",
+    "file_name": "if-invers-tomorrow-short-storyboard-submit.zip",
+    "sha256": "f3de0a241fadc1cce124346d8f126fec01a5f8a69f4e12a5f19e6ec7e791d1ff"
+  },
+  "owner_approval": {
+    "stage": "storyboard",
+    "approved_review_id": "e04b192f610f4361b0e366f17aee3409",
+    "message": "Approved",
+    "date": "2026-11-25"
+  },
+  "sample_times": [4.5, 11.9, 14.9, 24.9, 37.7, 44.9, 50.8, 54.9],
+  "style_files": [
+    "scenes/cast.js",
+    "scenes/style-samples.js",
+    "scenes/shared/world.js",
+    "scenes/shared/style-tokens.js",
+    "scenes/shared/phone.js",
+    "scenes/shared/captions.js",
+    "style/identity.md"
+  ]
+}
