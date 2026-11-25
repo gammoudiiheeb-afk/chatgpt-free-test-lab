@@ -1,12 +1,12 @@
 {
   "schema": "if-invers.top-subtitles-request.v1",
-  "phase": "preflight",
+  "phase": "render",
   "stage": "batch-001",
   "source_checkpoint": {
-    "run_id": 45629602556,
-    "artifact_name": "if-invers-tomorrow-batch03-project-45629602556-1",
-    "file_name": "if-invers-tomorrow-short-batch03-submit.zip",
-    "sha256": "d91e18155d87cda3773e3568754439bd4e5c72f1eeec635928c0b4c5a00592b0"
+    "run_id": 45633076976,
+    "artifact_name": "if-invers-tomorrow-top-subtitles-project-45633076976-1",
+    "file_name": "if-invers-tomorrow-short-top-subtitles-preflight.zip",
+    "sha256": "ed0d3b8fe4312cb7793b5c2e28c9d3ef2df30423b382652931d699562cbf5d88"
   },
   "owner_authorization": {
     "date": "2026-11-25",
@@ -19,5 +19,17 @@
   "revision_files": [
     "scenes/shared/captions.js",
     "scenes/batches/batch-003/final-choice.js"
-  ]
+  ],
+  "renderer_gl": "auto",
+  "preflight_inspection": {
+    "run_id": 45633076976,
+    "decision": "ACCEPTED_AFTER_INSPECTION",
+    "scope": "Root and independent reviewers inspected all21actual1080samples across3parts and targetedfullframes; all3benchmarkpairs independently reviewed. Geometry covers1402frames,1059captionframes,0safearea/badgeviolations. Still-image preflight, not motion/audio proof.",
+    "findings": [
+      "Top captions clear faces and phone content; EARLIER badges separated.",
+      "Original phone-text-only shots remain unchanged; lower captions removed fromother shots.",
+      "Supported GLauto retains all objects/text/framing/blur in inspected comparisons and is faster across3samplecaptures; not bit-identical raster."
+    ]
+  }
 }
+
