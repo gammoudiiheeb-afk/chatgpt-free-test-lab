@@ -18,6 +18,8 @@ ap.add_argument("--fps", type=int, default=24)
 ap.add_argument("--title", default="")
 ap.add_argument("--batch-size", type=int, default=8, choices=range(1,51), metavar="1..50")
 ap.add_argument("--lang", help="narration language (ar, en, or omit for auto-detect)")
+ap.add_argument("--cast", choices=["if-invers", "custom"], default="if-invers",
+                help="Use the recurring If Invers hero (default), or author a separate custom cast")
 ap.add_argument("--captions", action="store_true", help="burn word-by-word captions (recommended for 9:16)")
 a = ap.parse_args()
 from version_guard import verify_installed
@@ -44,10 +46,14 @@ if a.script:
     shutil.copy2(a.script, os.path.join(root, script_dst))
 dur = probe_duration(os.path.join(root, voice_dst))
 cfg = {"title": a.title or a.name, "aspect": a.aspect, "resolution": a.resolution, "fps": a.fps, "style": a.style,
-       "voiceover": voice_dst.replace("\\", "/"), "script": script_dst.replace("\\", "/") if script_dst else None,
+       "castProfile": a.cast, "voiceover": voice_dst.replace("\\", "/"), "script": script_dst.replace("\\", "/") if script_dst else None,
        "language": a.lang, "duration": round(dur, 3), "captions": bool(a.captions), "bars": None, "fadeIn": 0.5, "fadeOut": 0.8,
        "music": {"enabled": True, "gainDb": -17}, "sfx": {"enabled": True, "gainDb": -6}, "loudness": -14}
 save_json(os.path.join(root, "config.json"), cfg)
+if a.cast == "if-invers":
+    template = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "if-invers")
+    for filename in ("cast.js", "cast-roster.js"):
+        shutil.copyfile(os.path.join(template, filename), os.path.join(root, "scenes", filename))
 from production_manager import initialize
 initialize(root,a.batch_size)
 print(f"created {root}  (voiceover {dur:.1f}s, {a.aspect} {a.resolution} @ {a.fps}fps, style {a.style})")

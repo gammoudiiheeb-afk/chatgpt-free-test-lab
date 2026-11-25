@@ -1,4 +1,4 @@
-"""Release checks for v0.5.1 Version Guard (standard library; optional --legacy archive).
+"""Release checks for v0.5.2 Version Guard (standard library; optional --legacy archive).
 
   python tools/test_version_guard.py
   python tools/test_version_guard.py --legacy /path/to/v0.3.4.plugin

@@ -100,8 +100,8 @@ def save(p,s):
 def load(p, *, previous_release=False):
     require(state_file(p).is_file() and not state_file(p).is_symlink(), 'Production state missing: run production_manager.py init; no implicit approval for legacy projects')
     s = read_json(state_file(p))
-    allowed = {VERSION, '0.4.0', '0.4.1', '0.4.2', '0.4.3', '0.4.4', '0.4.5', '0.5.0'} if previous_release else {VERSION}
-    require(s.get('schema') == SCHEMA and s.get('release') in allowed, 'Production state schema/release mismatch: use migrate for v0.4.0–v0.5.0 projects')
+    allowed = {VERSION, '0.4.0', '0.4.1', '0.4.2', '0.4.3', '0.4.4', '0.4.5', '0.5.0', '0.5.1'} if previous_release else {VERSION}
+    require(s.get('schema') == SCHEMA and s.get('release') in allowed, 'Production state schema/release mismatch: use migrate for v0.4.0–v0.5.1 projects')
     require(isinstance(s.get('stages'),list) and len(s['stages'])>=2 and [x['id'] for x in s['stages'][:2]]==['intake','storyboard'], 'Invalid production stage structure')
     require(len({x['id'] for x in s['stages']})==len(s['stages']) and isinstance(s.get('history'),list), 'Invalid production state')
     require(1 <= s['batch_size'] <= 50, 'Invalid batch size')
@@ -131,8 +131,14 @@ def snapshot(p, stage):
         projected['shots'] = [{k:v for k,v in x.items() if k not in VISUAL_SHOT_FIELDS|SOUND_SHOT_FIELDS} for x in story['shots']]
         return {'story':projected, 'files':{k:v for k,v in files.items() if (k.startswith(('story/','timeline/')) and k!='story/shots.json')}}
     if kind == 'style':
-        return {'config':{k:v for k,v in cfg.items() if k in STYLE_FIELDS},
-                'cast':files.get('scenes/cast.js'), 'style_document':files.get('style/identity.md')}
+        out = {'config':{k:v for k,v in cfg.items() if k in STYLE_FIELDS},
+               'cast':files.get('scenes/cast.js'), 'style_document':files.get('style/identity.md')}
+        if cfg.get('castProfile') == 'if-invers':
+            template = Path(__file__).resolve().parent/'templates/if-invers/cast.js'
+            # Bind both the fixed entry and its editable roster to style approval.
+            out['cast_roster'] = files.get('scenes/cast-roster.js')
+            out['cast_entry_matches_release'] = out['cast'] == digest(template)
+        return out
     if kind.startswith('batch-'):
         ids = set(stage['shots'])
         data = {k:v for k,v in files.items() if not k.startswith(('input/','timeline/','story/','audio/')) and k!='config.json' and (not BATCH.match(k) or BATCH.match(k).group(1)==kind)}
@@ -243,7 +249,7 @@ def status(project):
 
 
 def migrate(project):
-    """Explicit v0.4.0–v0.5.0 -> current migration. Never carry rendered approvals
+    """Explicit v0.4.0–v0.5.1 -> current migration. Never carry rendered approvals
     across an engine release; intact intake/storyboard approval may survive.
     """
     with locked(project) as p:
@@ -345,7 +351,7 @@ def authorize(project, operation):
     require(verify_installed(ROOT)['status']=='PASS','Version Guard failed')
     p=Path(project).resolve()
     # The bundled self-test stays preview-only. No full render or mixer exception.
-    if operation=='diagnostic' and p.parent==ROOT/'examples' and p.name in ('connected-home','reaction-time','strength-native','visual-upgrades','camera-v2','acting-v1','acting-v1-portrait','builder-v1','builder-v1-portrait','director-v1','director-v1-portrait','face-v1','face-v1-portrait'):
+    if operation=='diagnostic' and p.parent==ROOT/'examples' and p.name in ('connected-home','reaction-time','strength-native','visual-upgrades','camera-v2','acting-v1','acting-v1-portrait','builder-v1','builder-v1-portrait','director-v1','director-v1-portrait','face-v1','face-v1-portrait','recurring-cast','recurring-cast-portrait'):
         return {'example':True}
     with locked(p) as p:
         s=synchronize(p,load(p)); st=active(s)
@@ -385,6 +391,10 @@ def validate_review(p,ctx,rels):
     hashes={rel:digest(f) for rel,f in files.items()}
     kind=ctx['operation']
     if kind=='style':
+        identity = snapshot(p, {'id':'style'})
+        if 'cast_entry_matches_release' in identity:
+            require(identity['cast_entry_matches_release'] and identity['cast_roster'],
+                    'If Invers cast entry or roster is missing/modified; restore cast.js and edit cast-roster.js only')
         for rel,f in files.items():
             if rel.endswith('.png'):
                 require(f.read_bytes()[:8]==b'\x89PNG\r\n\x1a\n','Style review is not a PNG')

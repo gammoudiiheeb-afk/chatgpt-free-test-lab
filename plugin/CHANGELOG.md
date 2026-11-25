@@ -1,3 +1,9 @@
+## v0.5.2 — If Invers recurring cast
+
+- Pin the approved hero artwork and share its full-body and close-up renderer.
+- Scaffold this cast in new projects by default; select custom explicitly when appropriate.
+- Assign stable, visually distinct supporting looks by persistent story ID. Existing projects and exports are not rewritten.
+
 # Release history (informational only)
 
 For production, follow the [master skill](skills/make-2d-video/SKILL.md).
