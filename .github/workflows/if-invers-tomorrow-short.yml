@@ -1,0 +1,69 @@
+name: If Invers — Tomorrow Short intake
+
+on:
+  push:
+    branches: ['if-invers/tomorrow-short-v051']
+    paths:
+      - '.github/workflows/if-invers-tomorrow-short.yml'
+      - 'scripts/if_invers_tomorrow_intake.py'
+      - 'video-projects/if-invers-tomorrow-short/source/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: if-invers-tomorrow-short-intake-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  intake:
+    if: github.ref == 'refs/heads/if-invers/tomorrow-short-v051'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      AITRENDS_BROWSER_CHANNEL: chrome
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install runner audio tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x /opt/google/chrome/chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          python -m pip install numpy scipy faster-whisper
+      - name: Install the selected kit with Version Guard and locked npm dependencies
+        run: python scripts/if_invers_tomorrow_intake.py setup
+      - name: Run required environment and browser preflights
+        run: python scripts/if_invers_tomorrow_intake.py preflight
+      - name: Create and submit only the intake review
+        run: python scripts/if_invers_tomorrow_intake.py intake
+      - name: Upload environment evidence and exact intake review
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: if-invers-tomorrow-intake-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/if-invers-tomorrow-short/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Upload complete source and approval-state checkpoint
+        if: success()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: if-invers-tomorrow-intake-project-${{ github.run_id }}-${{ github.run_attempt }}
+          path: work/checkpoints/if-invers-tomorrow-short-intake.zip
+          if-no-files-found: error
+          retention-days: 30
