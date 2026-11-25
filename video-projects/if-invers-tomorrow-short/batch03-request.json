@@ -1,11 +1,11 @@
 {
   "schema": "if-invers.batch03-request.v1",
-  "phase": "render",
+  "phase": "submit",
   "source_checkpoint": {
-    "run_id": 45615797315,
-    "artifact_name": "if-invers-tomorrow-batch03-project-45615797315-1",
+    "run_id": 45625729779,
+    "artifact_name": "if-invers-tomorrow-batch03-project-45625729779-1",
     "file_name": "if-invers-tomorrow-short-batch03-render.zip",
-    "sha256": "406e219de757fe188287698757906da442c6926b8728f9cd68761ce777750b19"
+    "sha256": "956a1874db2a9681e05c6203e6ecfbe4e385644188fea36b95d1e857786eec0f"
   },
   "owner_approval": {
     "stage": "batch-002",
@@ -70,5 +70,29 @@
     "source_mp4_sha256": "ef43b43a27fdbe1ec7a634c6d511cbb5894bd91d0fe9f7360c91abf992ba4bf6",
     "reason": "Director inspection found that the s020 caption plate crosses the lower approaching index finger at 52.75s; the long ending caption also crosses the right wrist. Adjust only batch003 caption group bounds while preserving words, times, shared assets and earlier batches.",
     "performance_change": "The optional background cache was removed after strict pixel parity failed. Use the original successful native drawing path. This revision changes only the ending caption group layout and verifies its clearance using the actual loaded font before rendering."
+  },
+  "expected_batch_review_id": "bc23d690c00d40988925f29b71165650",
+  "director_inspection": {
+    "review_id": "bc23d690c00d40988925f29b71165650",
+    "mp4_sha256": "61de242417b2e119a50269aff4b8512d54761e0b92bc0383231b5cfcc0f10881",
+    "status": "PASSED_FOR_OWNER_REVIEW",
+    "scope": "Actual MP4-derived frame-sequence inspection, not continuous playback or audio synchronization review.",
+    "root_review": "All 44 selected frames across three contact sheets, the 2fps overview, and full-resolution frames 026 at52.75s and044 at58.375s.",
+    "independent_reviews": [
+      "s017/s018 identity and caller gate: sheet01 plus fullframes006,009,010,015; no blocker.",
+      "s019/s020/s021: allthree sheets,2fps overview,fullframes026/044; caption overlap resolved, unanswered call/finger gap preserved; no blocker."
+    ],
+    "findings": [
+      "Ending captions clear the right finger and forearm while remaining readable.",
+      "Same character, blue scarf, left-hand phone grip and stationary wreck.",
+      "SISTER caller card appears at the authored cue with red-left and green-right controls.",
+      "Finger approaches then holds short of the answer button; no answered state or resolution.",
+      "Final question and pending call retained through the end."
+    ],
+    "limitations": [
+      "Pixel QC uses 15 sampled frames; native CameraV2 evidence covers all303 frames.",
+      "Preview is silent; perceptual audio synchronization belongs to the later authorized sound stage."
+    ],
+    "approval_boundary": "Submit this exact review for batch003 owner approval only. No batch003 approval or later-stage work is authorized."
   }
 }
