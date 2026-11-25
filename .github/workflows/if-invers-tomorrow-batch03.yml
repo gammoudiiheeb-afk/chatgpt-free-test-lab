@@ -6,7 +6,7 @@ on:
     paths:
       - '.github/workflows/if-invers-tomorrow-batch03.yml'
       - 'scripts/if_invers_tomorrow_batch03.py'
-      - 'scripts/if_invers_tomorrow_batch03_parity.mjs'
+      - 'scripts/if_invers_tomorrow_batch03_caption_check.mjs'
       - 'video-projects/if-invers-tomorrow-short/batch03-request.json'
       - 'video-projects/if-invers-tomorrow-short/batch003/**'
   workflow_dispatch:

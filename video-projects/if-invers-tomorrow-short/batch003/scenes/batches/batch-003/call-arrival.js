@@ -25,7 +25,7 @@ registerShot('s017',{draw(g,t,info){
 // shared phone draw the lower call card at48.21. No premature label or timer.
 const callPlan=createCallReadingPlan('s018');
 registerShot('s018',{draw(g,t,info){
-  cameraView(g,{plan:callPlan,t},w=>drawCallReadingComposition(w,info.globalT,{cacheBackground:true}));
+  cameraView(g,{plan:callPlan,t},w=>drawCallReadingComposition(w,info.globalT));
   drawProgressiveCaptions(g,info);
 }});
 

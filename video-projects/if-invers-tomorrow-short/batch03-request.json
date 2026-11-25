@@ -68,7 +68,7 @@
   "revision": {
     "source_review_id": "c0918e51f8894d76b516fcc696e645d4",
     "source_mp4_sha256": "ef43b43a27fdbe1ec7a634c6d511cbb5894bd91d0fe9f7360c91abf992ba4bf6",
-    "reason": "Director inspection found that the s020 caption plate crosses the lower approaching index finger at52.75s; the long ending caption also crosses the right wrist. Adjust only batch003 caption group bounds while preserving words, times, shared assets and earlier batches.",
-    "performance_change": "Reuse unchanged static station pixels only at locked batch003 camera poses, subject to real Chromium full-frame parity checks before the official rerender. Dynamic content and s021 camera path remain live."
+    "reason": "Director inspection found that the s020 caption plate crosses the lower approaching index finger at 52.75s; the long ending caption also crosses the right wrist. Adjust only batch003 caption group bounds while preserving words, times, shared assets and earlier batches.",
+    "performance_change": "The optional background cache was removed after strict pixel parity failed. Use the original successful native drawing path. This revision changes only the ending caption group layout and verifies its clearance using the actual loaded font before rendering."
   }
 }

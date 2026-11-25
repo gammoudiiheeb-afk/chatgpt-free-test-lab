@@ -406,20 +406,20 @@ def render(request, status):
     begin_batch(request, status)
     require_style_registrations_absent()
     authored_sources(request, copy=True)
-    # A read-only native-player diagnostic proves that the scoped background
-    # cache changes no pixels. It cannot create or replace a production review.
+    # Actual native fonts and camera projections check the concrete caption
+    # repair. This read-only geometry diagnostic cannot replace motion review.
     status = manager("status")
     validate_batch(status)
     if status["active"]["status"] != "IN_PROGRESS":
-        raise RuntimeError("Cache parity requires the authorized batch to be in progress")
-    run("background-cache-parity", ["node", ROOT / "scripts/if_invers_tomorrow_batch03_parity.mjs",
+        raise RuntimeError("Caption clearance requires the authorized batch to be in progress")
+    run("caption-clearance", ["node", ROOT / "scripts/if_invers_tomorrow_batch03_caption_check.mjs",
         "--studio", STUDIO, "--project", PROJECT, "--reports", REPORTS], live=True)
-    parity = read_json(REPORTS / "background-cache-parity.json")
-    if (parity.get("status") != "PASS" or parity.get("stage") != BATCH_ID
-        or [item.get("shot") for item in parity.get("cases", [])] != ["s018", "s019", "s020"]
-        or parity.get("caption_clearance", {}).get("status") != "PASS"
-        or parity.get("production_state_sha256_before") != parity.get("production_state_sha256_after")):
-        raise RuntimeError("The required native cache/caption diagnostic did not pass")
+    caption = read_json(REPORTS / "caption-clearance.json")
+    if (caption.get("status") != "PASS" or caption.get("stage") != BATCH_ID
+        or caption.get("caption_clearance", {}).get("status") != "PASS"
+        or caption.get("caption_clearance", {}).get("checked_frames") != 162
+        or caption.get("production_state_sha256_before") != caption.get("production_state_sha256_after")):
+        raise RuntimeError("The required loaded-font caption geometry check did not pass")
     workers = request.get("workers", 2)
     if workers not in (1, 2):
         raise RuntimeError("Batch render worker count must be one or two")

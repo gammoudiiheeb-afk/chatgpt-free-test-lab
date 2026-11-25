@@ -38,7 +38,7 @@ function hesitationPose(t) {
 registerShot('s019',{draw(g,t,info){
   cameraView(g,{plan:starePlan,t},w=>{
     drawHeldReaction(w,info.globalT,{pose:hesitationPose(t),look:[.25,.35],
-      softBackground:true,cacheBackground:true});
+      softBackground:true});
   });
   drawProgressiveCaptions(g,info);
 }});
@@ -66,8 +66,7 @@ function drawChoiceCaptions(g,info) {
 
 function drawUnresolvedCall(g,t,info,plan) {
   cameraView(g,{plan,t},w=>{
-    drawCallReadingComposition(w,info.globalT,{withFinger:true,
-      cacheBackground:info.shot.id==='s020'});
+    drawCallReadingComposition(w,info.globalT,{withFinger:true});
   });
   drawChoiceCaptions(g,info);
 }
