@@ -36,7 +36,7 @@ RC_BASELINE_SHA = "d1a40c7e8dc87667bc5e32d581801b52aed43ca0122bc42a7cb5026af8f9b
 KIT_PATH = Path("skills/make-2d-video/kit")
 PYTHON_SUITES = [
     ("test_mission003.py", ["--browser"], 13),
-    ("test_mission002.py", [], 14),
+    ("test_mission002.py", [], 15),
     ("test_mission001.py", ["--browser"], 14),
     ("test_audio_bank.py", [], 5),
     ("test_version_guard.py", [], 6),

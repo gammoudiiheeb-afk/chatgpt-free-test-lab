@@ -110,6 +110,15 @@ class ManagerTests(unittest.TestCase):
         for cmd in [('node',str(ROOT/'render.mjs'),'--batch-preview'),('node',str(ROOT/'render.mjs')), (sys.executable,str(ROOT/'audio/mix.py'),'--audio-only'),(sys.executable,str(ROOT/'audio/mix.py'))]:
             self.assertIn('state missing',run(self.p,*cmd,ok=False).stderr)
         self.assertFalse((self.p/'out/Mission002.mp4').exists())
+    def test_director_diagnostics_never_authorize_production(self):
+        for name in ('director-v1', 'director-v1-portrait'):
+            bundled = ROOT/'examples'/name
+            self.assertEqual(authorize(bundled,'diagnostic'), {'example':True})
+            self.assertIn('state missing',run(bundled,'node',str(ROOT/'render.mjs'),ok=False).stderr)
+            copy = Path(self.tmp.name)/name
+            fixture(copy)
+            with self.assertRaisesRegex(Exception, 'state missing'):
+                authorize(copy,'diagnostic')
     def test_new_project_initializes_state_and_preserves_voice(self):
         # Actual creator in a temporary workspace (version guard checks its bundled code).
         r=subprocess.run([sys.executable,str(ROOT/'tools/new_project.py'),'--name','created','--voice',str(self.p/'input/voice.wav'),'--batch-size','3'],cwd=self.tmp.name,capture_output=True,text=True,timeout=30)
