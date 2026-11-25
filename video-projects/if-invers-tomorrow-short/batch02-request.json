@@ -1,11 +1,11 @@
 {
   "schema": "if-invers.batch02-request.v1",
-  "phase": "render",
+  "phase": "submit",
   "source_checkpoint": {
-    "run_id": 45598401597,
-    "artifact_name": "if-invers-tomorrow-batch01-project-45598401597-1",
-    "file_name": "if-invers-tomorrow-short-batch01-submit.zip",
-    "sha256": "fb74653ecdeaddd47281405ed63cfaab58e562785a111e0e4a6ca74044d66322"
+    "run_id": 45602590660,
+    "artifact_name": "if-invers-tomorrow-batch02-project-45602590660-1",
+    "file_name": "if-invers-tomorrow-short-batch02-render.zip",
+    "sha256": "d46d35a5c7efb20985aa2a804e2567dce43474b373f0484631d5682d183e5124"
   },
   "owner_approval": {
     "stage": "batch-001",
@@ -78,5 +78,35 @@
     44.25,
     45.0,
     45.75
-  ]
+  ],
+  "expected_batch_review_id": "d1218693d2e64ff9b12d908e91274caa",
+  "director_inspection": {
+    "verdict": "NO_BLOCKING_DEFECT_FOUND_IN_REVIEWED_EVIDENCE",
+    "source_run_id": 45602590660,
+    "review_id": "d1218693d2e64ff9b12d908e91274caa",
+    "mp4_sha256": "42acc81380c025eaf876bc108f0af2a63f98ce90cdc03387d3c0177dddc87938",
+    "method": "MP4-derived two-frames-per-second overview, all four contact sheets containing 57 unique selected frames, and targeted full-resolution frames inspected by director and two independent reviewers.",
+    "continuous_playback_performed": false,
+    "audio_sync_review_performed": false,
+    "audio_scope": "Silent native batch motion preview; original narration preserved for the later sound stage.",
+    "findings": [
+      "Skeptical home reaction and return to the same settled station wreck preserve identity and story continuity.",
+      "Right-index contact precedes details opening; left-hand phone grip remains connected in reviewed frames.",
+      "RECEIVED TODAY stays stable; SENT value remains withheld until TOMORROW reveal at the authored cue.",
+      "Visible notification and right-index contact motivate the return to the conversation.",
+      "YOU SURVIVED and the later warning appear only at their respective authored gates, with readable text and captions.",
+      "No incoming call card or SISTER identity appears before the next batch."
+    ],
+    "technical_evidence": {
+      "full_decode": "PASS",
+      "video": "H.264, 540x960, 24 fps, 485 frames, zero audio streams",
+      "camera": "PASS across absolute frame range [614,1099), all eight required shots, no issues",
+      "pixel_qc": "PARTIALLY_TESTED; 24 of 24 samples completed with no flags; not a substitute for visual review",
+      "preserved_inputs_style_and_earlier_batch": "UNCHANGED",
+      "future_missing_registrations": "Only unstarted batch-003 shots s017-s021"
+    },
+    "limitations": "Sampled frame inspection does not establish continuous-motion feel or perceptual audio synchronization. User reviews the actual MP4 before authorizing the next batch.",
+    "owner_approval_for_this_review": false,
+    "later_stage_authorized": false
+  }
 }
