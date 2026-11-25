@@ -1,0 +1,12 @@
+{
+  "selected_plugin_commit": "bd9cb5fc57ae9179911c389c3574e020b674f248",
+  "workflow_commit": "efe3a196071c06c601cd22da2328ff2ab7fac738",
+  "workflow_run_id": "45581302507",
+  "workflow_run_attempt": "1",
+  "repository": "gammoudiiheeb-afk/chatgpt-free-test-lab",
+  "branch": "if-invers/tomorrow-short-v051",
+  "runtime_release": "0.5.1",
+  "release_manifest_sha256": "4d7de99e9acb7ce77a62cb34cb57c6141b4721aa4b0f048bd530f5c3f3d0b62f",
+  "original_voice_sha256": "8e818922c2edc5ee68458b8bcc56044a823bfcfaa6a05b305b17dfaa66351905",
+  "created_at": "2026-11-25T09:01:37.560289+00:00"
+}

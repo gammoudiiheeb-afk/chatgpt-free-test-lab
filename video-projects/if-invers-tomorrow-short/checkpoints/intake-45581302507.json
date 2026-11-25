@@ -1,0 +1,28 @@
+{
+  "run_id": 45581302507,
+  "run_url": "https://github.com/gammoudiiheeb-afk/chatgpt-free-test-lab/actions/runs/45581302507",
+  "run_conclusion": "success",
+  "review_id": "f5ffe4f9eddc4e93b3473af4de7d86cd",
+  "intake_status": "AWAITING_APPROVAL",
+  "storyboard_status": "NOT_STARTED",
+  "voice_sha256": "8e818922c2edc5ee68458b8bcc56044a823bfcfaa6a05b305b17dfaa66351905",
+  "archive_sha256": {
+    "evidence": "60296bbc8beb85395aed882671d46e0c2db505169e0d00c89d1a7391d40c428c",
+    "project": "09e1487b477160d31159abab09d3b6221d104e61a5ccd736e32087c35df5d776"
+  },
+  "download_verification": "Both artifact digests and project narration verified against sources; all saved review files matched their hashes.",
+  "visual_inspection": {
+    "reaction_time_contact_sheet": "14 rendered diagnostic frames inspected; no missing/error frames observed.",
+    "camera_diagnostic": "18 sampled frames inspected at 1 fps; complete real-time playback not claimed.",
+    "camera_frame_evidence": "432/432 V2 frames recorded.",
+    "camera_warning": "REVIEW for safe-area overflow during reveal in 12 frames, consistent with example documentation on intentional target entry.",
+    "production_visual_approval": "NONE; these are bundled technical examples, not scenes from the Short."
+  },
+  "resume": "Use the owner's saved if-invers-tomorrow-short-intake.zip checkpoint. Restore it into work/aitrends-2d-studio/projects/. The original voice remains in source/voiceover.wav and the selected plugin is pinned by the production branch. No live approval token or pending manager state is committed here. Resume with the official manager only after the owner explicitly approves the saved review.",
+  "checkpoint_commit_scope": "Persistence only; no stage approval or progression.",
+  "private_checkpoint": {
+    "file_name": "if-invers-tomorrow-short-intake.zip",
+    "sha256": "559835040db15951a6200c2acec1d5e294c8d726302afe311d72c45f0becc1b6",
+    "scope": "owner's saved conversation file"
+  }
+}

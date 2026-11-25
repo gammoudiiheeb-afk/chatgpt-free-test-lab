@@ -1,0 +1,14 @@
+{
+  "status": "TECHNICAL_PREFLIGHT_COMPLETED",
+  "completed_at": "2026-11-25T09:03:53.981267+00:00",
+  "checks": [
+    "version-guard",
+    "doctor",
+    "reaction-time-browser-sheet",
+    "camera-v2-browser-preview",
+    "camera-v2-javascript",
+    "mission003-browser"
+  ],
+  "visual_review": "REQUIRED: inspect the saved contact sheet and camera preview before presenting intake as ready",
+  "production_approval": "NONE"
+}

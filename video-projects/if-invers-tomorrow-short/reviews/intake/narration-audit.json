@@ -1,0 +1,17 @@
+{
+  "original_filename": "Generated Audio November 25, 2026 - 9_36AM.wav",
+  "source_relative_path": "video-projects/if-invers-tomorrow-short/source/voiceover.wav",
+  "sha256": "8e818922c2edc5ee68458b8bcc56044a823bfcfaa6a05b305b17dfaa66351905",
+  "size_bytes": 2803244,
+  "duration_seconds": 58.4,
+  "sample_rate_hz": 24000,
+  "channels": 1,
+  "bits_per_sample": 16,
+  "sample_frames": 1401600,
+  "peak_dbfs": -1.5400504861068922,
+  "rms_dbfs": -23.95334762802195,
+  "samples_at_pcm_limit": 0,
+  "source_audio_preserved": true,
+  "listening_review": "NOT_TESTED_BY_THIS_SCRIPT",
+  "note": "PCM levels do not certify perceived audio quality; no audio was trimmed, normalized, resampled or replaced."
+}
