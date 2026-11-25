@@ -62,6 +62,7 @@ export function heroGeometry(options={}) { return actorResult(actorModel(options
 // The exact same white disc + dark facial recipe is used for medium and close-up.
 function paintHead(g,x,y,r,o={}) {
   const M=palette(o.light),ink=S().ink,white=S().feature;
+  const concerned=['worried','nervous','scared'].includes(o.expression);
   circle(g,x,y,r,white);
   // One flat side facet, not a shaded/photo-real head. It inherits the environment.
   g.save();g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.clip();
@@ -71,9 +72,18 @@ function paintHead(g,x,y,r,o={}) {
     expr:o.expression??'worried',talk:0,blink:o.blink??false,
     front:o.front??false,look:o.look??[.35,.16],color:ink,
     // Native 'wide' would use ink pupils on dark eyes; rings read on white.
-    override:(o.expression==='shocked'||o.expression==='awe')?{eyes:'ring'}:undefined,
+    override:concerned?{eyes:'dot',brows:null,mouth:'smallFlat'}:
+      (o.expression==='shocked'||o.expression==='awe')?{eyes:'ring'}:undefined,
     performance:o.faceActing,
   });
+  if(concerned&&!o.faceActing){
+    // Raised inner brows read as concern. Keep this project expression independent
+    // of the native named brow preset, whose inward slope reads as anger here.
+    const fx=x+(o.front?0:r*.34),by=y-r*.46;
+    const ex=o.front?[fx-r*.34,fx+r*.34]:[fx-r*.26,fx+r*.32];
+    seg(g,[[ex[0]-r*.15,by+r*.055],[ex[0]+r*.15,by-r*.09]],r*.065,ink);
+    seg(g,[[ex[1]-r*.15,by-r*.09],[ex[1]+r*.15,by+r*.045]],r*.065,ink);
+  }
 }
 function scarf(g,x,y,r,t=0) {
   const k=r/26,sw=Math.sin(t*1.2)*.45*k;
@@ -111,16 +121,16 @@ export function drawHeroFace(g,o={}) {
   const x=o.x??450,y=o.y??690,r=o.r??265,t=o.t??0,M=palette(o.light??'station');
   g.save();g.translate(x,y);g.rotate(o.tilt??-.025);
   // The narrow stick neck and shoulder arcs preserve the full-body silhouette.
-  seg(g,[[0,r*.84],[0,r*2.9]],r*.54,M.rim);
-  seg(g,[[r*.04,r*.84],[r*.04,r*2.9]],r*.53,S().ink);
-  seg(g,[[0,r*1.32],[-r*.57,r*1.76],[-r*.76,r*2.44]],r*.39,S().inkFar);
-  seg(g,[[0,r*1.32],[r*.63,r*1.85],[r*.84,r*2.53]],r*.42,S().ink);
+  seg(g,[[0,r*.84],[0,r*5.5]],r*.54,M.rim);
+  seg(g,[[r*.04,r*.84],[r*.04,r*5.5]],r*.53,S().ink);
+  seg(g,[[0,r*1.32],[-r*.57,r*1.76],[-r*.85,r*4.9]],r*.39,S().inkFar);
+  seg(g,[[0,r*1.32],[r*.63,r*1.85],[r*.91,r*4.9]],r*.42,S().ink);
   scarf(g,0,r*1.28,r,t);
   circle(g,-r*.012,-r*.014,r*1.018,M.rim);
   paintHead(g,0,0,r,{...o,light:o.light??'station',front:true,
     blink:o.blink??((t+1.4)%3.7>3.57)});
   g.restore();
-  return {head:{x,y,radius:r},bounds:{x:x-r*1.03,y:y-r*1.03,width:r*2.06,height:r*3.8}};
+  return {head:{x,y,radius:r},bounds:{x:x-r*1.12,y:y-r*1.03,width:r*2.24,height:r*6.53}};
 }
 
 function stationCarriage(g,t,wreck=true) {

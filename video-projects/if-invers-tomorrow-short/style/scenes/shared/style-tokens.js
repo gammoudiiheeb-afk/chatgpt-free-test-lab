@@ -13,7 +13,7 @@ export const STATION = Object.freeze({
   ground: GROUND,
   barrier: {y:1118, top:965, posts:[110,894]},
   lamp: {x:912, y:428, foot:1118},
-  carriage: {x:545, y:860, rotation:-0.055},
+  carriage: {x:220, y:860, rotation:-0.105},
 });
 export const HOME = Object.freeze({
   ground: GROUND,

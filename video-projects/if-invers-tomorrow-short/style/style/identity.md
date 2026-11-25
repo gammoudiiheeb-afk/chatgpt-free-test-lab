@@ -10,13 +10,13 @@ The commuter is an adult stick figure with one white circular head, dark minimal
 
 ## Location continuity and lighting
 
-The station uses cool overcast morning light with one bright concourse opening, a fixed two-post barrier, a damaged carriage with a muted ochre stripe, a fixed lamp, rails and floor marks. The hero stands safely on the near side of the barrier. The same carriage geometry is retained whenever the story returns to the accident; it is one event. There is no gore or explosion.
+The station uses cool overcast morning light with one bright concourse opening, a fixed two-post barrier, a damaged carriage with a muted ochre stripe, a fixed lamp, rails and floor marks. The hero stands safely on the near side of the barrier. The tilted front cab and buckled lower panel stay visible in the portrait station view. The same carriage geometry is retained whenever the story returns to the accident; it is one event. There is no gore or explosion.
 
 The home threshold uses a warm morning window, one panelled door and its lever, one key hook, one coat peg and a plain floor runner. Window spill provides the key light. The warm shift plus `EARLIER` identifies the earlier event. Worlds cover the declared Camera V2 bounds, with feet/props/contact geometry on depth 1.
 
 ## Camera and picture
 
-Portrait 1080×1920 logical stage, 24 fps, full frame without letterbox. These representative samples use deliberate locked Camera V2 compositions. Faces, message text and the phone's controls remain inside the designed central reading region. A face close-up uses the same character's head and scarf recipe, while the background is softened to maintain the station context. Future production camera motion will follow the approved storyboard and receive separate batch review.
+Portrait 1080×1920 logical stage, 24 fps, full frame without letterbox. These representative samples use deliberate locked Camera V2 compositions. Faces, message text and the phone's controls remain inside the designed central reading region. A face close-up uses raised inner brows, a restrained mouth and the same character's head and scarf recipe; its torso and arms continue below the frame, while the background is softened to maintain the station context. Future production camera motion will follow the approved storyboard and receive separate batch review.
 
 ## Fictional phone UI
 
@@ -39,6 +39,6 @@ The native manager binds `scenes/cast.js`, this identity document and selected s
 | `scenes/cast.js` | `ac03eff10501cf82a188febeade13fca5728f7c8926608c91b1900fe3da44068` |
 | `scenes/shared/captions.js` | `01bbf8deba0d3b606733a8d1ae8a75409fd2f328430ddde9cbb9d8c6e37c0d10` |
 | `scenes/shared/phone.js` | `c516ecbc52383d54d340ecac5c9ba5ba18829402ab557336f1c8be704b6d6f33` |
-| `scenes/shared/style-tokens.js` | `6c30b7770712cc0cf2a9aaf83e21303a5b473bbdc0a915688ee9c5a577a94dcf` |
-| `scenes/shared/world.js` | `4e02701a0ca9ee6ca93d3e8b4897e9f3fd7ea58ff5a4d2154f896c54ab637097` |
+| `scenes/shared/style-tokens.js` | `63f332b12c9c17bfd2a26a51000989290666016cc61ab963dd973afa401393e2` |
+| `scenes/shared/world.js` | `ed60c1eb381a8b8642de3584ec5ab07b869c1c08577e50bb6e2e57ad13d716ce` |
 | `scenes/style-samples.js` | `3923836bc0675a864d552859a62b04e5462a6f36774c672160808b626b947d50` |

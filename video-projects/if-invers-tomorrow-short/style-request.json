@@ -2,10 +2,10 @@
   "schema": "if-invers.style-request.v1",
   "phase": "render",
   "source_checkpoint": {
-    "run_id": 45587606912,
-    "artifact_name": "if-invers-tomorrow-storyboard-project-45587606912-1",
-    "file_name": "if-invers-tomorrow-short-storyboard-submit.zip",
-    "sha256": "f3de0a241fadc1cce124346d8f126fec01a5f8a69f4e12a5f19e6ec7e791d1ff"
+    "run_id": 45591197548,
+    "artifact_name": "if-invers-tomorrow-style-project-45591197548-1",
+    "file_name": "if-invers-tomorrow-short-style-render.zip",
+    "sha256": "c92c134a4e9798c34eea9438bc390987b98d7b57260655ba4598fc6b5d41f225"
   },
   "owner_approval": {
     "stage": "storyboard",
@@ -13,7 +13,16 @@
     "message": "Approved",
     "date": "2026-11-25"
   },
-  "sample_times": [4.5, 11.9, 14.9, 24.9, 37.7, 44.9, 50.8, 54.9],
+  "sample_times": [
+    4.5,
+    11.9,
+    14.9,
+    24.9,
+    37.7,
+    44.9,
+    50.8,
+    54.9
+  ],
   "style_files": [
     "scenes/cast.js",
     "scenes/style-samples.js",
