@@ -34,10 +34,12 @@ export function sampleFace(track,t,{headPixels=140}={}){
  const v=event?(t-event.at)/event.duration:0;
  return {...state,blink:event?(v<.42?smooth(v/.42):smooth((1-v)/.58)):0,detail:smooth((headPixels-32)/52)};
 }
-export function paintFacePerformance(g,hx,hy,r,features,{color,front=false}){
+export function paintFacePerformance(g,hx,hy,r,features,{color,front=false,cap=false}){
  const fx=hx+(front?0:r*.34),xs=front?[fx-r*.34,fx+r*.34]:[fx-r*.26,fx+r*.32];
- // Keep brows below the cap brim, and keep the gaze legible as two simple dots.
- const ey=hy-r*.16+features.gazeY*r*.063,dx=features.gazeX*r*.114;
+ // The forward cap shadows the upper face. With visible brows, open up
+ // room below the brim without changing the legacy resting eye position.
+ const capRoom=cap?smooth(Math.max(features.weightL,features.weightR)*features.detail*1.55):0;
+ const ey=hy-r*.16+features.gazeY*r*.063+capRoom*r*.25,dx=features.gazeX*r*.114;
  g.save();
  g.beginPath();g.arc(hx,hy,r*.96,0,Math.PI*2);g.clip();
  g.strokeStyle=g.fillStyle=color;g.lineCap='round';g.lineJoin='round';
@@ -48,8 +50,9 @@ export function paintFacePerformance(g,hx,hy,r,features,{color,front=false}){
   const weight=(i===0?features.weightL:features.weightR)*features.detail;
   if(weight>.001){
    const lift=i===0?features.liftL:features.liftR;
-   const cx=at,cy=hy-r*(.375+.065*lift);
+   const cx=at,cy=hy-r*(cap?.092+.032*lift:.375+.065*lift);
    g.save();g.globalAlpha*=weight;g.lineWidth=r*.052;
+   if(cap){g.beginPath();g.rect(hx-r,hy-r*.173,2*r,1.1*r);g.clip();}
    g.beginPath();g.moveTo(cx-r*.115,cy+r*.029);
    g.quadraticCurveTo(cx,cy-r*.085,cx+r*.115,cy+r*.024);g.stroke();g.restore();
   }
@@ -57,9 +60,9 @@ export function paintFacePerformance(g,hx,hy,r,features,{color,front=false}){
  const mx=fx+(front?0:r*.04),my=hy+r*.31,w=r*lerp(.235,.125,features.open);
  const curl=features.smile*r*.30,opening=features.open*r*.24;
  g.lineWidth=r*.073;
- g.beginPath();g.moveTo(mx-w,my);g.quadraticCurveTo(mx,my+curl-opening,mx+w,my);
+ g.beginPath();g.moveTo(mx-w,my);g.bezierCurveTo(mx-w*.8,my+curl-opening,mx+w*.8,my+curl-opening,mx+w,my);
  if(features.open>.01){
-  g.quadraticCurveTo(mx,my+curl+opening,mx-w,my);g.closePath();g.fill();
+  g.bezierCurveTo(mx+w*.8,my+curl+opening,mx-w*.8,my+curl+opening,mx-w,my);g.closePath();g.fill();
  }
  g.stroke();g.restore();
 }
