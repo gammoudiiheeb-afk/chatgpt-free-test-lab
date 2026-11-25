@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 36087)
-Total output lines: 1394
-
 {
   "schema": 1,
   "purpose": "Trusted hashes from original published studio package snapshots; never trust unknown local alterations as an official release.",
@@ -699,7 +696,11 @@ Total output lines: 1394
       "engine/atmosphere-plus.js": "d5fa5e5711de2a8b93ed154a49b40662aeba74f4848045c1b9bec7ad6b686cd4",
       "engine/blueprint-kit.js": "dcf15ab0864727db046ec0071dd4b8fe8472d9c500ac882992d28d5ac5b6947b",
       "engine/character-plus.js": "e68b5a8fac8c0bbe65b6828c87b02f00d06ebb176026f35acbbbae19501408ad",
-      "engine/cinematic-stage.js": "9a44d2b2ddbd2d0a5ba3d2a93eb433573021cfeb9dcf442d467c…87 tokens truncated…afe6d8104552a00ea64b63a1c91942d49be73223828879f3139cd8c1011",
+      "engine/cinematic-stage.js": "9a44d2b2ddbd2d0a5ba3d2a93eb433573021cfeb9dcf442d467ceaf502ed41f2",
+      "engine/color-separation.js": "e3037c9e0ee9ce2b50150bc6796000cb491f6e76a495a4891d7407dbf0d8fff5",
+      "engine/core.js": "9af01ffa44be8d21934351ec5b661be925a3deb1347b8385ba72279a20e8a55c",
+      "engine/fx2d.js": "a1953d416cf0fe5d4150d0e88ffc481437f38df6a2c9db4de7303e9e36f71692",
+      "engine/location-library.js": "6c812afe6d8104552a00ea64b63a1c91942d49be73223828879f3139cd8c1011",
       "engine/motion-recipes.js": "d75a6192a1a3b6ff5f77309d294ec543ceba34122210c027162f90546d0eb331",
       "engine/player.js": "9d5441b6e4f772a2505645f40282bdd7c7833654bc8c2a21ae753930dc6d1d35",
       "engine/rig2d.js": "342742360c421ac3e7fa2dfa045bcc0023d97fdac9960287c16bbb932e7ec3ae",
