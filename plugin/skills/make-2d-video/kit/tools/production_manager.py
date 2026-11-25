@@ -100,8 +100,8 @@ def save(p,s):
 def load(p, *, previous_release=False):
     require(state_file(p).is_file() and not state_file(p).is_symlink(), 'Production state missing: run production_manager.py init; no implicit approval for legacy projects')
     s = read_json(state_file(p))
-    allowed = {VERSION, '0.4.0', '0.4.1', '0.4.2', '0.4.3', '0.4.4', '0.4.5', '0.5.0', '0.5.1'} if previous_release else {VERSION}
-    require(s.get('schema') == SCHEMA and s.get('release') in allowed, 'Production state schema/release mismatch: use migrate for v0.4.0–v0.5.1 projects')
+    allowed = {VERSION, '0.4.0', '0.4.1', '0.4.2', '0.4.3', '0.4.4', '0.4.5', '0.5.0', '0.5.1', '0.5.2'} if previous_release else {VERSION}
+    require(s.get('schema') == SCHEMA and s.get('release') in allowed, 'Production state schema/release mismatch: run migrate for supported existing projects')
     require(isinstance(s.get('stages'),list) and len(s['stages'])>=2 and [x['id'] for x in s['stages'][:2]]==['intake','storyboard'], 'Invalid production stage structure')
     require(len({x['id'] for x in s['stages']})==len(s['stages']) and isinstance(s.get('history'),list), 'Invalid production state')
     require(1 <= s['batch_size'] <= 50, 'Invalid batch size')
@@ -249,7 +249,7 @@ def status(project):
 
 
 def migrate(project):
-    """Explicit v0.4.0–v0.5.1 -> current migration. Never carry rendered approvals
+    """Explicit migration to the current release. Never carry rendered approvals
     across an engine release; intact intake/storyboard approval may survive.
     """
     with locked(project) as p:

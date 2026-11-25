@@ -1,7 +1,9 @@
-# aiTrends 2D Studio Native v0.5.2
+# aiTrends 2D Studio v0.5.3
 
-Create cinematic 2D/2.5D videos from narration, including native vertical Shorts. The current kit includes Camera V2, the procedural set builder, the Unified Director, facial and body acting, multilingual timing, and guarded sound/render delivery. Legacy Three.js shots remain compatible.
+Create cinematic 2D and 2.5D videos in landscape or vertical format, with staged review and protection for the original narration.
 
-- [Start production](skills/make-2d-video/SKILL.md): only workflow entry point. Stage commands route here.
-- [Install or update](skills/make-2d-video/references/install.md): work from the supplied package and keep existing projects and voices.
-- [Release history](CHANGELOG.md): informational only. Examples are diagnostics, not an approved production or required settings.
+- [Install and verify](skills/make-2d-video/references/install.md)
+- [Start a production](skills/make-2d-video/SKILL.md)
+- [Review, render and deliver](skills/make-2d-video/references/production-manager.md)
+
+The included examples demonstrate individual features. They are not templates you must follow.

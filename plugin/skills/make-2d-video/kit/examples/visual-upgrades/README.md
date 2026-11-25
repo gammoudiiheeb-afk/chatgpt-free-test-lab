@@ -1,10 +1,10 @@
 # Optional visual-upgrades demo (16 seconds, no audio)
 
-A reusable production example. This adds no changes to the original `reaction-time` example or to the default render behavior.
+A silent example of reusable scene geometry and motion.
 
 Shot order: `city-street` walking parallax; `house-exterior` door opening; `kitchen` drink cup with natural down-oriented elbow; `living-room` conversation; data-driven blueprint.
 
-From the kit folder, render with the ORIGINAL renderer:
+From the kit folder, render with the bundled renderer:
 
 ```bash
 node render.mjs --project examples/visual-upgrades --sheet --scale 0.35
@@ -23,7 +23,3 @@ python -m http.server 8000
 ```
 
 Then open `http://localhost:8000/examples/visual-upgrades/preview.html` in Chrome. It compares a generic baseline with four reusable detailed environments and a data-driven blueprint. It is not an exact before/after rendering of the original `reaction-time` film; original café and lab scenes are still available separately.
-
-## v0.3.1 — character rollback
-
-The earlier experimental `drawFigureDetailed` decorated elbows and wrists with solid discs that looked like exposed rig markers. It now intentionally delegates to the original renderer, so doctor hands and cup poses use the original clean figure. The scene library and Blueprint examples are unchanged.

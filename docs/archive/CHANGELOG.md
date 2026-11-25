@@ -1,12 +1,19 @@
-## v0.5.2 — If Invers recurring cast
+# Release history
+
+For production, use the [current production guide](skills/make-2d-video/SKILL.md).
+
+## v0.5.3: Release organization
+
+- Separates current production instructions from historical Camera V2 validation.
+- Preserves v0.5.2 rendering, camera, and cast behavior. Release and validation metadata now identify v0.5.3.
+
+## v0.5.2 — If Inverse recurring cast
 
 - Pin the approved hero artwork and share its full-body and close-up renderer.
 - Scaffold this cast in new projects by default; select custom explicitly when appropriate.
 - Assign stable, visually distinct supporting looks by persistent story ID. Existing projects and exports are not rewritten.
 
-# Release history (informational only)
-
-For production, follow the [master skill](skills/make-2d-video/SKILL.md).
+## Earlier releases
 
 - **0.5.1 documentation refresh:** streamlined one production workflow; aligned setup, review commands and QC. The runtime kit and project-state version are unchanged.
 - **0.5.1 — Facial Acting:** opt-in keyframed expression, gaze and blinks on the unchanged 2D character rig; close-up reference in both aspects.

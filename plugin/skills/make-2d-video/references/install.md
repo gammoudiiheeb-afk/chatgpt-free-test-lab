@@ -58,7 +58,7 @@ For a specific installed browser executable, set `AITRENDS_CHROMIUM` instead. Se
 
 
 - Checks **SHA-256 for all managed files**, rather than trusting a version string, file timestamp, or an `install.json` receipt.
-- Recognizes unmodified prior release files whose hashes are in `tools/version_guard_history.json` (including 0.4.0 and the 0.4.1 candidate) in the upgrade plan. Files with unknown content are treated as user-modified and **never silently replaced**.
+- Recognizes unmodified prior release files whose hashes are in `tools/version_guard_history.json` in the upgrade plan. Files with unknown content are treated as user-modified and **never silently replaced**.
 - Keeps `projects/`, `node_modules/`, `build/`, `out/`, user audio, local customization files, and unknown files outside managed release paths. On a recognized upgrade, only release-owned paths are copied; no deletion is performed.
 - Uses staged copies, creates backups of existing managed files, and restores changed paths if the write or final integrity verification fails. Does not modify the original source `.plugin` file.
 - An *unguarded* legacy `render.mjs` cannot discover the new guard by itself. **Always run the updater from the newly provided package first**, then verify the resulting installation. The plugin cannot control which independent installed directory Codex chooses without this explicit step.

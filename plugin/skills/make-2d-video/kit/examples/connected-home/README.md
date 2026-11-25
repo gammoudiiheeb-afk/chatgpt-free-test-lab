@@ -1,4 +1,4 @@
-# Connected Home — persistent 2D/2.5D geography (v0.3.2)
+# Connected Home — persistent 2D/2.5D geography
 
 Three rooms in one immutable space-map: bedroom -> hallway -> kitchen.
 The actor moves through world coordinates and the camera follows. The doorway
