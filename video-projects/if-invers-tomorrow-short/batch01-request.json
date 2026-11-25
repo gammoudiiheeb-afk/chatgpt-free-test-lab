@@ -1,0 +1,31 @@
+{
+  "schema": "if-invers.batch01-request.v1",
+  "phase": "render",
+  "source_checkpoint": {
+    "run_id": 45592392437,
+    "artifact_name": "if-invers-tomorrow-style-project-45592392437-1",
+    "file_name": "if-invers-tomorrow-short-style-submit.zip",
+    "sha256": "2db4e12111f29fa436eca9c5bb5a395ecb75ef74254f4a90899e721f68b11f48"
+  },
+  "owner_approval": {
+    "stage": "style",
+    "approved_review_id": "035ffb2fc3a6437bb589ae083894f09d",
+    "message": "Approved",
+    "date": "2026-11-25"
+  },
+  "workers": 2,
+  "batch_files": [
+    "scenes/batches/batch-001/opening.js",
+    "scenes/batches/batch-001/train-motion.js",
+    "scenes/batches/batch-001/phone-reveal.js"
+  ],
+  "inspection_times": [
+    0, 0.25, 0.5, 0.75, 0.9, 1.1, 1.4,
+    1.5, 3.625, 4.4, 5.75,
+    5.8, 6.2, 6.6, 7, 7.4, 7.8, 8.2, 8.6, 9, 9.8, 9.9,
+    9.958, 10.25, 11, 11.3, 12.65,
+    12.75, 12.875, 14.8, 16.85,
+    16.9, 18, 19.1, 19.167, 20.4, 21.6,
+    21.667, 23.6, 23.958, 24.042, 24.9, 25.54
+  ]
+}
