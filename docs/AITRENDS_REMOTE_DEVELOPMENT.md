@@ -58,9 +58,9 @@ environment check is **not** acceptance of the plugin or cinematic output.
 This result records the exact tested code commit. Subsequent documentation-only
 updates do not constitute another test run. Artifacts have seven-day retention.
 
-## Current mission
+## Current branch: documentation cleanup
 
-Mission 005 v0.4.5 is the approved baseline for Mission 006, Unified Director v0.5.0. Use `aitrends/mission-006-unified-director` and the dedicated acceptance workflow. The existing v0.4.0 and v0.4.1 upgrade fixtures remain preserved. The earlier environment preflight above is historical, not evidence for the current release.
+This branch preserves the accepted v0.5.1 kit and project-state version. Use [the master workflow](../plugin/skills/make-2d-video/SKILL.md) for production instructions and [the cleanup workflow](../.github/workflows/aitrends-docs-cleanup.yml) for branch acceptance. Earlier results above are historical.
 
 ## Acceptance requirements
 
@@ -69,7 +69,7 @@ Mission 005 v0.4.5 is the approved baseline for Mission 006, Unified Director v0
   original v0.4.0 `--legacy` archive to the upgrade tests.
 - Inspect logs and correct failures in actual source. Keep Version Guard enabled
   and update the release manifest when managed files change.
-- Render the Unified Director example with the native player and Chromium, retain
+- Render both face-acting examples with the native player and Chromium, retain
   frame coverage and quality reports, and verify the entire MP4 with FFmpeg and
   FFprobe. Do not use `--skip-qc` as acceptance evidence.
 - Upload logs even on failure. Upload a releasable `.plugin` only after all

@@ -8,13 +8,14 @@ The studio is a small Node + Python toolkit that ships inside this plugin, in th
 
 ## 2. Choose the workspace and install/update with Version Guard
 
-Keep only the current plugin active in the host. If the host retains multiple installed versions, disable/remove the superseded plugin package via the host interface; do not delete the writable studio or its projects. Old render receipts are release-bound. For projects without state, enroll with Production Manager `init`. For existing v0.4.0 or v0.4.1 state, run `python tools/production_manager.py migrate --project projects/<slug>` after upgrading, then `status`; preserve intact input/storyboard approvals and regenerate visual/downstream reviews. Do not overwrite existing state or project inputs.
+Keep only the intended plugin active. When replacing its package, do not remove the writable studio, projects or original narration. Verify the installed kit, then follow [Production Manager](production-manager.md#release-migration) if project state actually needs migration. A documentation refresh with the same runtime version does not require migration.
+
 - Use the user's connected project folder if there is one, otherwise the current working directory. The writable studio install is `aitrends-2d-studio/` (your projects live inside this folder).
 - **Mandatory preflight:** Find the newly supplied plugin's **bundled** `kit/` directory, not a cached or previously installed copy. Use the new kit's `tools/version_guard.py`, even if a studio install already exists. Never just skip installation because `render.mjs` is present.
 - Review the plan without changing any files: `python "<new-kit>/tools/version_guard.py" plan --target "<studio>"`.
 - If the report has no `modified` or `unsafe` conflicts, explicitly apply: `python "<new-kit>/tools/version_guard.py" upgrade --target "<studio>" --apply`.
 - Do not force-overwrite user-modified managed files if the plan is blocked. Report the exact file paths to the user and wait for instructions; keep custom assets and video projects untouched.
-- Verify **all managed files** from the installed folder: `python tools/version_guard.py check` or `python tools/verify_kit.py` (inside `<studio>`). Require **PASS for the bundled release (0.4.5)** before any other tool runs. The equivalent Node command is `node tools/version_guard.mjs`.
+- Verify **all managed files** from the installed folder: `python tools/version_guard.py check` or `python tools/verify_kit.py` (inside `<studio>`). Require **PASS matching the bundled release manifest** before any other tool runs. The equivalent Node command is `node tools/version_guard.mjs`.
 - This updater preserves `projects/`, user narration, and additional files. No broad `cp -r` or unverified bulk overwrite is permitted for an existing install.
 
 ## 3. Install dependencies
@@ -50,9 +51,8 @@ For a specific installed browser executable, set `AITRENDS_CHROMIUM` instead. Se
 4. Whisper downloads its model the first time it runs (~75 MB for `base`, ~500 MB for `small`). That needs internet access to huggingface.co.
 
 ## Notes
-- On Linux servers and the Cowork VM there's no GPU. Chromium uses SwiftShader automatically (`--gl swiftshader` is the Linux default); browser availability and GPU support still require testing.
+- On CPU-only Linux runners, the GPU is not required. Chromium uses SwiftShader automatically (`--gl swiftshader` is the Linux default); browser availability and GPU support still require testing.
 - Disk: ~600 MB for node_modules + Chromium, plus renders (a 10-minute 1080p video is ~150–300 MB).
-- Updating: always use `tools/version_guard.py plan` from the **new plugin** followed by `upgrade --apply`, then a full version check. The installer does not touch `projects/` or voices. Unknown modifications to managed engine files block automatic replacement until reviewed; do not silently discard custom styles or altered code.
 
 ## Version Guard boundaries and outcomes
 

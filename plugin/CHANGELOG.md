@@ -1,5 +1,8 @@
 # Release history (informational only)
 
+For production, follow the [master skill](skills/make-2d-video/SKILL.md).
+
+- **0.5.1 documentation refresh:** streamlined one production workflow; aligned setup, review commands and QC. The runtime kit and project-state version are unchanged.
 - **0.5.1 — Facial Acting:** opt-in keyframed expression, gaze and blinks on the unchanged 2D character rig; close-up reference in both aspects.
 - **0.5.0 — Mission 006:** Unified Director for approved story beats, shared camera/acting/set integration, and Chrome regression for partial depth occlusion.
 - **0.4.5 — Mission 005:** procedural visual builder, reusable depth compositing and interaction anchors, plus native proof renders in both aspects.
@@ -7,8 +10,6 @@
 - **0.4.4 — Mission 004 correction:** an actor occludes the resting cup when crossing in front. The held cup still travels with the hand.
 
 - **0.4.3 — Mission 004:** grounded gait, seat support, reachable hand/prop contact, and clean landscape and portrait example renders. Preserves Camera V2, approved audio guards and earlier package history.
-
-This file is historical, not an operational instruction source. Follow the current master skill.
 
 - **0.4.2 — Mission 003 remote acceptance:** explicit sandboxed browser/channel selection, reproducible npm lockfile, stricter encoder-failure regression, safe migration from the v0.4.1 candidate, and required GitHub Actions browser/render/package gates. Original narration and previous plugin archives remain preserved. Cinematic approval is a separate user decision.
 - **0.4.1 — Mission 003 candidate:** world-aware Cinematic Camera V2, deterministic target tracking, group framing, safe-area constraints, authored pan/dolly/reveal moves, parallax projection, world-sized reusable scenery, actual-frame camera QC, explicit v0.4.0 state migration and an 18-second camera demonstration. Legacy camera calls and original rig remain compatible. This earlier candidate was delivered with browser end-to-end acceptance pending.

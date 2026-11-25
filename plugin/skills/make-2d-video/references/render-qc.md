@@ -9,7 +9,7 @@
 ## Mandatory delivery contract
 
 1. Keep `input/voiceover.*` unchanged. Use the complete decoded narration length, including silence. `beats.py` accounts for decoded duration. If the storyboard is too short, extend the picture; never trim, change tempo, or replace narration. `new_project.py` refuses to overwrite an existing project.
-2. Use only the active manager stage: `--batch-preview` for a batch; `--review-preview` for the full A/V review. These never create a full-render receipt. At preview stage `--sheet` or `--qc-only` are diagnostic only. For final output run `node render.mjs --project projects/<slug>` with no preview overrides or `--skip-qc`.
+2. Use only the active manager stage: `--batch-preview` for a batch; `--review-preview` for the full A/V review. These never create a full-render receipt. When the preview stage is active and begun, `--sheet` or `--qc-only` are diagnostic only. For final output run `node render.mjs --project projects/<slug>` with no preview overrides or `--skip-qc`.
 3. The full render validates contiguous shot IDs/timings and dimensions, imports/registration, each rendered frame's runtime and Camera V2 error state, required camera-frame coverage, encoder/concat success, completed sampled visual QC, and decoded MP4 metadata. It produces `build/render_receipt.json` only after checks and source hashes match. `out/render_safety.json` is the status. A failed full render invalidates the old receipt and preserves previous output files as unapproved.
 4. `python audio/mix.py --project projects/<slug>` at the authorized final stage verifies the current silent video and sources against the receipt and muxes the exact saved, approved master (no regeneration). The original is not altered; The saved sound review contains its complete lossless float PCM decoded stem (resampled to 48 kHz stereo). Only zero-padding may extend the voice track. Mastering filters, normalization and AAC change the *mixed* waveform, not the source. No `-shortest` truncation. The mixed sample count must match frame-aligned duration. Output is first temporary, then checked and atomically moved to the final path. `out/delivery_safety.json` must be PASS and its media SHA-256 must match the actual final file. Use `--audio-only` only at the active sound stage for audition, even if an old video exists. Audio-only runs report AUDIO_ONLY, not PASS. A previous MP4 may remain after a BLOCKED run; do not deliver it as current.
 5. A local hash receipt guards against accidental stale/mixed artifacts; it is not a signature, security boundary against malicious code, or proof of artistic approval. Do not manually fabricate receipts or bypass the renderer. Re-render after changes to any project source file (excluding build/out/production control data and caches). Do not run concurrent production commands on the same project. Legacy silent videos must be rendered anew. Project inputs must be local regular files; symlinks are not supported. Use Python 3.9+; optional `AITRENDS_PYTHON` and `AITRENDS_CHROMIUM` environment variables select installed executables.
@@ -21,9 +21,11 @@ Runtime errors, missing registered shots, encoder failure, missing/incomplete ma
 
 New world-space shots declare `"camera":{"version":2}` and use the [camera reference](cinematic-camera.md). Required main-camera application and geometric errors are checked for every rendered frame, including frames between pixel-QC samples. Inspect `out/camera_quality.md` and its JSON; camera evidence is also embedded in the saved `visual_quality.json` review. Missing/incomplete required coverage or error-level camera diagnostics block batch/full-preview publication and full-render receipts. Safe-area warnings and intentional crops require visual review. Legacy/custom camera geometry remains `NOT_TESTED`; a camera PASS concerns the observed V2 geometry, not all scene content.
 
-## Render
+## Review outputs
 
-**Preview first.** At the current batch stage `node render.mjs --project projects/my-video --batch-preview` writes `build/batch_preview.mp4`. At the full preview stage `--review-preview` writes `build/review_preview.mp4` with approved sound. Watch the actual review; submit through Production Manager and wait for approval before advancing.
+See the [stage review commands](production-manager.md#review-generation). The batch produces silent `build/batch_preview.mp4`; full review produces `build/review_preview.mp4` with the approved master. Use the saved copy returned by the manager when presenting either for approval.
+
+## Final delivery
 
 **Final render:**
 ```bash
@@ -50,12 +52,12 @@ Current delivery additionally requires Production Manager `DELIVERED`; see [prod
 - [ ] Doors, windows, beds and other major fixed props do not appear/disappear without an intentional cut or a physically consistent camera reveal. For connected worlds, verify `out/spatial_continuity.md` has zero issues.
 - [ ] Camera movement or intentional locked framing serves the story; atmosphere is used where appropriate.
 - [ ] Text is short, inside the safe area, and legible at phone size. Numbers match the narration.
-- [ ] Variety: no more than 3 consecutive shots of the same type or framing, with close-ups and inserts sprinkled in.
+- [ ] Framing variety supports the story; longer holds or repeated framing may be intentional.
 - [ ] 9:16: subjects in the middle, nothing important under the captions.
 - [ ] Audio: voice clear, music ducked, no SFX pile-ups, final loudness about −14 LUFS.
 
 ## Troubleshooting
-- **Fonts look like serif defaults** → the `@fontsource` packages are missing. Run `npm install` in aitrends-2d-studio.
+- **Fonts look like serif defaults** → the `@fontsource` packages are missing. Run `npm ci` in aitrends-2d-studio.
 - **`Player failed to boot`** → read the message. Usually it's a JSON syntax error in shots.json/config.json or an import path in a scene. Scene import errors are listed at the end of a render.
 - **WebGL or 3D shot black** → add `--gl swiftshader`, and check the console for Three.js errors (a misspelt builder or a missing `return {stage}` in init).
 - **Out of memory or crashes at 4K** → use `--workers 1` or `2`, and avoid huge blur amounts on 4K (blur cost scales with resolution).
@@ -64,7 +66,9 @@ Current delivery additionally requires Production Manager `DELIVERED`; see [prod
 - **PyAV/`av` errors from faster-whisper** → the tools decode audio with ffmpeg themselves, so just ensure ffmpeg is on PATH.
 - **Windows paths** → quote paths with spaces. Use `python` (or `py -3`) instead of `python3`.
 
-## Fast visual preflight (no MP4 required)
+## Diagnostic visual preflight (no MP4 required)
+
+For a managed project, begin the authorized preview stage first. This does not replace the required A/V review.
 
 ```bash
 node render.mjs --project projects/<slug> --qc-only

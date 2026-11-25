@@ -118,7 +118,7 @@ Depth changes translation only; every layer uses the same zoom. Depth 1 is the s
 
 The default parallax origin is the fixed world center. Supply a persistent `{origin:{x,y}}` as the fifth `cameraLayer` argument, or fourth `worldToScreen` argument, when another reference point fits the artwork. Keep that origin constant during a continuous shot. Extend decorative layers for overscan: world-edge containment applies to depth 1, not to each decorative parallax plane. `screenToWorld` is the matching inverse transform with the same depth and origin.
 
-`cameraView(g,{plan,t},draw)` is shorthand for sampling with `E.W/E.H` and applying one depth-1 layer. It returns the sampled state and passes `(g,state)` to the callback. Use either this wrapper or the explicit layered approach. Do not nest a second camera, `core.layer`, `drawWorldActors`, or a translated `drawConnectedSpace` around the same geometry. Draw screen titles, captions and diagnostic labels after the camera transform is restored. Canvas state restoration occurs even if a draw callback throws.
+`cameraView(g,{plan,t},draw)` is shorthand for sampling with `E.W/E.H` and applying one depth-1 layer. It returns the sampled state and passes `(g,state)` to the callback. Use either this wrapper or the explicit layered approach. Do not nest a second camera, `core.layer`, `drawWorldActors`, or a translated `drawConnectedSpace` around the same geometry. Draw approved titles and captions after the camera transform is restored. Diagnostic labels belong in separate reports, not the production picture. Canvas state restoration occurs even if a draw callback throws.
 
 ## Quality and approvals
 
@@ -136,13 +136,6 @@ Old calls such as `cameraView(g,{lens:'medium',x:600,y:490,t},draw)` retain the 
 
 For an existing reusable location template, `scenery(g,id,pass,{world:plan.world,...options})` draws that template at the declared world size and origin. Put this call inside the one V2 world transform. Its returned `ground` and `anchor` coordinates include the world origin. Use the same world for back and front passes, with actors between them. Do not supply a second `camera` option to this adapter. The template still has its existing procedural layout; custom multi-zone worlds require their own persistent geometry. Omitting `world` retains the old fixed `SET` adapter.
 
-After upgrading the kit, migrate a project that already has v0.4.0 or v0.4.1 Production Manager state:
+For older state, follow the [manager migration rules](production-manager.md#release-migration). Migrating does not convert legacy shots: adopt V2 explicitly shot by shot, then follow reapproval for those changes.
 
-```sh
-python tools/production_manager.py migrate --project projects/<slug>
-python tools/production_manager.py status --project projects/<slug>
-```
-
-Migration archives the previous state and requires fresh visual and downstream reviews for the new engine. Intact approved intake/storyboard stages may survive; changed sources can still invalidate them. Existing sources and saved reviews remain available. A migrated project is not automatically a V2 project: replace the chosen shot's camera calls, add its V2 declaration, then regenerate and approve the required stages. Follow the manager's reported active stage.
-
-`kit/examples/camera-v2/` is an 18-second silent diagnostic: pan, moving-subject follow, two-subject framing, a fixed-landmark reveal and a dolly into its detail. It uses a negative world origin and the original stick-figure rig. The same scene code and world work in both output orientations. The separate project README gives diagnostic commands and explains adaptation for a new portrait project. This demo has no production approval or narration and must not be delivered as an approved final video.
+`kit/examples/camera-v2/` is an 18-second silent diagnostic: pan, moving-subject follow, two-subject framing, a fixed-landmark reveal and a dolly into its detail. It uses a negative world origin and the original stick-figure rig. The same scene code and world work in both output orientations. The separate project README gives diagnostic commands and explains adaptation for a new portrait project. This historical demo includes teaching overlays and has no production approval or narration and must not be delivered as an approved final video.

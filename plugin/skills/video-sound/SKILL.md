@@ -1,9 +1,6 @@
 ---
 name: video-sound
-description: >
-  Design, audition or revise music, ambience and sound effects for an aiTrends video. Delegate to the master aiTrends production workflow; do not bypass approvals or safety checks.
+description: Design and review sound for the active aiTrends sound stage.
 ---
 
-# /video-sound
-
-Read `../make-2d-video/SKILL.md` first, including its operating contract and reference index. Route to sound only when Production Manager reports that stage active. Read its current status before working. Resolve missing prerequisites through the master workflow. Stop at its approval checkpoints. Do not use alternate defaults, older references or shortcuts.
+Follow the [master production workflow](../make-2d-video/SKILL.md#command-routing) for `/video-sound`. Its routing and Production Manager state determine what can run next.

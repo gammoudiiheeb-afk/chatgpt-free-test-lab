@@ -1,9 +1,6 @@
 ---
 name: new-video
-description: >
-  Create or resume intake, verify installation, align narration or plan shots for an aiTrends video. Delegate to the master aiTrends production workflow; do not bypass approvals or safety checks.
+description: Create or resume aiTrends intake or storyboard.
 ---
 
-# /new-video
-
-Read `../make-2d-video/SKILL.md` first, including its operating contract and reference index. Route to intake and storyboard only when Production Manager reports that stage active. Read its current status before working. Resolve missing prerequisites through the master workflow. Stop at its approval checkpoints. Do not use alternate defaults, older references or shortcuts.
+Follow the [master production workflow](../make-2d-video/SKILL.md#command-routing) for `/new-video`. Its routing and Production Manager state determine what can run next.

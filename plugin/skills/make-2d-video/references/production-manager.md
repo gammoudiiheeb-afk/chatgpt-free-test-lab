@@ -1,4 +1,4 @@
-# Production Manager — v0.5.1
+# Production Manager
 
 The supported project commands enforce the approval state in `production/state.json`. Do not write it manually. Review copies live at `production/reviews/<review-id>/` and have SHA-256 hashes. Keep both directories when moving a project. `build/` and `out/` are generated scratch/delivery directories; `production/` is reserved workflow metadata, not a scene or audio asset source. Never import assets from these directories.
 
@@ -40,8 +40,8 @@ The storyboard is validated against complete narration and split into contiguous
 |---|---|
 | intake | config and original input hashes; config review |
 | storyboard | narration preflight, `timeline/words.json`, `story/bible.md`, `story/shots.json`; approval creates batch plan |
-| style | renderer `--styles … --at …` or `--stills …`; selected config style must be among comparison styles |
-| batch-NNN | renderer `--batch-preview`, actual current-batch motion at 0.5 scale, per-frame V2 camera evidence and sampled pixel QC |
+| style | renderer `--styles … --at … --scale 0.5` or `--stills … --scale 0.5`; selected config style must be among comparison styles |
+| batch-NNN | renderer `--batch-preview`, silent current-batch motion at 0.5 scale, per-frame V2 camera evidence and sampled pixel QC |
 | sound | mixer `--audio-only`; lossless voice stem, mastered WAV, timing and missing-asset reports |
 | preview | renderer `--review-preview`; full motion at 0.5 scale plus exact approved master, per-frame V2 camera evidence and sampled pixel QC |
 | final | full renderer then final mixer; current render/delivery receipts, exact approved master, frame/audio validation |
@@ -59,7 +59,7 @@ Review output must be newly generated, decodable, and have required sample/frame
 
 ## Release migration
 
-Use `migrate` only for existing v0.4.0 through v0.5.0 state, after Version Guard upgrade. The command preserves sources and saved review files and archives the original state under `production/migrations/`. Intact approved intake and storyboard stages survive revalidation. Pending old tokens/in-flight attempts are revoked; visual and downstream reviews restart because the engine changed. Existing delivery is marked STALE. The command does not add V2 camera declarations or rewrite scene code. Other unknown state versions are rejected; never edit a release field manually.
+Use `migrate` only for existing v0.4.0 through v0.5.0 state, after Version Guard upgrade. The command preserves sources and saved review files and archives the original state under `production/migrations/`. Intact approved intake and storyboard stages survive revalidation. Pending old tokens/in-flight attempts are revoked; visual and downstream reviews restart on a supported runtime-version migration. Existing delivery is marked STALE. The command does not add V2 camera declarations or rewrite scene code. A documentation-only refresh at the same runtime version does not require `migrate`. Unknown state versions are rejected; never edit a release field manually.
 
 ## Boundaries
 
