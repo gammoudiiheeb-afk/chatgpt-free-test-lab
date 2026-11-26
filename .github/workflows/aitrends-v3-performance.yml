@@ -1,0 +1,84 @@
+name: aiTrends Cinematic Direction V3 - performance completion
+on:
+  push:
+    branches: ['aitrends/cinematic-direction-v3']
+    paths: ['.github/workflows/aitrends-v3-performance.yml']
+permissions:
+  contents: read
+jobs:
+  performance:
+    if: ${{ github.event.before == '03f32c4ee045a2210c714947adff66ecde2c5b14' && github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      AITRENDS_BROWSER_CHANNEL: chrome
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Start one bounded performance run
+        run: date +%s > "$RUNNER_TEMP/v3-perf-start"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact A and B and unchanged renderer
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=bd5c0d6f2166ad409dc9526c3788904eaf79fab1
+          candidate=91f4323beeaa4c0ed4fa78e6ffccc8e8c5998ea4
+          prior=03f32c4ee045a2210c714947adff66ecde2c5b14
+          test "$GITHUB_REF" = refs/heads/aitrends/cinematic-direction-v3
+          test "$(git rev-parse --is-shallow-repository)" = false
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^1)" = "$prior"
+          test "$(git rev-parse "$prior^1")" = "$candidate"
+          test "$(git rev-parse "$candidate^1")" = "$base"
+          git merge-base --is-ancestor "$base" HEAD
+          git diff --exit-code "$candidate" HEAD -- plugin scripts/cinematic-v3/run.py scripts/cinematic-v3/prepare.py scripts/cinematic-v3/scene.js
+          git diff --exit-code "$base" "$candidate" -- plugin/skills/make-2d-video/kit/render.mjs plugin/skills/make-2d-video/kit/engine/camera-v2.js plugin/skills/make-2d-video/kit/audio plugin/skills/make-2d-video/kit/tools/production_manager.py plugin/skills/make-2d-video/kit/tools/production_safety.py plugin/skills/make-2d-video/kit/tools/version_guard.mjs plugin/skills/make-2d-video/kit/tools/version_guard.py
+          mkdir -p "$RUNNER_TEMP/v3-A" "$RUNNER_TEMP/v3-B" v3-perf-evidence
+          git archive "$base" plugin | tar -xf - -C "$RUNNER_TEMP/v3-A"
+          git archive "$candidate" plugin | tar -xf - -C "$RUNNER_TEMP/v3-B"
+          printf 'base=%s\ncandidate=%s\nworkflow=%s\n' "$base" "$candidate" "$GITHUB_SHA" > v3-perf-evidence/COMMITS.txt
+          echo "V3_CANDIDATE_SHA=$candidate" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22.23.5'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Install and record matching runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          a="$RUNNER_TEMP/v3-A/plugin/skills/make-2d-video/kit"
+          b="$RUNNER_TEMP/v3-B/plugin/skills/make-2d-video/kit"
+          cmp "$a/package-lock.json" "$b/package-lock.json"
+          python -m pip install numpy==2.5.5 scipy==1.18.1
+          test -x /opt/google/chrome/chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          (cd "$b" && npm ci --ignore-scripts --no-audit --no-fund && npx --no-install playwright install-deps chromium)
+          cp -a "$b/node_modules" "$a/node_modules"
+          { node --version; npm --version; python --version; /opt/google/chrome/chrome --version; ffmpeg -version; } > v3-perf-evidence/runtime.txt
+          { lscpu; free -b; uname -a; cat /etc/os-release; python -m pip freeze; } > v3-perf-evidence/host.txt
+          python -c 'import os,json; print(json.dumps(dict(image_os=os.getenv("ImageOS"),image_version=os.getenv("ImageVersion"),runner_os=os.getenv("RUNNER_OS"),runner_arch=os.getenv("RUNNER_ARCH"),cpus=os.cpu_count()),indent=2))' > v3-perf-evidence/environment.json
+          node "$a/tools/version_guard.mjs"
+          node "$b/tools/version_guard.mjs"
+          python -m py_compile scripts/cinematic-v3/performance.py scripts/cinematic-v3/prepare.py scripts/cinematic-v3/run.py
+      - name: Four performance renders only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/cinematic-v3/performance.py --a "$RUNNER_TEMP/v3-A/plugin/skills/make-2d-video/kit" --b "$RUNNER_TEMP/v3-B/plugin/skills/make-2d-video/kit" --out v3-perf-evidence --start "$RUNNER_TEMP/v3-perf-start"
+      - name: Preserve partial or complete performance evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: aitrends-v3-performance-evidence
+          path: v3-perf-evidence/
+          if-no-files-found: warn
+          retention-days: 7
