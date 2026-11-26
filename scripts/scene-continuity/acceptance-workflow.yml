@@ -1,0 +1,81 @@
+# Activate only on the approved experimental branch, after local tests.
+name: aiTrends scene continuity acceptance
+on:
+  push:
+    branches: ['aitrends/scene-continuity']
+    paths: ['.github/workflows/aitrends-scene-continuity.yml']
+permissions:
+  contents: read
+jobs:
+  continuity:
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      AITRENDS_BROWSER_CHANNEL: chrome
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Start bounded single run
+        run: date +%s > "$RUNNER_TEMP/continuity-start"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify pinned V3 and activation-only change
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=91f4323beeaa4c0ed4fa78e6ffccc8e8c5998ea4
+          original=bd5c0d6f2166ad409dc9526c3788904eaf79fab1
+          candidate=$(git rev-parse HEAD^1)
+          test "$GITHUB_REF" = refs/heads/aitrends/scene-continuity
+          test "$(git rev-parse --is-shallow-repository)" = false
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "$candidate^1")" = "$base"
+          test "$(git rev-parse "$base^1")" = "$original"
+          git merge-base --is-ancestor "$original" HEAD
+          test "$(git rev-list --count "$base..HEAD")" = 2
+          test "$(git diff --name-only "$candidate" HEAD)" = .github/workflows/aitrends-scene-continuity.yml
+          cmp scripts/scene-continuity/acceptance-workflow.yml .github/workflows/aitrends-scene-continuity.yml
+          git diff --exit-code "$base" "$candidate" -- plugin/skills/make-2d-video/kit/render.mjs plugin/skills/make-2d-video/kit/engine/camera-v2.js plugin/skills/make-2d-video/kit/engine/cinematic-direction-v3.js plugin/skills/make-2d-video/kit/engine/if-invers-cast.js plugin/skills/make-2d-video/kit/engine/player.js plugin/skills/make-2d-video/kit/audio plugin/skills/make-2d-video/kit/examples plugin/skills/make-2d-video/kit/tools/production_manager.py plugin/skills/make-2d-video/kit/tools/production_safety.py plugin/skills/make-2d-video/kit/tools/version_guard.mjs plugin/skills/make-2d-video/kit/tools/version_guard.py
+          mkdir -p "$RUNNER_TEMP/continuity-kit" continuity-evidence
+          git archive "$candidate" plugin | tar -xf - -C "$RUNNER_TEMP/continuity-kit"
+          printf 'original=%s\nbase=%s\ncandidate=%s\nworkflow=%s\n' "$original" "$base" "$candidate" "$GITHUB_SHA" > continuity-evidence/COMMITS.txt
+          echo "CONTINUITY_CANDIDATE_SHA=$candidate" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install runtime and run original plus new regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          k="$RUNNER_TEMP/continuity-kit/plugin/skills/make-2d-video/kit"
+          python -m pip install numpy scipy
+          test -x /opt/google/chrome/chrome
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          (cd "$k" && npm ci --ignore-scripts --no-audit --no-fund && npx --no-install playwright install-deps chromium)
+          { node --version; npm --version; python --version; /opt/google/chrome/chrome --version; ffmpeg -version; } > continuity-evidence/runtime.txt
+          node "$k/tools/version_guard.mjs"
+          python -m py_compile scripts/scene-continuity/prepare.py scripts/scene-continuity/run.py
+          node --check scripts/scene-continuity/audit.mjs
+          (cd "$k" && python -m unittest discover -s tools -p 'test_*.py' && for test in tools/test_*.mjs; do node "$test" || exit $?; done) 2>&1 | tee continuity-evidence/regression.log
+      - name: Two silent previews and actual-player continuity audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/scene-continuity/run.py --kit "$RUNNER_TEMP/continuity-kit/plugin/skills/make-2d-video/kit" --out continuity-evidence --start "$RUNNER_TEMP/continuity-start"
+      - name: Preserve complete or partial evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: aitrends-scene-continuity-evidence
+          path: continuity-evidence/
+          if-no-files-found: warn
+          retention-days: 7

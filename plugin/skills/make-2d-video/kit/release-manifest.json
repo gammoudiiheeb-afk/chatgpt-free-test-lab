@@ -45,6 +45,7 @@
     "engine/blueprint-kit.js": "dcf15ab0864727db046ec0071dd4b8fe8472d9c500ac882992d28d5ac5b6947b",
     "engine/camera-v2.js": "4e70dd17445aeee73f51d678fcc0b7282ebc924163e7cefb25c1540e575fbe72",
     "engine/character-plus.js": "e68b5a8fac8c0bbe65b6828c87b02f00d06ebb176026f35acbbbae19501408ad",
+    "engine/cinematic-direction-v3.js": "fcfda443798b111bbe899c8b8b868873691cb9995d2c17dc62d72dc5165e80d2",
     "engine/cinematic-stage.js": "d59a3cc06bcdf688cfcabb88b908c846b112dcc67a1d2c452940ed12774a2f77",
     "engine/color-separation.js": "e3037c9e0ee9ce2b50150bc6796000cb491f6e76a495a4891d7407dbf0d8fff5",
     "engine/core.js": "b8468afeb09e786583776ab58ef5153cd60f3651e9365be8f5fb15f4c55b8cd0",
@@ -56,6 +57,7 @@
     "engine/player.js": "ffc9c3c27f73f97956d903ae3426a611ddc152b20cb7328623e248d0cac5c9bd",
     "engine/procedural-set.js": "f3ae3d35a4a40535139e6221daf82d23d11bb0b84b3f364020eef362b20d1116",
     "engine/rig2d.js": "cdb6ac7d185c6c4cd47d260c9551eba8980c30d3fbbdde70c0d28d33c80ad3ac",
+    "engine/scene-continuity-v1.js": "90d059112cc85b588244f580d2038ae808d37f09fa45436c1349ebfa81169e04",
     "engine/scene-depth.js": "bb9d53f8a88b926b9b8d6bc498b1c6582c0231665d817199876cc87d678ab861",
     "engine/spatial-continuity.js": "367a5b28eeff3db7e395910ea92164e7ea799e429ce6a1fb65658d7498f8db42",
     "engine/styles.js": "720e2ebe38ab834cd49f63700809086b94d11b3e8cba60bdf6651db9c10abd9c",
@@ -147,6 +149,7 @@
     "tools/test_audio_bank.py": "6e1901637927e7574dc99525cabcb6b1f7a0ef9dfbad6f156547fc5b8bc4558c",
     "tools/test_camera_v2.mjs": "30477a558097346fe5b003c2f6750601456da3baaba60ebab8dd271ed60795dd",
     "tools/test_character_clean.mjs": "81a9b5fd8da659f4e77feea2f4b3497c95dc1b9ea5a42c459595ec2f9d1493e7",
+    "tools/test_cinematic_direction_v3.mjs": "5c0fd95ad0b8b25275d68fe9b20ed42f978348ba76647870f4c7ef7746703803",
     "tools/test_depth_browser.mjs": "356cfc25644d77b1b0befa4aef9a20ba3b8c9ee0b4f61c42f9e1d7e7e9ba26c7",
     "tools/test_facial_acting.mjs": "f30493239968ef6bd3b78a048215ac2cf09b8a83c5059ba2664069f97a3b46f6",
     "tools/test_mission001.mjs": "47b70c0bf835d88f0f4a22f53a43432066d5c166f36e4b113d2216b89f85d46e",
@@ -156,6 +159,7 @@
     "tools/test_procedural_set.mjs": "a273e1ac99aa0639b14f212e4a28bd9ea6ff0edc91ca636a60ec41a47c3b6583",
     "tools/test_recurring_cast.mjs": "01f9b57158cf5517c700b21572ae9a0f174b2b9396b7f636de497bafcbcc096f",
     "tools/test_recurring_cast_project.py": "d3ca8de33e60305cbb090c666fef1f930bab8f9b0826ebebed34880d2a097322",
+    "tools/test_scene_continuity_v1.mjs": "71131410d627c9d40e17bb71f39b2e65bf77253f17a5e847586d76fc851f689d",
     "tools/test_spatial_continuity.mjs": "86a228b22c9c9bf9f53160c59f9533b2db04b0e741b397cb31f32b5b0f011dda",
     "tools/test_unified_director.mjs": "cea6a8782afbbf72ba8066b9a5e58bf7f641b6194d49949ef4352fbedda33237",
     "tools/test_version_guard.py": "069a9c7f9ca9e10115ef6ca0990927d5f08a638284c81d47ded04927e5789322",
@@ -169,8 +173,6 @@
     "tools/version_guard.py": "ed0a0bee421899876f769528bf1dcaabae8e70ae18d66e4f3bdfbb5c51ba05a9",
     "tools/version_guard_history.json": "28f20be63eb7e4ce4f06175a7c86e0b7f468901a4a63c8efd442a3c9983a072e",
     "tools/visual_gap_report.mjs": "82876e7fc36551a199580d0505cb107f8ffeaea84f4de0134da1dfaeb7c5cf04",
-    "tools/visual_quality.mjs": "eeace78be6963ce9b6b9086aa889559c3bd03ce32e85e5d5f24f6bb11da42c44",
-    "engine/cinematic-direction-v3.js": "fcfda443798b111bbe899c8b8b868873691cb9995d2c17dc62d72dc5165e80d2",
-    "tools/test_cinematic_direction_v3.mjs": "5c0fd95ad0b8b25275d68fe9b20ed42f978348ba76647870f4c7ef7746703803"
+    "tools/visual_quality.mjs": "eeace78be6963ce9b6b9086aa889559c3bd03ce32e85e5d5f24f6bb11da42c44"
   }
 }
