@@ -260,6 +260,17 @@ def execute(r):
                 unpack(temp/"overlay.zip",p,lambda path,is_dir: path.parts[0] in roots or (path.as_posix()=="config.json" and not is_dir))
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
             stage=r["expected_stage"]
+            if a=="review" and stage=="style" and r.get("authoring_plan"):
+                require(slug=="infinite-stamina" and r["authoring_plan"]=="infinite-stamina-style-v1","Unknown style plan")
+                root=Path(__file__).parent/"plans/infinite-stamina-style-v1"
+                for rel in ["scenes/sets/stamina.js","scenes/batches/batch-001/style-samples.js","scenes/batches/batch-002/style-samples.js","scenes/cast-roster.js","style/identity.md"]:
+                    dst=p/rel
+                    dst.parent.mkdir(parents=True,exist_ok=True)
+                    shutil.copyfile(root/rel,dst)
+                # Protect approved narration, storyboard, and canonical cast.
+                require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
+                for rel in ("scenes/sets/stamina.js","scenes/batches/batch-001/style-samples.js","scenes/batches/batch-002/style-samples.js","scenes/cast-roster.js"):
+                    run("node","--check",p/rel)
             if a=="review" and stage=="storyboard" and r.get("authoring_plan"):
                 # Only a text-only visual plan from this production commit.
                 # Original transcription and audio never enter Git.
