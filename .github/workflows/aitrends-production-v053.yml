@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       action: ${{ steps.request.outputs.action }}
+      draft: ${{ steps.request.outputs.draft }}
       synthetic_id: ${{ steps.synthetic.outputs.artifact-id }}
       synthetic_digest: ${{ steps.synthetic.outputs.artifact-digest }}
     steps:
@@ -50,8 +51,37 @@ jobs:
           path: ${{ runner.temp }}/synthetic/voiceover.wav
           if-no-files-found: error
           retention-days: 1
-  native:
+  draft_input:
     needs: prepare
+    if: needs.prepare.outputs.draft == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # GitHub draft visibility requires push access. Grant it ONLY to this
+    # isolated staging job; no project code is executed with this token.
+    permissions:
+      contents: write
+    outputs:
+      artifact_id: ${{ steps.staged.outputs.artifact-id }}
+      artifact_digest: ${{ steps.staged.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Read unpublished draft asset and verify original hash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 production-v053/driver.py stage-draft production-v053/request.json
+      - name: Stage verified ZIP as private artifact
+        id: staged
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: aitrends-draft-input-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/staged-draft/payload.zip
+          if-no-files-found: error
+          retention-days: 1
+  native:
+    needs: [prepare, draft_input]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && (needs.draft_input.result == 'success' || (needs.draft_input.result == 'skipped' && needs.prepare.outputs.draft == 'false')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -107,6 +137,8 @@ jobs:
           AITRENDS_OVERLAY_URL: ${{ secrets.AITRENDS_OVERLAY_URL }}
           SYNTHETIC_ID: ${{ needs.prepare.outputs.synthetic_id }}
           SYNTHETIC_DIGEST: ${{ needs.prepare.outputs.synthetic_digest }}
+          DRAFT_ID: ${{ needs.draft_input.outputs.artifact_id }}
+          DRAFT_DIGEST: ${{ needs.draft_input.outputs.artifact_digest }}
         run: python production-v053/driver.py fetch production-v053/request.json
       - name: Execute exactly one native production operation
         run: python production-v053/driver.py execute production-v053/request.json

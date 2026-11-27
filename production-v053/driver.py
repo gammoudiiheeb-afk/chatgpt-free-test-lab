@@ -23,10 +23,13 @@ def digest(path):
     with Path(path).open("rb") as f: return hashlib.file_digest(f,"sha256").hexdigest()
 
 def source(s, *, artifact_only=False):
-    require(isinstance(s,dict) and s.get("kind") in ({"artifact"} if artifact_only else {"artifact","secret"}), "Invalid private input source")
+    require(isinstance(s,dict) and s.get("kind") in ({"artifact"} if artifact_only else {"artifact","secret","draft"}), "Invalid private input source")
     require(isinstance(s.get("sha256"),str) and HEX.fullmatch(s["sha256"]), "Expected SHA-256 is required")
     if s["kind"]=="artifact":
         require(type(s.get("id")) is int and s["id"]>0, "Invalid artifact ID")
+    if s["kind"]=="draft":
+        for key in ("release_id","asset_id"):
+            require(type(s.get(key)) is int and s[key]>0,"Invalid draft release or asset ID")
 
 def request(path):
     r=read(path)
@@ -54,6 +57,33 @@ def request(path):
             require(a=="review" and r["expected_stage"] not in {"intake","preview","final"},"Source overlay only for editable review stages")
             source(r["overlay"])
     return r
+
+def draft_source(r):
+    s=r.get("input") if r["action"]=="intake" else r.get("overlay")
+    return s if isinstance(s,dict) and s.get("kind")=="draft" else None
+
+def stage_draft(r):
+    s=draft_source(r)
+    require(s is not None,"No draft input requested")
+    repo=gh_json(f"repos/{REPO}")
+    require(repo.get("id")==1464253557 and repo.get("private") is True,"Draft staging requires the exact private repository")
+    rel=gh_json(f"repos/{REPO}/releases/{s['release_id']}")
+    require(rel.get("id")==s["release_id"] and rel.get("draft") is True,"Only unpublished draft releases are accepted")
+    matches=[a for a in rel.get("assets",[]) if a.get("id")==s["asset_id"]]
+    require(len(matches)==1,"Asset not in requested draft release")
+    a=matches[0]
+    require(a.get("state")=="uploaded" and a.get("name","").lower().endswith(".zip"),"Expected uploaded ZIP asset")
+    require(type(a.get("size")) is int and 0<a["size"]<=MAX_ARCHIVE,"Invalid draft asset size")
+    if a.get("digest") is not None:
+        require(a["digest"]=="sha256:"+s["sha256"],"Draft asset metadata SHA-256 mismatch")
+    out=Path(os.environ["RUNNER_TEMP"])/"staged-draft"/"payload.zip"
+    out.parent.mkdir(parents=True,exist_ok=True)
+    with out.open("wb") as f:
+        subprocess.run(["gh","api","-H","Accept: application/octet-stream",f"repos/{REPO}/releases/assets/{s['asset_id']}"],stdout=f,check=True)
+    require(out.stat().st_size==a["size"] and digest(out)==s["sha256"],"Draft asset bytes or SHA-256 mismatch")
+    require(zipfile.is_zipfile(out),"Draft asset is not a ZIP")
+    # No release publishing, mutation, token export or media in git.
+    print("Private draft asset verified: PASS")
 
 def envpaths():
     temp=Path(os.environ["RUNNER_TEMP"])
@@ -106,6 +136,16 @@ def download_artifact(s,dst,checkpoint=False):
 
 def download(s,dst,secret,checkpoint=False):
     if s["kind"]=="artifact": return download_artifact(s,dst,checkpoint)
+    if s["kind"]=="draft":
+        require(not checkpoint,"Draft cannot serve as a production checkpoint")
+        dest=Path(dst)
+        arc=dest.with_name(dest.stem+"-draft-stage.zip")
+        root=dest.with_name(dest.stem+"-draft-stage")
+        download_artifact({"kind":"artifact","id":int(os.environ["DRAFT_ID"]),"sha256":os.environ["DRAFT_DIGEST"].removeprefix("sha256:")},arc)
+        unpack(arc,root,lambda p,is_dir: p.as_posix()=="payload.zip" and not is_dir)
+        require(digest(root/"payload.zip")==s["sha256"],"Staged draft payload hash mismatch")
+        shutil.move(str(root/"payload.zip"),dest)
+        return
     url=os.environ.get(secret,"")
     require(url.startswith("https://"),f"Missing HTTPS URL in private Actions secret {secret}")
     try:
@@ -254,7 +294,10 @@ def main():
     if op=="release": release()
     else:
         r=request(sys.argv[2])
-        if op=="validate": print("action="+r["action"])
+        if op=="validate":
+            print("action="+r["action"])
+            print("draft="+("true" if draft_source(r) is not None else "false"))
+        elif op=="stage-draft": stage_draft(r)
         elif op=="fetch": fetch(r)
         elif op=="execute": execute(r)
         else: raise ValueError("Unknown driver operation")
