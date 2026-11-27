@@ -260,6 +260,15 @@ def execute(r):
                 unpack(temp/"overlay.zip",p,lambda path,is_dir: path.parts[0] in roots or (path.as_posix()=="config.json" and not is_dir))
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
             stage=r["expected_stage"]
+            if a=="review" and stage=="batch-002" and r.get("authoring_plan"):
+                require(slug=="infinite-stamina" and r["authoring_plan"]=="infinite-stamina-batch-002-v1","Unknown batch 002 plan")
+                rel="scenes/batches/batch-002/style-samples.js"
+                root=Path(__file__).parent/"plans/infinite-stamina-batch-002-v1"
+                shutil.copyfile(root/rel,p/rel)
+                run("node","--check",p/rel)
+                require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
+                manager=pm("status")
+                require(manager["active"]["id"]=="batch-002" and next(x for x in manager["stages"] if x["id"]=="batch-001")["status"]=="APPROVED","Earlier approval was invalidated")
             if a=="review" and stage=="batch-001" and r.get("authoring_plan"):
                 require(slug=="infinite-stamina" and r["authoring_plan"]=="infinite-stamina-batch-001-v1","Unknown batch plan")
                 root=Path(__file__).parent/"plans/infinite-stamina-batch-001-v1"
@@ -338,20 +347,29 @@ def execute(r):
                 elif stage=="preview": native("--review-preview","--workers","2")
                 elif stage!="storyboard" and stage!="intake": raise ValueError("Unsupported review stage")
                 submitted=pm("submit")
-                if stage=="batch-001":
+                if stage.startswith("batch-"):
+                    import math
                     saved=next(x for x in submitted["review"]["files"] if x["original"]=="build/batch_preview.mp4")
                     native_movie=p/saved["path"]
                     require(digest(native_movie)==saved["sha256"],"Native batch review hash mismatch")
                     run("ffmpeg","-nostdin","-v","error","-xerror","-i",native_movie,"-f","null","-")
-                    shutil.copyfile(native_movie,results/"batch-001-native-preview.mp4")
-                    # Native batch review is silent by design. Separate reference copy
-                    # adds only the corresponding original voiceover; no sound approval.
-                    run("ffmpeg","-nostdin","-y","-v","error","-xerror","-i",native_movie,"-i",p/"input/voiceover.wav","-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","160k","-t","16.166667","-movflags","+faststart",results/"batch-001-with-narration.mp4")
-                    run("ffmpeg","-nostdin","-v","error","-xerror","-i",results/"batch-001-with-narration.mp4","-f","null","-")
-                    qc=p/"build/visual_quality.json"
-                    shutil.copyfile(qc,results/"visual_quality.json")
+                    shutil.copyfile(native_movie,results/(stage+"-native-preview.mp4"))
+                    # Native review remains untouched. Add precisely the narration
+                    # corresponding to its first frame, including frame rounding.
+                    cfg=read(p/"config.json")
+                    fps=cfg["fps"]
+                    state=pm("status")
+                    batch=next(x for x in state["stages"] if x["id"]==stage)
+                    first=math.ceil(batch["start"]*fps)
+                    stop=math.ceil(batch["end"]*fps)
+                    offset=first/fps
+                    length=(stop-first)/fps
+                    reference=results/(stage+"-with-narration.mp4")
+                    run("ffmpeg","-nostdin","-y","-v","error","-xerror","-i",native_movie,"-ss",f"{offset:.9f}","-i",p/"input/voiceover.wav","-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","160k","-t",f"{length:.9f}","-movflags","+faststart",reference)
+                    run("ffmpeg","-nostdin","-v","error","-xerror","-i",reference,"-f","null","-")
+                    shutil.copyfile(p/"build/visual_quality.json",results/"visual_quality.json")
                     shutil.copyfile(p/"build/camera_quality.json",results/"camera_quality.json")
-                    write(results/"batch-001-review.json",{"official_review_id":submitted["review"]["id"],"native_review_sha256":saved["sha256"],"range":[0,16.15],"voice_sha256":voice_hash,"reference_copy":"Original narration excerpt only; official native review is silent; no final sound mix or approval."})
+                    write(results/(stage+"-review.json"),{"official_review_id":submitted["review"]["id"],"native_review_sha256":saved["sha256"],"range":[batch["start"],batch["end"]],"frames":stop-first,"first_frame":first,"voice_offset":offset,"voice_sha256":voice_hash,"reference_copy":"Original narration excerpt only; official native review is silent; no final sound mix or approval."})
     require(digest(p/"input/voiceover.wav")==voice_hash,"Original WAV hash changed")
     run(sys.executable,"tools/version_guard.py","check")
     run("node","tools/version_guard.mjs")
