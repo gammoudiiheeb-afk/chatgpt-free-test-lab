@@ -261,7 +261,26 @@ def execute(r):
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
             stage=r["expected_stage"]
             if a=="transcribe":
+                # Native v0.5.3 authorize() snapshots story/shots.json even
+                # before the first transcription. Seed the draft without
+                # approving or editing the engine or any existing shot list.
+                shots_path=p/"story/shots.json"
+                if not shots_path.exists():
+                    import math
+                    sys.path.insert(0,str(kit/"tools"))
+                    from production_safety import voice_path,audio_samples,SR,timeline,atomic_json
+                    cfg=read(p/"config.json")
+                    duration=max(float(cfg.get("duration") or 0),math.ceil(audio_samples(voice_path(p,cfg))*1000/SR)/1000)
+                    seed={"title":cfg.get("title"),"duration":duration,"shots":[{"id":"asr-bootstrap","start":0,"end":duration,"line":"","scene":"Provisional transcription seed; not a reviewable storyboard","in":{"type":"cut"}}],"bootstrap":"transcription-only"}
+                    timeline(cfg,seed)
+                    atomic_json(shots_path,seed)
+                provisional=read(shots_path).get("bootstrap")=="transcription-only"
                 run(sys.executable,"tools/transcribe.py","--project",p,"--model","base","--lang","en")
+                if provisional:
+                    # Overwrite only the unapproved seed with native timed beats.
+                    run(sys.executable,"tools/beats.py","--project",p,"--tail","0","--force")
+                    require("bootstrap" not in read(shots_path),"Transcription seed was not replaced")
+                require(pm("status")["active"]["status"]=="IN_PROGRESS","Unexpected storyboard state after transcription")
             elif a=="final":
                 native("--workers","2")
                 run(sys.executable,"audio/mix.py","--project",p)
