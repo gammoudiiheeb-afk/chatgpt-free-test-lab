@@ -260,6 +260,20 @@ def execute(r):
                 unpack(temp/"overlay.zip",p,lambda path,is_dir: path.parts[0] in roots or (path.as_posix()=="config.json" and not is_dir))
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
             stage=r["expected_stage"]
+            if a=="review" and stage=="storyboard" and r.get("authoring_plan"):
+                # Only a text-only visual plan from this production commit.
+                # Original transcription and audio never enter Git.
+                require(r["authoring_plan"]=="infinite-stamina-storyboard-v1","Unknown authoring plan")
+                plan=read(Path(__file__).parent/"plans/infinite-stamina-storyboard-v1.json")
+                require(plan["slug"]==slug and abs(plan["duration"]-read(p/"config.json")["duration"])<1e-6,"Plan project or duration mismatch")
+                words=read(p/"timeline/words.json")["words"]
+                assigned=[]
+                for shot in plan["shots"]:
+                    shot["line"]=" ".join(w["word"] for w in words if shot["start"]<=w["start"]<shot["end"])
+                    assigned.extend(i for i,w in enumerate(words) if shot["start"]<=w["start"]<shot["end"])
+                require(assigned==list(range(len(words))),"Storyboard did not preserve every original timed word in order")
+                write(p/"story/shots.json",{"title":read(p/"config.json")["title"],"duration":plan["duration"],"shots":plan["shots"],"music":[]})
+                (p/"story/bible.md").write_text(plan["bible"]+"\n",encoding="utf-8")
             if a=="transcribe":
                 # Native v0.5.3 authorize() snapshots story/shots.json even
                 # before the first transcription. Seed the draft without

@@ -1,0 +1,211 @@
+{
+  "slug": "infinite-stamina",
+  "duration": 38.64,
+  "shots": [
+    {
+      "id": "s001",
+      "start": 0,
+      "end": 2.05,
+      "set": "race-course",
+      "scene": "Instant side-tracking close-medium opening: hero sprinting with forceful arm swing, scarf trailing and clear alternating foot contacts on a marked race lane.",
+      "notes": "No title card, fade or stationary pose. Grounded run cycle with leg length fixed; moving ground and parallax preserve apparent speed. Daylight, crowd and architecture establish spatial depth.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s002",
+      "start": 2.05,
+      "end": 3.81,
+      "set": "race-course",
+      "scene": "Tracking camera widens as the same runner crosses an anchored marathon finish arch and ribbon, leaving the other runners behind.",
+      "notes": "Finish line belongs to the same track; hero continues without stopping or slowing; no new costume. Show finish crossing, then continue the stride.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s003",
+      "start": 3.81,
+      "end": 6.75,
+      "set": "city-street",
+      "scene": "Match-cut stride onto a city sidewalk; hero jogs past a slow bus in the neighboring traffic lane while the camera follows him.",
+      "notes": "Bus stays aligned to the road with rotating wheels and a stable speed; bus is slower than hero and moves backward in tracked screen space. Clear silhouette and ground contact; no teleporting.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s004",
+      "start": 6.75,
+      "end": 8.61,
+      "set": "apartment-exterior",
+      "scene": "Evening wide establishing view of a multi-floor apartment building; street and window lights go out together.",
+      "notes": "Lock building geometry: three occupied floors over entrance level, two adjacent balconies at the hero floor, fixed windows, railings, landing and entrance. Blackout is a lighting change only. Hero's apartment is left window on middle residential floor; neighboring balcony is immediately right.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s005",
+      "start": 8.61,
+      "end": 10.83,
+      "set": "hero-apartment",
+      "scene": "Cut inside the established left apartment; hero connects the generator cable between the treadmill and power strip, then runs as the lamp turns on.",
+      "notes": "Show tangible cable from treadmill coupling to generator and cable from generator to lamp. Distinct contact and release before he runs. Generator stationary, lamp responds only after treadmill movement. Use dark-to-warm lighting without changing room geometry.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s006",
+      "start": 10.83,
+      "end": 13.47,
+      "set": "apartment-exterior",
+      "scene": "Return to the identical exterior framing; only the hero's fixed left window becomes warm and bright while the rest stays dark.",
+      "notes": "Use same facade and window IDs, balcony positions and camera as earlier blackout; glow constrained to the actual window. The hero's silhouette continues moving inside.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s007",
+      "start": 13.47,
+      "end": 14.51,
+      "set": "hero-apartment",
+      "scene": "Cut to the real entrance door beside the living area; first neighbor knocks while the hero keeps jogging in the background.",
+      "notes": "Door and corridor established in apartment layout; no spawned door. Show knock hand contact and anchored door hinges.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s008",
+      "start": 14.51,
+      "end": 16.15,
+      "set": "hero-apartment",
+      "scene": "First neighbor extends a phone and plugs it into the generator-powered strip next to the treadmill.",
+      "notes": "A phone-sized device with charging indicator; fixed cable endpoints and hand contact; same running hero visible. Phone belongs to the visitor.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s009",
+      "start": 16.15,
+      "end": 17.97,
+      "set": "hero-apartment",
+      "scene": "Second neighbor arrives through the same entrance carrying an air fryer, sets it onto a counter and connects it to the strip.",
+      "notes": "Readable air fryer silhouette distinct from phone; supported by hands during carry then counter; maintain established door and counter positions.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s010",
+      "start": 17.97,
+      "end": 22.19,
+      "set": "hero-apartment",
+      "scene": "Wider interior tracking move reveals a busy little neighborhood charging service while the hero runs steadily in pajamas.",
+      "notes": "Canonical black stickman and blue scarf stay unchanged; suggest pajamas via subtle loose pajama shorts or bedside slippers off the treadmill, never alter locked body/face. Two recurring visitors and restrained queue; devices stay on shelves/counter. Visual gag without technical overlays.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s011",
+      "start": 22.19,
+      "end": 23.41,
+      "set": "hero-apartment",
+      "scene": "Tighter reaction shot: hero's smile drops as he realizes a problem, although his legs keep the same rhythm.",
+      "notes": "Move camera toward face without freezing legs. Keep lighting and generator continuity; no irrelevant scene elements.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s012",
+      "start": 23.41,
+      "end": 26.59,
+      "set": "hero-apartment",
+      "scene": "Hero clutches his stomach briefly while continuing to run, looking toward the food area; camera shifts to include his hungry expression and the kitchen counter.",
+      "notes": "Grounded cyclic running persists; use believable arm gesture and eye direction. No floating pizza or thought-bubble substitute for acting.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s013",
+      "start": 26.59,
+      "end": 29.47,
+      "set": "hero-apartment",
+      "scene": "A neighbor offers one real slice of pizza in exchange for charging a phone; the hero gestures agreement without stepping off the treadmill.",
+      "notes": "Distinct pizza slice and phone held by visitor, then pizza placed onto a plate; no duplicated or morphing props. Frame exchange clearly and keep hero running in the background.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s014",
+      "start": 29.47,
+      "end": 32.02,
+      "set": "hero-apartment",
+      "scene": "At midnight the treadmill is still driving the generator; camera glides along its physical cable toward the powered fridge.",
+      "notes": "Same stable floorplan and cable route. Midnight clock is a diegetic prop; avoid extra labels. Hero remains in motion; fridge indicator and cable make cause readable.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s015",
+      "start": 32.02,
+      "end": 34.37,
+      "set": "hero-apartment",
+      "scene": "Reveal the pizza stored inside the open fridge, then return camera attention to the hungry runner who cannot stop.",
+      "notes": "Fridge door swings around a fixed hinge; pizza rests on shelf, not floating. Visitor may close door after showing the food. Fridge remains powered; hero's yearning gaze links food and running.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s016",
+      "start": 34.37,
+      "end": 36.48,
+      "set": "apartment-exterior",
+      "scene": "On the adjacent real balcony the first neighbor leans toward the same lit window, watching the treadmill through its clipped opening.",
+      "notes": "Show rail and floor support under neighbor, correct adjacent window/balcony geometry, no camera entering solid walls. No wheel shown during this setup.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s017",
+      "start": 36.48,
+      "end": 38.64,
+      "set": "comparison-insert",
+      "scene": "On the final spoken punchline, cut to a clearly separate visual comparison of a tiny hamster running in a wheel, match the treadmill rhythm and finish on the joke.",
+      "notes": "This is a visual metaphor insert, not an object spawning in the apartment. Wheel appears only from the start of the final quoted line; hamster feet and wheel rotation align. Keep captions clear, no extra CTA or post-narration extension.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    }
+  ],
+  "bible": "# Infinite Stamina — Storyboard / Visual Bible\n**Narration and timing:** Original English WAV, 38.640 s; native word-level transcription from approved checkpoint. No spoken lines added or rewritten. All original speech and pauses retained. Caption placement y=280, four words maximum, no bars/fades; review actual legibility at style and preview.\n**Logline:** An ordinary runner with limitless stamina becomes the neighborhood's emergency power supply, only to discover hunger traps him on his treadmill. Energetic physical comedy becomes warm domestic absurdity; final hamster-wheel comparison supplies the punchline.\n**Cast:** Canonical If Invers hero: white round head, black stick figure, blue scarf, locked body/face geometry. Neighbor 01 (phone visitor and final observer), recurring distinct silhouette and signature accent; neighbor 02 (air fryer visitor), different accent/silhouette. Marathon runners and queue are background extras, never competing with hero. Use stable cast IDs. Narrator is voiceover, not character lip sync.\n**Race course:** Bright daylight, finish arch and ribbon anchored to one lane, track markings, distant crowd, daylight key. Layers sky > stadium/crowd > track > runners/foreground rail. Continuous planted strides.\n**City street:** Same daylight, sidewalk parallel to road; traffic lane holds moving bus, distant storefronts and street lamps. Layered parallax and tracking camera keep hero ahead of bus.\n**Apartment exterior:** Night; one entrance level plus three residential floors, fixed repeated windows, balcony rails and ledges; hero's middle-floor left window beside right neighbor balcony. Stable exterior set in blackout, restoration and final observer shot. Light changes without reauthoring geometry. City is clipped inside actual glass openings; no floating people.\n**Apartment interior:** One continuous floor plan: entrance and shared hallway on the right, living-room treadmill near left window, generator safely on floor beside treadmill, lamp on stand, counter and power strip along rear wall, fridge beside counter. Cable route is continuous; fixtures do not pop in. Key from warm lamp and cool window; floor, walls and furniture have distinct values/colors. Fixed points reused across close/wide shots. Door and fridge use real hinge and opening, no teleportation. Keep body of hero readable below top caption zone.\n**Motifs:** Alternating planted footfalls, scarf sway, cable/generator/lamp causal chain, glowing apartment window, physical phone/pizza exchange, final isolated hamster-wheel comparison. All world-space shots use native V2 camera, deterministic animation, clean layers and clipped windows.\n**Sound intent:** Light rhythmic backing under narration; finish crowd and bus ambience subdued; blackout cue, generator start, knock, charging connection, air-fryer placement and fridge door timed to contact; final small comic accent. Final sound mix must preserve original complete narration and pass native sound review.\n**Creative QC:** Track planted feet and visible continuous action, not pose-to-pose jumping. Maintain architecture and props across cuts. No diagnostics or gratuitous captions beyond spoken English. Inspect continuous motion and audio at official reviews; do not claim aesthetic acceptance from technical tests."
+}
