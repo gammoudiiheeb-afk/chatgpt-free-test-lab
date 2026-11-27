@@ -1,13 +1,13 @@
 {
-  "action": "intake",
+  "action": "approve",
   "slug": "infinite-stamina",
-  "title": "What If You Had Infinite Stamina?",
-  "input": {
-    "kind": "draft",
-    "release_id": 460848361,
-    "asset_id": 801246143,
-    "sha256": "10061ed8d0240af9586e9842aec32f097244f26acf01c5b7b27fd49b425e99f2"
+  "project": {
+    "kind": "artifact",
+    "id": 15217171073,
+    "sha256": "f9bbe52576e73ceea638cedc8260c0728244c3e86895c68fd5ddd25489683ccf"
   },
-  "presentation": "shorts-top-captions",
-  "expected_voice_sha256": "2fe026cf93f9e1b3ddb8b40a15a4c209f8b49b843eecb6863ffa1220673da122"
+  "voice_sha256": "2fe026cf93f9e1b3ddb8b40a15a4c209f8b49b843eecb6863ffa1220673da122",
+  "expected_stage": "intake",
+  "review_id": "0cc0bc4491754ae9b12f7eaabc8be76a",
+  "decision": "explicit-user-approval"
 }
