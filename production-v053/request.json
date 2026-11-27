@@ -1,12 +1,13 @@
 {
-  "action": "review",
+  "action": "approve",
   "slug": "infinite-stamina",
   "project": {
     "kind": "artifact",
-    "id": 15232177187,
-    "sha256": "b229269f4359d712cd74b176b7b925071781d7e94fca421632d25aa555225fd4"
+    "id": 15232485984,
+    "sha256": "6c5196674906753690842ad21e9a09e5c95e92a21504c35a0e8d14495e2ce8fa"
   },
   "voice_sha256": "2fe026cf93f9e1b3ddb8b40a15a4c209f8b49b843eecb6863ffa1220673da122",
   "expected_stage": "sound",
-  "authoring_plan": "infinite-stamina-sound-v1"
+  "review_id": "e2636dab3c1f4d44b30033aaaca1f3f8",
+  "decision": "explicit-user-approval"
 }
