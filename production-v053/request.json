@@ -1,1 +1,11 @@
-{"action":"smoke"}
+{
+  "action": "intake",
+  "slug": "infinite-stamina",
+  "title": "What If You Had Infinite Stamina?",
+  "input": {
+    "kind": "draft",
+    "release_id": 460848361,
+    "asset_id": 801246143,
+    "sha256": "10061ed8d0240af9586e9842aec32f097244f26acf01c5b7b27fd49b425e99f2"
+  }
+}
