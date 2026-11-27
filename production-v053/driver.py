@@ -260,6 +260,17 @@ def execute(r):
                 unpack(temp/"overlay.zip",p,lambda path,is_dir: path.parts[0] in roots or (path.as_posix()=="config.json" and not is_dir))
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
             stage=r["expected_stage"]
+            if a=="review" and stage=="batch-003" and r.get("authoring_plan"):
+                require(slug=="infinite-stamina" and r["authoring_plan"]=="infinite-stamina-batch-003-v1","Unknown batch 003 plan")
+                rel="scenes/batches/batch-003/motion.js"
+                root=Path(__file__).parent/"plans/infinite-stamina-batch-003-v1"
+                dst=p/rel
+                dst.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(root/rel,dst)
+                run("node","--check",dst)
+                require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
+                manager=pm("status")
+                require(manager["active"]["id"]=="batch-003" and all(next(x for x in manager["stages"] if x["id"]==b)["status"]=="APPROVED" for b in ("batch-001","batch-002")),"Earlier approval was invalidated")
             if a=="review" and stage=="batch-002" and r.get("authoring_plan"):
                 require(slug=="infinite-stamina" and r["authoring_plan"]=="infinite-stamina-batch-002-v1","Unknown batch 002 plan")
                 rel="scenes/batches/batch-002/style-samples.js"
@@ -365,11 +376,57 @@ def execute(r):
                     offset=first/fps
                     length=(stop-first)/fps
                     reference=results/(stage+"-with-narration.mp4")
-                    run("ffmpeg","-nostdin","-y","-v","error","-xerror","-i",native_movie,"-ss",f"{offset:.9f}","-i",p/"input/voiceover.wav","-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","160k","-t",f"{length:.9f}","-movflags","+faststart",reference)
+                    # Slice PCM on the source sample grid, before muxing. This
+                    # avoids FFmpeg's input-seek/output-timestamp interaction.
+                    # Only pad the fractional final video frame, never speech.
+                    import wave
+                    excerpt=temp/(stage+"-voice-excerpt.wav")
+                    with wave.open(str(p/"input/voiceover.wav"),"rb") as src:
+                        require(src.getcomptype()=="NONE","Review narration must be uncompressed PCM WAV")
+                        rate=src.getframerate()
+                        i0=round(first*rate/fps)
+                        i1=round(stop*rate/fps)
+                        require(0<=i0<src.getnframes() and i1>i0,"Invalid narration sample range")
+                        available=min(i1,src.getnframes())-i0
+                        src.setpos(i0)
+                        pcm=src.readframes(available)
+                        width=src.getsampwidth()*src.getnchannels()
+                        require(len(pcm)==available*width,"Source PCM read was truncated")
+                        pad=i1-i0-available
+                        require(0<=pad<=math.ceil(rate/fps),"Narration is unexpectedly shorter than batch")
+                        silence=(b"\\x80" if src.getsampwidth()==1 else b"\\x00")*width
+                        with wave.open(str(excerpt),"wb") as out:
+                            out.setparams(src.getparams())
+                            out.writeframes(pcm+silence*pad)
+                    run("ffmpeg","-nostdin","-y","-v","error","-xerror","-i",native_movie,"-i",excerpt,"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","160k","-movflags","+faststart",reference)
                     run("ffmpeg","-nostdin","-v","error","-xerror","-i",reference,"-f","null","-")
+                    probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",reference]))
+                    v=next(s for s in probe["streams"] if s["codec_type"]=="video")
+                    astream=next(s for s in probe["streams"] if s["codec_type"]=="audio")
+                    require(int(v["nb_frames"])==stop-first and abs(float(v["duration"])-length)<.002,"Review frame count or duration mismatch")
+                    require(abs(float(astream["duration"])-length)<=max(.045,1024/rate+.002),"Narrated review audio was truncated")
+                    # Decode PCM and compare against the exact pre-mux source
+                    # excerpt. This detects accidental start-offset changes too.
+                    import numpy as np
+                    from scipy.signal import correlate
+                    def pcm_mono(path):
+                        return np.frombuffer(subprocess.check_output(["ffmpeg","-nostdin","-v","error","-xerror","-i",path,"-map","0:a:0","-ac","1","-ar",str(rate),"-f","f32le","-"]),dtype=np.float32)
+                    x=pcm_mono(excerpt); y=pcm_mono(reference)
+                    require(abs(len(x)-len(y))<=2048,"Decoded preview audio sample count mismatch")
+                    n=min(len(x),len(y))
+                    x=x[:n].astype(float);y=y[:n].astype(float)
+                    x-=x.mean();y-=y.mean()
+                    denom=float(np.linalg.norm(x)*np.linalg.norm(y))
+                    require(denom>0,"Preview has no audible source narration")
+                    corr=correlate(y,x,mode="full",method="fft")
+                    idx=int(np.argmax(corr))
+                    lag=idx-(n-1)
+                    score=float(corr[idx]/denom)
+                    require(abs(lag)<=round(rate*.025) and score>=.94,"Narrated review audio does not align with source")
+                    write(results/(stage+"-audio-verification.json"),{"start_sample":i0,"end_sample":i1,"source_samples":available,"rounding_pad_samples":pad,"sample_rate":rate,"duration":float(astream["duration"]),"lag_ms":lag*1000/rate,"correlation":score,"status":"PASS"})
                     shutil.copyfile(p/"build/visual_quality.json",results/"visual_quality.json")
                     shutil.copyfile(p/"build/camera_quality.json",results/"camera_quality.json")
-                    write(results/(stage+"-review.json"),{"official_review_id":submitted["review"]["id"],"native_review_sha256":saved["sha256"],"range":[batch["start"],batch["end"]],"frames":stop-first,"first_frame":first,"voice_offset":offset,"voice_sha256":voice_hash,"reference_copy":"Original narration excerpt only; official native review is silent; no final sound mix or approval."})
+                    write(results/(stage+"-review.json"),{"official_review_id":submitted["review"]["id"],"native_review_sha256":saved["sha256"],"range":[batch["start"],batch["end"]],"frames":stop-first,"first_frame":first,"voice_offset":offset,"voice_sha256":voice_hash,"reference_copy":"Sample-exact original narration excerpt with only frame-rounding silence; official native review remains silent."})
     require(digest(p/"input/voiceover.wav")==voice_hash,"Original WAV hash changed")
     run(sys.executable,"tools/version_guard.py","check")
     run("node","tools/version_guard.mjs")
