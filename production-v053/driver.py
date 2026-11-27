@@ -260,6 +260,27 @@ def execute(r):
                 unpack(temp/"overlay.zip",p,lambda path,is_dir: path.parts[0] in roots or (path.as_posix()=="config.json" and not is_dir))
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
             stage=r["expected_stage"]
+            if a=="review" and stage=="sound" and r.get("authoring_plan"):
+                require(slug=="infinite-stamina" and r["authoring_plan"]=="infinite-stamina-sound-v1","Unknown sound plan")
+                plan=read(Path(__file__).parent/"plans/infinite-stamina-sound-v1.json")
+                cfg=read(p/"config.json")
+                story=read(p/"story/shots.json")
+                require(plan["slug"]==slug and plan["duration"]==cfg["duration"]==story["duration"],"Sound plan duration mismatch")
+                require(set(plan["shots"])=={x["id"] for x in story["shots"]},"Sound plan shot coverage mismatch")
+                for shot in story["shots"]:
+                    q=plan["shots"][shot["id"]]
+                    require(q["start"]==shot["start"] and q["end"]==shot["end"],"Sound plan shot bounds mismatch")
+                    require(all(0<=c["at"]<shot["end"]-shot["start"] for c in q["sfx"]),"Sound cue outside shot")
+                    shot["sfx"]=[{**c,"shot":shot["id"]} for c in q["sfx"]]
+                    if "amb" in q: shot["amb"]=q["amb"]
+                    else: shot.pop("amb",None)
+                story["music"]=plan["music"]
+                cfg.update(plan["config"])
+                write(p/"story/shots.json",story)
+                write(p/"config.json",cfg)
+                require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
+                manager=pm("status")
+                require(manager["active"]["id"]=="sound" and all(x["status"]=="APPROVED" for x in manager["stages"] if x["id"] in ("intake","storyboard","style","batch-001","batch-002","batch-003")),"Earlier approval was invalidated")
             if a=="review" and stage=="batch-003" and r.get("authoring_plan"):
                 require(slug=="infinite-stamina" and r["authoring_plan"]=="infinite-stamina-batch-003-v1","Unknown batch 003 plan")
                 rel="scenes/batches/batch-003/motion.js"
@@ -358,6 +379,46 @@ def execute(r):
                 elif stage=="preview": native("--review-preview","--workers","2")
                 elif stage!="storyboard" and stage!="intake": raise ValueError("Unsupported review stage")
                 submitted=pm("submit")
+                if stage=="sound":
+                    import numpy as np
+                    from scipy.signal import correlate
+                    import math
+                    saved={x["original"]:x for x in submitted["review"]["files"]}
+                    for name,x in saved.items():
+                        f=p/x["path"]
+                        require(digest(f)==x["sha256"],"Native sound review hash mismatch: "+name)
+                        shutil.copyfile(f,results/Path(name).name)
+                    master=results/"mix.wav"
+                    voice=results/"voice_full.wav"
+                    def pcm(path,stereo=True):
+                        return np.frombuffer(subprocess.check_output(["ffmpeg","-nostdin","-v","error","-xerror","-i",path,"-map","0:a:0","-ac","2" if stereo else "1","-ar","48000","-f","f32le","-"]),dtype=np.float32)
+                    original=pcm(p/"input/voiceover.wav")
+                    stem=pcm(voice)
+                    mixed=pcm(master)
+                    n=math.ceil(read(p/"config.json")["duration"]*read(p/"config.json")["fps"])*48000//read(p/"config.json")["fps"]
+                    require(np.array_equal(original,stem),"Lossless full narration stem differs from original decoded WAV")
+                    require(len(mixed)==2*n and len(stem)<=len(mixed),"Full audio master sample coverage mismatch")
+                    require(np.isfinite(mixed).all() and float(np.max(np.abs(mixed)))<1,"Master contains invalid or clipped PCM")
+                    qc=read(results/"audio_timing_qc.json")
+                    require(qc["placed_count"]>0 and qc["skipped_count"]==0,"One or more planned sound cues were skipped")
+                    # Measure speech against the final mix in active 2-second windows.
+                    # This is an objective timing check, not a subjective listening test.
+                    x=stem.reshape(-1,2).mean(1).astype(float)
+                    y=mixed.reshape(-1,2).mean(1).astype(float)
+                    windows=[]
+                    for t in range(0,int(len(x)/48000),2):
+                        lo=t*48000;hi=min(len(x),lo+96000)
+                        a=x[lo:hi].copy();b=y[lo:hi].copy()
+                        if len(a)<24000 or np.sqrt(np.mean(a*a))<.005: continue
+                        a-=a.mean();b-=b.mean()
+                        denom=float(np.linalg.norm(a)*np.linalg.norm(b))
+                        require(denom>0,"Silent mixed speech window")
+                        c=correlate(b,a,mode="full",method="fft")
+                        k=int(np.argmax(c));lag=k-(len(a)-1);score=float(c[k]/denom)
+                        require(abs(lag)<=1200 and score>=.60,"Speech timing or masking check failed at "+str(t))
+                        windows.append({"start":t,"lag_ms":lag/48,"correlation":score})
+                    require(len(windows)>=10,"Insufficient measurable narration windows")
+                    write(results/"sound-verification.json",{"review_id":submitted["review"]["id"],"master_sha256":saved["build/mix.wav"]["sha256"],"original_voice_sha256":voice_hash,"voice_stem_exact_decoded_match":True,"voice_samples_per_channel":len(stem)//2,"master_samples_per_channel":len(mixed)//2,"sample_rate":48000,"master_duration":len(mixed)/96000,"peak_dbfs":20*math.log10(float(np.max(np.abs(mixed)))),"cue_count":qc["placed_count"],"skipped_count":qc["skipped_count"],"alignment_windows":windows,"status":"PASS","limitation":"Objective PCM and event placement tests only; audible mix quality and perceptual sync require review."})
                 if stage.startswith("batch-"):
                     import math
                     saved=next(x for x in submitted["review"]["files"] if x["original"]=="build/batch_preview.mp4")

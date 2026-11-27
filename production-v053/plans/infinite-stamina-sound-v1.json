@@ -1,0 +1,1699 @@
+{
+  "slug": "infinite-stamina",
+  "duration": 38.64,
+  "music": [
+    {
+      "start": 0,
+      "end": 6.75,
+      "mood": "action",
+      "intensity": 0.37
+    },
+    {
+      "start": 6.75,
+      "end": 8.61,
+      "mood": "mystery",
+      "intensity": 0.24
+    },
+    {
+      "start": 8.61,
+      "end": 22.19,
+      "mood": "playful",
+      "intensity": 0.36
+    },
+    {
+      "start": 22.19,
+      "end": 34.37,
+      "mood": "mystery",
+      "intensity": 0.25
+    },
+    {
+      "start": 34.37,
+      "end": 38.64,
+      "mood": "playful",
+      "intensity": 0.27
+    }
+  ],
+  "config": {
+    "music": {
+      "enabled": true,
+      "gainDb": -22,
+      "seed": 29,
+      "key": "D"
+    },
+    "sfx": {
+      "enabled": true,
+      "gainDb": -9,
+      "mode": "hybrid",
+      "autoActions": false
+    },
+    "loudness": -14
+  },
+  "shots": {
+    "s001": {
+      "start": 0,
+      "end": 2.05,
+      "sfx": [
+        {
+          "at": 0,
+          "name": "sample:footstep_stone",
+          "gain": -16,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": 0.08,
+          "pitch": 1.04,
+          "seed": 9100
+        },
+        {
+          "at": 0.27027,
+          "name": "sample:footstep_stone",
+          "gain": -18,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": -0.08,
+          "pitch": 0.96,
+          "seed": 9101
+        },
+        {
+          "at": 0.54054,
+          "name": "sample:footstep_stone",
+          "gain": -16,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": 0.08,
+          "pitch": 1.04,
+          "seed": 9102
+        },
+        {
+          "at": 0.81081,
+          "name": "sample:footstep_stone",
+          "gain": -18,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": -0.08,
+          "pitch": 0.96,
+          "seed": 9103
+        },
+        {
+          "at": 1.08108,
+          "name": "sample:footstep_stone",
+          "gain": -16,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": 0.08,
+          "pitch": 1.04,
+          "seed": 9104
+        },
+        {
+          "at": 1.35135,
+          "name": "sample:footstep_stone",
+          "gain": -18,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": -0.08,
+          "pitch": 0.96,
+          "seed": 9105
+        },
+        {
+          "at": 1.62162,
+          "name": "sample:footstep_stone",
+          "gain": -16,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": 0.08,
+          "pitch": 1.04,
+          "seed": 9106
+        },
+        {
+          "at": 1.89189,
+          "name": "sample:footstep_stone",
+          "gain": -18,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": -0.08,
+          "pitch": 0.96,
+          "seed": 9107
+        }
+      ],
+      "amb": {
+        "name": "murmur",
+        "gain": -27,
+        "seed": 301
+      }
+    },
+    "s002": {
+      "start": 2.05,
+      "end": 3.81,
+      "sfx": [
+        {
+          "at": 0.11216,
+          "name": "sample:footstep_stone",
+          "gain": -16,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": 0.08,
+          "pitch": 1.04,
+          "seed": 9200
+        },
+        {
+          "at": 0.38243,
+          "name": "sample:footstep_stone",
+          "gain": -18,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": -0.08,
+          "pitch": 0.96,
+          "seed": 9201
+        },
+        {
+          "at": 0.6527,
+          "name": "sample:footstep_stone",
+          "gain": -16,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": 0.08,
+          "pitch": 1.04,
+          "seed": 9202
+        },
+        {
+          "at": 0.92297,
+          "name": "sample:footstep_stone",
+          "gain": -18,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": -0.08,
+          "pitch": 0.96,
+          "seed": 9203
+        },
+        {
+          "at": 1.19324,
+          "name": "sample:footstep_stone",
+          "gain": -16,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": 0.08,
+          "pitch": 1.04,
+          "seed": 9204
+        },
+        {
+          "at": 1.24,
+          "name": "cheer",
+          "gain": -19,
+          "dur": 1.25,
+          "source": "Marathon finish crowd",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 9206
+        },
+        {
+          "at": 1.46351,
+          "name": "sample:footstep_stone",
+          "gain": -18,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": -0.08,
+          "pitch": 0.96,
+          "seed": 9205
+        }
+      ],
+      "amb": {
+        "name": "murmur",
+        "gain": -27,
+        "seed": 302
+      }
+    },
+    "s003": {
+      "start": 3.81,
+      "end": 6.75,
+      "sfx": [
+        {
+          "at": 0.24405,
+          "name": "sample:footstep_stone",
+          "gain": -18,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": -0.08,
+          "pitch": 0.96,
+          "seed": 9300
+        },
+        {
+          "at": 0.51432,
+          "name": "sample:footstep_stone",
+          "gain": -16,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": 0.08,
+          "pitch": 1.04,
+          "seed": 9301
+        },
+        {
+          "at": 0.65,
+          "name": "carpass",
+          "gain": -22,
+          "dur": 2.05,
+          "source": "Passing bus, lower traffic lane",
+          "pan": -0.25,
+          "pitch": 1,
+          "seed": 9310
+        },
+        {
+          "at": 0.78459,
+          "name": "sample:footstep_stone",
+          "gain": -18,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": -0.08,
+          "pitch": 0.96,
+          "seed": 9302
+        },
+        {
+          "at": 1.05486,
+          "name": "sample:footstep_stone",
+          "gain": -16,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": 0.08,
+          "pitch": 1.04,
+          "seed": 9303
+        },
+        {
+          "at": 1.32514,
+          "name": "sample:footstep_stone",
+          "gain": -18,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": -0.08,
+          "pitch": 0.96,
+          "seed": 9304
+        },
+        {
+          "at": 1.59541,
+          "name": "sample:footstep_stone",
+          "gain": -16,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": 0.08,
+          "pitch": 1.04,
+          "seed": 9305
+        },
+        {
+          "at": 1.86568,
+          "name": "sample:footstep_stone",
+          "gain": -18,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": -0.08,
+          "pitch": 0.96,
+          "seed": 9306
+        },
+        {
+          "at": 2.13595,
+          "name": "sample:footstep_stone",
+          "gain": -16,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": 0.08,
+          "pitch": 1.04,
+          "seed": 9307
+        },
+        {
+          "at": 2.40622,
+          "name": "sample:footstep_stone",
+          "gain": -18,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": -0.08,
+          "pitch": 0.96,
+          "seed": 9308
+        },
+        {
+          "at": 2.67649,
+          "name": "sample:footstep_stone",
+          "gain": -16,
+          "dur": 0.18,
+          "source": "Planted running foot contact",
+          "pan": 0.08,
+          "pitch": 1.04,
+          "seed": 9309
+        }
+      ],
+      "amb": {
+        "name": "city",
+        "gain": -27,
+        "seed": 303
+      }
+    },
+    "s004": {
+      "start": 6.75,
+      "end": 8.61,
+      "sfx": [
+        {
+          "at": 0.74,
+          "name": "sample:light_switch",
+          "gain": -12,
+          "dur": 0.12,
+          "source": "Window lights switch off",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 9400
+        },
+        {
+          "at": 0.84,
+          "name": "glitch",
+          "gain": -19,
+          "dur": 0.22,
+          "source": "Brief blackout flicker",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 9401
+        }
+      ],
+      "amb": {
+        "name": "city",
+        "gain": -30,
+        "seed": 304
+      }
+    },
+    "s005": {
+      "start": 8.61,
+      "end": 10.83,
+      "sfx": [
+        {
+          "at": 0.38,
+          "name": "sample:phone_tap",
+          "gain": -13,
+          "dur": 0.13,
+          "source": "Generator connector reaches port",
+          "pan": 0.15,
+          "pitch": 1,
+          "seed": 9500
+        },
+        {
+          "at": 1.23,
+          "name": "powerup",
+          "gain": -21,
+          "dur": 0.85,
+          "source": "Belt starts and generator rotates",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 9501
+        },
+        {
+          "at": 1.23,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 9503
+        },
+        {
+          "at": 1.34,
+          "name": "sample:light_switch",
+          "gain": -18,
+          "dur": 0.12,
+          "source": "Lamp illuminates",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 9502
+        },
+        {
+          "at": 1.50027,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 9504
+        },
+        {
+          "at": 1.77054,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 9505
+        },
+        {
+          "at": 2.04081,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 9506
+        }
+      ]
+    },
+    "s006": {
+      "start": 10.83,
+      "end": 13.47,
+      "sfx": [],
+      "amb": {
+        "name": "city",
+        "gain": -31,
+        "seed": 306
+      }
+    },
+    "s007": {
+      "start": 13.47,
+      "end": 14.51,
+      "sfx": [
+        {
+          "at": 0.04351,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 9703
+        },
+        {
+          "at": 0.14,
+          "name": "sample:door_knock",
+          "gain": -12,
+          "dur": 0.21,
+          "source": "First knock hand contact",
+          "pan": 0.3,
+          "pitch": 1,
+          "seed": 9700
+        },
+        {
+          "at": 0.31378,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 9704
+        },
+        {
+          "at": 0.42,
+          "name": "sample:door_knock",
+          "gain": -14,
+          "dur": 0.18,
+          "source": "Second knock hand contact",
+          "pan": 0.3,
+          "pitch": 1,
+          "seed": 9701
+        },
+        {
+          "at": 0.58405,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 9705
+        },
+        {
+          "at": 0.65,
+          "name": "sample:door_open",
+          "gain": -19,
+          "dur": 0.37,
+          "source": "Door opening",
+          "pan": 0.25,
+          "pitch": 1,
+          "seed": 9702
+        },
+        {
+          "at": 0.85432,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 9706
+        }
+      ],
+      "amb": {
+        "name": "hum",
+        "gain": -34,
+        "seed": 307
+      }
+    },
+    "s008": {
+      "start": 14.51,
+      "end": 16.15,
+      "sfx": [
+        {
+          "at": 0.08459,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 9802
+        },
+        {
+          "at": 0.35486,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 9803
+        },
+        {
+          "at": 0.62514,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 9804
+        },
+        {
+          "at": 0.74,
+          "name": "sample:phone_tap",
+          "gain": -16,
+          "dur": 0.12,
+          "source": "Charging cable touches fixed socket",
+          "pan": 0.25,
+          "pitch": 1,
+          "seed": 9800
+        },
+        {
+          "at": 0.79,
+          "name": "blip",
+          "gain": -18,
+          "dur": 0.12,
+          "source": "Charging indicator turns on",
+          "pan": 0.2,
+          "pitch": 1,
+          "seed": 9801
+        },
+        {
+          "at": 0.89541,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 9805
+        },
+        {
+          "at": 1.16568,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 9806
+        },
+        {
+          "at": 1.43595,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 9807
+        }
+      ],
+      "amb": {
+        "name": "hum",
+        "gain": -34,
+        "seed": 308
+      }
+    },
+    "s009": {
+      "start": 16.15,
+      "end": 17.97,
+      "sfx": [
+        {
+          "at": 0.06622,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 9907
+        },
+        {
+          "at": 0.245,
+          "name": "sample:footstep_wood",
+          "gain": -24,
+          "dur": 0.15,
+          "source": "Visitor planted walking step",
+          "pan": 0.25,
+          "pitch": 0.94,
+          "seed": 9900
+        },
+        {
+          "at": 0.33649,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 9908
+        },
+        {
+          "at": 0.5,
+          "name": "sample:footstep_wood",
+          "gain": -24,
+          "dur": 0.15,
+          "source": "Visitor planted walking step",
+          "pan": 0.25,
+          "pitch": 1.03,
+          "seed": 9901
+        },
+        {
+          "at": 0.60676,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 9909
+        },
+        {
+          "at": 0.755,
+          "name": "sample:footstep_wood",
+          "gain": -24,
+          "dur": 0.15,
+          "source": "Visitor planted walking step",
+          "pan": 0.25,
+          "pitch": 0.94,
+          "seed": 9902
+        },
+        {
+          "at": 0.87703,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 9910
+        },
+        {
+          "at": 1.01,
+          "name": "sample:footstep_wood",
+          "gain": -24,
+          "dur": 0.15,
+          "source": "Visitor planted walking step",
+          "pan": 0.25,
+          "pitch": 1.03,
+          "seed": 9903
+        },
+        {
+          "at": 1.02,
+          "name": "sample:cup_place",
+          "gain": -15,
+          "dur": 0.19,
+          "source": "Air fryer placed on counter",
+          "pan": 0.27,
+          "pitch": 1,
+          "seed": 9904
+        },
+        {
+          "at": 1.1473,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 9911
+        },
+        {
+          "at": 1.41757,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 9912
+        },
+        {
+          "at": 1.58,
+          "name": "sample:phone_tap",
+          "gain": -18,
+          "dur": 0.12,
+          "source": "Air fryer cable plug contact",
+          "pan": 0.23,
+          "pitch": 1,
+          "seed": 9905
+        },
+        {
+          "at": 1.6,
+          "name": "blip",
+          "gain": -20,
+          "dur": 0.14,
+          "source": "Air fryer indicator",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 9906
+        },
+        {
+          "at": 1.68784,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 9913
+        }
+      ],
+      "amb": {
+        "name": "hum",
+        "gain": -34,
+        "seed": 309
+      }
+    },
+    "s010": {
+      "start": 17.97,
+      "end": 22.19,
+      "sfx": [
+        {
+          "at": 0.13811,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10001
+        },
+        {
+          "at": 0.2,
+          "name": "phonebuzz",
+          "gain": -26,
+          "dur": 0.38,
+          "source": "Charging counter activity",
+          "pan": 0.25,
+          "pitch": 1,
+          "seed": 10000
+        },
+        {
+          "at": 0.40838,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10002
+        },
+        {
+          "at": 0.67865,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10003
+        },
+        {
+          "at": 0.94892,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10004
+        },
+        {
+          "at": 1.21919,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10005
+        },
+        {
+          "at": 1.48946,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10006
+        },
+        {
+          "at": 1.75973,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10007
+        },
+        {
+          "at": 2.03,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10008
+        },
+        {
+          "at": 2.30027,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10009
+        },
+        {
+          "at": 2.57054,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10010
+        },
+        {
+          "at": 2.84081,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10011
+        },
+        {
+          "at": 3.11108,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10012
+        },
+        {
+          "at": 3.38135,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10013
+        },
+        {
+          "at": 3.65162,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10014
+        },
+        {
+          "at": 3.92189,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10015
+        }
+      ],
+      "amb": {
+        "name": "hum",
+        "gain": -34,
+        "seed": 310
+      }
+    },
+    "s011": {
+      "start": 22.19,
+      "end": 23.41,
+      "sfx": [
+        {
+          "at": 0.2,
+          "name": "tick",
+          "gain": -20,
+          "dur": 0.1,
+          "source": "Expression change",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 10100
+        },
+        {
+          "at": 0.24243,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10101
+        },
+        {
+          "at": 0.5127,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10102
+        },
+        {
+          "at": 0.78297,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10103
+        },
+        {
+          "at": 1.05324,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10104
+        }
+      ],
+      "amb": {
+        "name": "hum",
+        "gain": -34,
+        "seed": 311
+      }
+    },
+    "s012": {
+      "start": 23.41,
+      "end": 26.59,
+      "sfx": [
+        {
+          "at": 0.10351,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10201
+        },
+        {
+          "at": 0.37378,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10202
+        },
+        {
+          "at": 0.64405,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10203
+        },
+        {
+          "at": 0.65,
+          "name": "sample:cloth_rustle",
+          "gain": -23,
+          "dur": 0.23,
+          "source": "Hand reaches stomach",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 10200
+        },
+        {
+          "at": 0.91432,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10204
+        },
+        {
+          "at": 1.18459,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10205
+        },
+        {
+          "at": 1.45486,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10206
+        },
+        {
+          "at": 1.72514,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10207
+        },
+        {
+          "at": 1.99541,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10208
+        },
+        {
+          "at": 2.26568,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10209
+        },
+        {
+          "at": 2.53595,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10210
+        },
+        {
+          "at": 2.80622,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10211
+        },
+        {
+          "at": 3.07649,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10212
+        }
+      ],
+      "amb": {
+        "name": "hum",
+        "gain": -34,
+        "seed": 312
+      }
+    },
+    "s013": {
+      "start": 26.59,
+      "end": 29.47,
+      "sfx": [
+        {
+          "at": 0.16676,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10301
+        },
+        {
+          "at": 0.43703,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10302
+        },
+        {
+          "at": 0.7073,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10303
+        },
+        {
+          "at": 0.97757,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10304
+        },
+        {
+          "at": 1.24784,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10305
+        },
+        {
+          "at": 1.51811,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10306
+        },
+        {
+          "at": 1.78838,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10307
+        },
+        {
+          "at": 2.05865,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10308
+        },
+        {
+          "at": 2.13,
+          "name": "sample:cup_place",
+          "gain": -17,
+          "dur": 0.16,
+          "source": "Pizza placed on plate",
+          "pan": 0.24,
+          "pitch": 1,
+          "seed": 10300
+        },
+        {
+          "at": 2.32892,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10309
+        },
+        {
+          "at": 2.59919,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10310
+        }
+      ],
+      "amb": {
+        "name": "hum",
+        "gain": -34,
+        "seed": 313
+      }
+    },
+    "s014": {
+      "start": 29.47,
+      "end": 32.02,
+      "sfx": [
+        {
+          "at": 0.18,
+          "name": "tick",
+          "gain": -23,
+          "dur": 0.1,
+          "source": "Midnight clock",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 10400
+        },
+        {
+          "at": 0.25973,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10402
+        },
+        {
+          "at": 0.53,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10403
+        },
+        {
+          "at": 0.80027,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10404
+        },
+        {
+          "at": 1.07054,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10405
+        },
+        {
+          "at": 1.18,
+          "name": "tick",
+          "gain": -24,
+          "dur": 0.1,
+          "source": "Clock second hand ambience",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 10401
+        },
+        {
+          "at": 1.34081,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10406
+        },
+        {
+          "at": 1.61108,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10407
+        },
+        {
+          "at": 1.88135,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10408
+        },
+        {
+          "at": 2.15162,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10409
+        },
+        {
+          "at": 2.42189,
+          "name": "sample:footstep_tile",
+          "gain": -26,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10410
+        }
+      ],
+      "amb": {
+        "name": "hum",
+        "gain": -34,
+        "seed": 314
+      }
+    },
+    "s015": {
+      "start": 32.02,
+      "end": 34.37,
+      "sfx": [
+        {
+          "at": 0.09,
+          "name": "sample:door_open",
+          "gain": -19,
+          "dur": 0.32,
+          "source": "Fridge hinge opening",
+          "pan": 0.28,
+          "pitch": 1,
+          "seed": 10500
+        },
+        {
+          "at": 0.14216,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10502
+        },
+        {
+          "at": 0.41243,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10503
+        },
+        {
+          "at": 0.6827,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10504
+        },
+        {
+          "at": 0.95297,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10505
+        },
+        {
+          "at": 1.18,
+          "name": "sample:door_close",
+          "gain": -21,
+          "dur": 0.61,
+          "source": "Fridge hinge closes",
+          "pan": 0.28,
+          "pitch": 1,
+          "seed": 10501
+        },
+        {
+          "at": 1.22324,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10506
+        },
+        {
+          "at": 1.49351,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10507
+        },
+        {
+          "at": 1.76378,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 0.96,
+          "seed": 10508
+        },
+        {
+          "at": 2.03405,
+          "name": "sample:footstep_tile",
+          "gain": -31,
+          "dur": 0.12,
+          "source": "Treadmill planted step",
+          "pan": -0.1,
+          "pitch": 1.04,
+          "seed": 10509
+        }
+      ],
+      "amb": {
+        "name": "hum",
+        "gain": -34,
+        "seed": 315
+      }
+    },
+    "s016": {
+      "start": 34.37,
+      "end": 36.48,
+      "sfx": [
+        {
+          "at": 0.18,
+          "name": "sample:footstep_stone",
+          "gain": -28,
+          "dur": 0.11,
+          "source": "Neighbor balcony footstep",
+          "pan": 0.2,
+          "pitch": 1,
+          "seed": 10600
+        },
+        {
+          "at": 0.38,
+          "name": "sample:footstep_stone",
+          "gain": -28,
+          "dur": 0.11,
+          "source": "Neighbor balcony footstep",
+          "pan": 0.2,
+          "pitch": 1,
+          "seed": 10601
+        },
+        {
+          "at": 0.58,
+          "name": "sample:footstep_stone",
+          "gain": -28,
+          "dur": 0.11,
+          "source": "Neighbor balcony footstep",
+          "pan": 0.2,
+          "pitch": 1,
+          "seed": 10602
+        },
+        {
+          "at": 0.78,
+          "name": "sample:footstep_stone",
+          "gain": -28,
+          "dur": 0.11,
+          "source": "Neighbor balcony footstep",
+          "pan": 0.2,
+          "pitch": 1,
+          "seed": 10603
+        }
+      ],
+      "amb": {
+        "name": "city",
+        "gain": -32,
+        "seed": 316
+      }
+    },
+    "s017": {
+      "start": 36.48,
+      "end": 38.64,
+      "sfx": [
+        {
+          "at": 0.1,
+          "name": "pop",
+          "gain": -15,
+          "dur": 0.14,
+          "source": "Hamster-wheel visual comparison cut",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 10700
+        },
+        {
+          "at": 0.17544,
+          "name": "tick",
+          "gain": -30,
+          "dur": 0.07,
+          "source": "Light mechanical wheel rotation rhythm",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 10701
+        },
+        {
+          "at": 0.35088,
+          "name": "tick",
+          "gain": -30,
+          "dur": 0.07,
+          "source": "Light mechanical wheel rotation rhythm",
+          "pan": 0,
+          "pitch": 1.1,
+          "seed": 10702
+        },
+        {
+          "at": 0.52632,
+          "name": "tick",
+          "gain": -30,
+          "dur": 0.07,
+          "source": "Light mechanical wheel rotation rhythm",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 10703
+        },
+        {
+          "at": 0.70175,
+          "name": "tick",
+          "gain": -30,
+          "dur": 0.07,
+          "source": "Light mechanical wheel rotation rhythm",
+          "pan": 0,
+          "pitch": 1.1,
+          "seed": 10704
+        },
+        {
+          "at": 0.87719,
+          "name": "tick",
+          "gain": -30,
+          "dur": 0.07,
+          "source": "Light mechanical wheel rotation rhythm",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 10705
+        },
+        {
+          "at": 1.05263,
+          "name": "tick",
+          "gain": -30,
+          "dur": 0.07,
+          "source": "Light mechanical wheel rotation rhythm",
+          "pan": 0,
+          "pitch": 1.1,
+          "seed": 10706
+        },
+        {
+          "at": 1.22807,
+          "name": "tick",
+          "gain": -30,
+          "dur": 0.07,
+          "source": "Light mechanical wheel rotation rhythm",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 10707
+        },
+        {
+          "at": 1.40351,
+          "name": "tick",
+          "gain": -30,
+          "dur": 0.07,
+          "source": "Light mechanical wheel rotation rhythm",
+          "pan": 0,
+          "pitch": 1.1,
+          "seed": 10708
+        },
+        {
+          "at": 1.57895,
+          "name": "tick",
+          "gain": -30,
+          "dur": 0.07,
+          "source": "Light mechanical wheel rotation rhythm",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 10709
+        },
+        {
+          "at": 1.65,
+          "name": "ding",
+          "gain": -23,
+          "dur": 0.42,
+          "source": "Gentle comic accent",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 10712
+        },
+        {
+          "at": 1.75439,
+          "name": "tick",
+          "gain": -30,
+          "dur": 0.07,
+          "source": "Light mechanical wheel rotation rhythm",
+          "pan": 0,
+          "pitch": 1.1,
+          "seed": 10710
+        },
+        {
+          "at": 1.92982,
+          "name": "tick",
+          "gain": -30,
+          "dur": 0.07,
+          "source": "Light mechanical wheel rotation rhythm",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 10711
+        }
+      ]
+    }
+  }
+}
