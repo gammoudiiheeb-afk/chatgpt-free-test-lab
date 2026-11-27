@@ -1,0 +1,265 @@
+"""Branch-only orchestration for verified aiTrends v0.5.3. Never edits the engine."""
+import hashlib, json, os, re, shutil, stat, subprocess, sys, urllib.request, zipfile
+from pathlib import Path, PurePosixPath
+
+BASE = "bd5c0d6f2166ad409dc9526c3788904eaf79fab1"
+RELEASE_RUN = 45692786871
+RELEASE_ARTIFACT = 15058679475
+RELEASE_DIGEST = "adfb55339f06c36d0fabbc2120dcb1a2dc6c42694dada7cd3248b90dec2d9082"
+PLUGIN_DIGEST = "26677e5720294603bd3c0e729da86054a6127e9efc19ecac5d40bd0dfa1d1951"
+REPO = "gammoudiiheeb-afk/chatgpt-free-test-lab"
+BRANCH = "aitrends/production-v053"
+ACTIONS = {"smoke","intake","status","transcribe","review","approve","reject","final"}
+HEX = re.compile(r"[a-f0-9]{64}")
+SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
+MAX_ARCHIVE = 1024*1024*1024
+
+def require(ok, message):
+    if not ok: raise ValueError(message)
+
+def read(path): return json.loads(Path(path).read_text(encoding="utf-8"))
+def write(path, value): Path(path).write_text(json.dumps(value, indent=2)+"\n", encoding="utf-8")
+def digest(path):
+    with Path(path).open("rb") as f: return hashlib.file_digest(f,"sha256").hexdigest()
+
+def source(s, *, artifact_only=False):
+    require(isinstance(s,dict) and s.get("kind") in ({"artifact"} if artifact_only else {"artifact","secret"}), "Invalid private input source")
+    require(isinstance(s.get("sha256"),str) and HEX.fullmatch(s["sha256"]), "Expected SHA-256 is required")
+    if s["kind"]=="artifact":
+        require(type(s.get("id")) is int and s["id"]>0, "Invalid artifact ID")
+
+def request(path):
+    r=read(path)
+    require(isinstance(r,dict) and r.get("action") in ACTIONS,"Invalid action")
+    a=r["action"]
+    if a=="smoke":
+        require(set(r)=={"action"},"Smoke must not reference private input")
+        return r
+    require(isinstance(r.get("slug"),str) and SLUG.fullmatch(r["slug"]),"Invalid project slug")
+    if a=="intake":
+        source(r.get("input"))
+        require(isinstance(r.get("title"),str) and 0<len(r["title"])<=200,"Invalid title")
+    else:
+        source(r.get("project"),artifact_only=True)
+        require(isinstance(r.get("voice_sha256"),str) and HEX.fullmatch(r["voice_sha256"]),"Missing original WAV hash")
+        if a!="status":
+            require(isinstance(r.get("expected_stage"),str) and re.fullmatch(r"intake|storyboard|style|batch-[0-9]{3,}|sound|preview|final",r["expected_stage"]),"Expected stage required")
+        if a in {"approve","reject"}:
+            require(isinstance(r.get("review_id"),str) and bool(r["review_id"]),"Exact review ID required")
+            require(r.get("decision")==("explicit-user-approval" if a=="approve" else "explicit-user-rejection"),"Explicit decision required")
+        if a=="reject": require(isinstance(r.get("reason"),str) and r["reason"].strip(),"Reason required")
+        if a=="final": require(r["expected_stage"]=="final","Final stage required")
+        if a=="transcribe": require(r["expected_stage"]=="storyboard","Storyboard stage required")
+        if "overlay" in r:
+            require(a=="review" and r["expected_stage"] not in {"intake","preview","final"},"Source overlay only for editable review stages")
+            source(r["overlay"])
+    return r
+
+def envpaths():
+    temp=Path(os.environ["RUNNER_TEMP"])
+    return temp, Path(os.environ["STUDIO"]), Path(os.environ["RESULTS"])
+
+def unpack(src,dst,allowed=None):
+    dst=Path(dst); dst.mkdir(parents=True,exist_ok=True)
+    with zipfile.ZipFile(src) as z:
+        seen=set(); total=0
+        for i in z.infolist():
+            raw=i.filename; p=PurePosixPath(raw)
+            require(not p.is_absolute() and "\\" not in raw and ":" not in raw and ".." not in p.parts and p.parts,"Unsafe ZIP member")
+            name=p.as_posix()
+            require(name not in seen,"Duplicate ZIP path")
+            seen.add(name)
+            require(stat.S_IFMT(i.external_attr>>16) in (0,stat.S_IFREG,stat.S_IFDIR),"Non-regular ZIP entry")
+            total+=i.file_size
+            require(total<=MAX_ARCHIVE,"ZIP exceeds extraction limit")
+            if allowed is not None: require(allowed(p,i.is_dir()),"Unexpected ZIP path")
+            target=dst.joinpath(*p.parts)
+            require(target.resolve().is_relative_to(dst.resolve()),"ZIP path escapes destination")
+            if i.is_dir(): target.mkdir(parents=True,exist_ok=True)
+            else:
+                target.parent.mkdir(parents=True,exist_ok=True)
+                with z.open(i) as f,target.open("wb") as out: shutil.copyfileobj(f,out)
+
+def gh_json(endpoint):
+    return json.loads(subprocess.check_output(["gh","api",endpoint]))
+
+def gh_download(endpoint,dst):
+    with Path(dst).open("wb") as out:
+        subprocess.run(["gh","api",endpoint],stdout=out,check=True)
+    require(Path(dst).stat().st_size<=MAX_ARCHIVE,"Download too large")
+
+def download_artifact(s,dst,checkpoint=False):
+    aid=s["id"]
+    meta=gh_json(f"repos/{REPO}/actions/artifacts/{aid}")
+    require(meta.get("id")==aid and not meta.get("expired"),"Artifact unavailable or expired")
+    if checkpoint:
+        run=meta.get("workflow_run") or {}
+        require(run.get("head_branch")==BRANCH and run.get("repository_id")==1464253557,"Checkpoint is not from production branch")
+        details=gh_json(f"repos/{REPO}/actions/runs/{run['id']}")
+        require(details.get("path")==".github/workflows/aitrends-production-v053.yml" and details.get("conclusion")=="success","Checkpoint must be from a successful production run")
+        require(meta.get("name","").startswith(f"aitrends-production-{run['id']}-"),"Unexpected checkpoint artifact")
+    expected=s["sha256"]
+    recorded=meta.get("digest")
+    require(recorded=="sha256:"+expected,"GitHub artifact digest mismatch")
+    gh_download(f"repos/{REPO}/actions/artifacts/{aid}/zip",dst)
+    require(digest(dst)==expected,"Downloaded artifact SHA-256 mismatch")
+
+def download(s,dst,secret,checkpoint=False):
+    if s["kind"]=="artifact": return download_artifact(s,dst,checkpoint)
+    url=os.environ.get(secret,"")
+    require(url.startswith("https://"),f"Missing HTTPS URL in private Actions secret {secret}")
+    try:
+        with urllib.request.urlopen(url,timeout=60) as f, Path(dst).open("wb") as out:
+            require(f.geturl().startswith("https://"),"Non-HTTPS redirect")
+            total=0
+            while chunk:=f.read(1024*1024):
+                total+=len(chunk); require(total<=MAX_ARCHIVE,"Download too large")
+                out.write(chunk)
+    except Exception:
+        raise ValueError("Private HTTPS download failed (URL intentionally hidden)") from None
+    require(digest(dst)==s["sha256"],"Private input SHA-256 mismatch")
+
+def release():
+    temp,kit,results=envpaths()
+    require(os.environ.get("GITHUB_REPOSITORY")==REPO,"Wrong repository")
+    meta=gh_json(f"repos/{REPO}/actions/runs/{RELEASE_RUN}")
+    require(meta.get("head_sha")==BASE and meta.get("head_branch")=="aitrends/release-v053" and meta.get("conclusion")=="success","Release run provenance mismatch")
+    arc=temp/"pinned-release.zip"
+    download_artifact({"kind":"artifact","id":RELEASE_ARTIFACT,"sha256":RELEASE_DIGEST},arc)
+    unpack(arc,temp/"release")
+    root=temp/"release"
+    require((root/"SOURCE_COMMIT.txt").read_text().strip()==BASE,"Artifact source commit mismatch")
+    plugin=root/"aitrends-2d-studio-v0.5.3.plugin"
+    require(digest(plugin)==PLUGIN_DIGEST,"Plugin archive SHA-256 mismatch")
+    unpack(plugin,temp/"verified-plugin")
+    for p in (temp/"verified-plugin/.claude-plugin/plugin.json",kit/"package.json",kit/"package-lock.json",kit/"release-manifest.json"):
+        require(read(p).get("version")=="0.5.3","Plugin version mismatch")
+    write(results/"provenance.json",{"version":"0.5.3","source_commit":BASE,"release_run":RELEASE_RUN,"release_artifact":RELEASE_ARTIFACT,"release_sha256":RELEASE_DIGEST,"plugin_sha256":PLUGIN_DIGEST,"production_commit":os.environ["GITHUB_SHA"]})
+    print("Pinned release artifact and versions: PASS")
+
+def fetch(r):
+    temp,kit,results=envpaths()
+    a=r["action"]
+    if a=="smoke":
+        download_artifact({"kind":"artifact","id":int(os.environ["SYNTHETIC_ID"]),"sha256":os.environ["SYNTHETIC_DIGEST"].removeprefix("sha256:")},temp/"input.zip")
+    elif a=="intake":
+        download(r["input"],temp/"input.zip","AITRENDS_INPUT_URL")
+    else:
+        download(r["project"],temp/"checkpoint.zip","AITRENDS_INPUT_URL",checkpoint=True)
+        if "overlay" in r: download(r["overlay"],temp/"overlay.zip","AITRENDS_OVERLAY_URL")
+    print("Private transfer and SHA-256: PASS")
+
+def execute(r):
+    temp,kit,results=envpaths()
+    results.mkdir(parents=True,exist_ok=True)
+    log=results/"native.log"
+    a=r["action"]; slug=r.get("slug","synthetic-smoke")
+    p=kit/"projects"/slug
+    def run(*args, json_output=False):
+        cp=subprocess.run([str(x) for x in args],cwd=kit,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+        with log.open("a",encoding="utf-8") as f: f.write(cp.stdout+"\n")
+        require(cp.returncode==0,f"Native command failed ({args[0]} {args[1] if len(args)>1 else ''}); see private native.log")
+        return json.loads(cp.stdout) if json_output else None
+    def pm(action,*args):
+        return run(sys.executable,"tools/production_manager.py",action,"--project",p,*args,json_output=True)
+    def native(*args): run("node","render.mjs","--project",p,*args)
+    run(sys.executable,"tools/version_guard.py","check")
+    run("node","tools/version_guard.mjs")
+    if a in {"smoke","intake"}:
+        inputdir=temp/"intake"
+        unpack(temp/"input.zip",inputdir)
+        if (inputdir/"input.zip").is_file():
+            unpack(inputdir/"input.zip",temp/"nested-intake"); inputdir=temp/"nested-intake"
+        voice=inputdir/"voiceover.wav"
+        require(voice.is_file(),"Expected voiceover.wav at input archive root")
+        require(set(x.name for x in inputdir.iterdir())<={"voiceover.wav","script.txt"},"Unexpected intake contents")
+        voice_hash=digest(voice)
+        args=[sys.executable,"tools/new_project.py","--name",slug,"--voice",voice,"--title",r.get("title","Synthetic transport smoke"),"--aspect","9:16","--resolution","1080p","--fps","30","--lang","en","--captions","--cast","if-invers"]
+        if (inputdir/"script.txt").is_file(): args += ["--script",inputdir/"script.txt"]
+        run(*args)
+        require(digest(p/"input/voiceover.wav")==voice_hash,"Narration copy changed")
+        require(pm("status")["active"]["id"]=="intake","Unexpected initial stage")
+        pm("begin"); pm("submit")
+        require(pm("status")["active"]["status"]=="AWAITING_APPROVAL","Intake review gate not enforced")
+        if a=="smoke":
+            demo=kit/"examples/recurring-cast-portrait"
+            run("node","render.mjs","--project",demo,"--from","0","--to","6","--workers","2")
+            movie=demo/"build/video_silent.mp4"
+            if not movie.is_file(): movie=demo/"build/preview.mp4"
+            run("ffmpeg","-nostdin","-v","error","-xerror","-i",movie,"-f","null","-")
+            probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height,nb_frames","-of","json",movie]))
+            v=probe["streams"][0]
+            require((v["width"],v["height"],int(v["nb_frames"]))==(720,1280,144),"Unexpected native demo format")
+            shutil.copyfile(movie,results/"native-smoke-demo.mp4")
+            write(results/"smoke.json",{"status":"PASS","input":"synthetic only","intake":"AWAITING_APPROVAL","native_example":"720x1280 144 frames decoded","production_final":"NOT_TESTED","visual_approval":"NOT_TESTED"})
+    else:
+        checkpoint=temp/"checkpoint"
+        unpack(temp/"checkpoint.zip",checkpoint)
+        require((checkpoint/"project.zip").is_file(),"Checkpoint missing project.zip")
+        unpack(checkpoint/"project.zip",p)
+        voice_hash=r["voice_sha256"]
+        require(digest(p/"input/voiceover.wav")==voice_hash,"Original WAV hash mismatch")
+        state=pm("status"); st=state["active"]
+        if a!="status":
+            require(st is not None and st["id"]==r["expected_stage"],"Unexpected active stage")
+        if a in {"approve","reject"}:
+            require(st["status"]=="AWAITING_APPROVAL" and st["review"]["id"]==r["review_id"],"Review changed or stale")
+            if a=="approve": pm("approve","--token",st["submission"]["token"])
+            else: pm("reject","--reason",r["reason"])
+        elif a in {"review","transcribe","final"}:
+            pm("begin")
+            if "overlay" in r:
+                roots={"story","timeline","scenes","audio","style"}
+                unpack(temp/"overlay.zip",p,lambda path,is_dir: path.parts[0] in roots or (path.as_posix()=="config.json" and not is_dir))
+                require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
+            stage=r["expected_stage"]
+            if a=="transcribe":
+                run(sys.executable,"tools/transcribe.py","--project",p,"--model","base","--lang","en")
+            elif a=="final":
+                native("--workers","2")
+                run(sys.executable,"audio/mix.py","--project",p)
+                state=pm("status")
+                final=next(s for s in state["stages"] if s["id"]=="final")
+                require(final["status"]=="DELIVERED","Native manager did not authorize delivery")
+                delivery=final["delivery"]; movie=p/delivery["path"]
+                require(digest(movie)==delivery["sha256"],"Final MP4 hash mismatch")
+                gate=read(p/"out/delivery_safety.json")
+                require(gate.get("status")=="PASS" and gate["media"]["sha256"]==digest(movie),"Native final receipt mismatch")
+                run("ffmpeg","-nostdin","-v","error","-xerror","-i",movie,"-f","null","-")
+                shutil.copyfile(movie,results/"final.mp4")
+            else:
+                if stage=="style":
+                    at=r.get("stills","1")
+                    require(isinstance(at,str) and re.fullmatch(r"\d+(\.\d+)?(,\d+(\.\d+)?)*",at),"Invalid still times")
+                    native("--stills",at,"--scale","0.5")
+                elif stage.startswith("batch-"): native("--batch-preview","--workers","2")
+                elif stage=="sound": run(sys.executable,"audio/mix.py","--project",p,"--audio-only")
+                elif stage=="preview": native("--review-preview","--workers","2")
+                elif stage!="storyboard" and stage!="intake": raise ValueError("Unsupported review stage")
+                pm("submit")
+    require(digest(p/"input/voiceover.wav")==voice_hash,"Original WAV hash changed")
+    run(sys.executable,"tools/version_guard.py","check")
+    run("node","tools/version_guard.mjs")
+    state=pm("status")
+    write(results/"status.json",{"project":slug,"voice_sha256":voice_hash,"manager":state})
+    # Store full checkpoint, including manager receipts and saved reviews, outside Git.
+    with zipfile.ZipFile(results/"project.zip","w",compression=zipfile.ZIP_DEFLATED,compresslevel=3) as z:
+        for f in sorted(p.rglob("*")):
+            require(not f.is_symlink(),"Unsafe project symlink")
+            if f.is_file(): z.write(f,f.relative_to(p).as_posix())
+    print("Native operation completed; inspect private status and review files. No automatic approval.")
+
+def main():
+    op=sys.argv[1]
+    if op=="release": release()
+    else:
+        r=request(sys.argv[2])
+        if op=="validate": print("action="+r["action"])
+        elif op=="fetch": fetch(r)
+        elif op=="execute": execute(r)
+        else: raise ValueError("Unknown driver operation")
+if __name__=="__main__":
+    try: main()
+    except Exception as e:
+        print("PRODUCTION BLOCKED:",e,file=sys.stderr)
+        sys.exit(1)

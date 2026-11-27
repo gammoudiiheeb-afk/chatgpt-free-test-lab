@@ -1,0 +1,109 @@
+name: aiTrends v0.5.3 private production
+on:
+  push:
+    branches: ['aitrends/production-v053']
+    paths:
+      - '.github/workflows/aitrends-production-v053.yml'
+      - 'production-v053/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aitrends-production-v053
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      action: ${{ steps.request.outputs.action }}
+      synthetic_id: ${{ steps.synthetic.outputs.artifact-id }}
+      synthetic_digest: ${{ steps.synthetic.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Validate control request (metadata only)
+        id: request
+        run: |
+          set -euo pipefail
+          python3 production-v053/driver.py validate production-v053/request.json >> "$GITHUB_OUTPUT"
+      - name: Generate disposable synthetic WAV (smoke only)
+        if: steps.request.outputs.action == 'smoke'
+        run: |
+          mkdir -p "$RUNNER_TEMP/synthetic"
+          ffmpeg -nostdin -v error -f lavfi -i 'sine=frequency=440:sample_rate=24000:duration=2' -c:a pcm_s16le "$RUNNER_TEMP/synthetic/voiceover.wav"
+      - name: Stage synthetic input as private artifact
+        id: synthetic
+        if: steps.request.outputs.action == 'smoke'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: aitrends-synthetic-input-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/synthetic/voiceover.wav
+          if-no-files-found: error
+          retention-days: 1
+  native:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      AITRENDS_BROWSER_CHANNEL: chrome
+      PYTHONDONTWRITEBYTECODE: '1'
+      STUDIO: ${{ runner.temp }}/verified-plugin/skills/make-2d-video/kit
+      RESULTS: ${{ runner.temp }}/production-results
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Retrieve immutable release artifact and verify provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RESULTS"
+          python production-v053/driver.py release
+      - name: Install locked native dependencies
+        run: |
+          set -euo pipefail
+          cd "$STUDIO"
+          test -x /opt/google/chrome/chrome
+          command -v ffmpeg
+          command -v ffprobe
+          python -m pip install numpy scipy faster-whisper
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install-deps chromium
+          python tools/version_guard.py check
+          node tools/version_guard.mjs
+          python tools/doctor.py
+      - name: Fetch private input or saved project (no Git media)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AITRENDS_INPUT_URL: ${{ secrets.AITRENDS_INPUT_URL }}
+          AITRENDS_OVERLAY_URL: ${{ secrets.AITRENDS_OVERLAY_URL }}
+          SYNTHETIC_ID: ${{ needs.prepare.outputs.synthetic_id }}
+          SYNTHETIC_DIGEST: ${{ needs.prepare.outputs.synthetic_digest }}
+        run: python production-v053/driver.py fetch production-v053/request.json
+      - name: Execute exactly one native production operation
+        run: python production-v053/driver.py execute production-v053/request.json
+      - name: Verify managed files again
+        if: always()
+        run: |
+          set -euo pipefail
+          cd "$STUDIO"
+          python tools/version_guard.py check
+          node tools/version_guard.mjs
+      - name: Save private results and project checkpoint
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: aitrends-production-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/production-results/
+          if-no-files-found: error
+          retention-days: 7
