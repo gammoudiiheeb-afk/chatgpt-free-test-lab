@@ -42,6 +42,8 @@ def request(path):
     if a=="intake":
         source(r.get("input"))
         require(isinstance(r.get("title"),str) and 0<len(r["title"])<=200,"Invalid title")
+        if "presentation" in r: require(r["presentation"]=="shorts-top-captions","Invalid presentation preset")
+        if "expected_voice_sha256" in r: require(isinstance(r["expected_voice_sha256"],str) and HEX.fullmatch(r["expected_voice_sha256"]),"Invalid expected voice hash")
     else:
         source(r.get("project"),artifact_only=True)
         require(isinstance(r.get("voice_sha256"),str) and HEX.fullmatch(r["voice_sha256"]),"Missing original WAV hash")
@@ -214,10 +216,15 @@ def execute(r):
         require(voice.is_file(),"Expected voiceover.wav at input archive root")
         require(set(x.name for x in inputdir.iterdir())<={"voiceover.wav","script.txt"},"Unexpected intake contents")
         voice_hash=digest(voice)
+        if "expected_voice_sha256" in r: require(voice_hash==r["expected_voice_sha256"],"Input WAV differs from original narration")
         args=[sys.executable,"tools/new_project.py","--name",slug,"--voice",voice,"--title",r.get("title","Synthetic transport smoke"),"--aspect","9:16","--resolution","1080p","--fps","30","--lang","en","--captions","--cast","if-invers"]
         if (inputdir/"script.txt").is_file(): args += ["--script",inputdir/"script.txt"]
         run(*args)
         require(digest(p/"input/voiceover.wav")==voice_hash,"Narration copy changed")
+        if r.get("presentation")=="shorts-top-captions":
+            cfg=read(p/"config.json")
+            cfg.update({"captionStyle":{"y":280,"size":64,"max":4},"bars":"none","fadeIn":0,"fadeOut":0})
+            write(p/"config.json",cfg)
         require(pm("status")["active"]["id"]=="intake","Unexpected initial stage")
         pm("begin"); pm("submit")
         require(pm("status")["active"]["status"]=="AWAITING_APPROVAL","Intake review gate not enforced")

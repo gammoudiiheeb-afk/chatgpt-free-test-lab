@@ -7,5 +7,7 @@
     "release_id": 460848361,
     "asset_id": 801246143,
     "sha256": "10061ed8d0240af9586e9842aec32f097244f26acf01c5b7b27fd49b425e99f2"
-  }
+  },
+  "presentation": "shorts-top-captions",
+  "expected_voice_sha256": "2fe026cf93f9e1b3ddb8b40a15a4c209f8b49b843eecb6863ffa1220673da122"
 }
