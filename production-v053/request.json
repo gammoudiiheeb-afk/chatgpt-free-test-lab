@@ -1,13 +1,12 @@
 {
-  "action": "approve",
+  "action": "review",
   "slug": "infinite-stamina",
   "project": {
     "kind": "artifact",
-    "id": 15228673440,
-    "sha256": "85b8f17295d10c02b925cdddfd79dad25034ca2f04b49333ecc0d0ea567629e7"
+    "id": 15229544454,
+    "sha256": "f5d2a997c26c827fc6f2b0fc111d2805cd2495a894b6601b455b46844fd70297"
   },
   "voice_sha256": "2fe026cf93f9e1b3ddb8b40a15a4c209f8b49b843eecb6863ffa1220673da122",
-  "expected_stage": "batch-001",
-  "review_id": "f68c687f51794314a7f50a82087d4e54",
-  "decision": "explicit-user-approval"
+  "expected_stage": "batch-002",
+  "authoring_plan": "infinite-stamina-batch-002-v1"
 }
