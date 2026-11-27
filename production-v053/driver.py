@@ -260,6 +260,16 @@ def execute(r):
                 unpack(temp/"overlay.zip",p,lambda path,is_dir: path.parts[0] in roots or (path.as_posix()=="config.json" and not is_dir))
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
             stage=r["expected_stage"]
+            if a=="review" and stage=="batch-001" and r.get("authoring_plan"):
+                require(slug=="infinite-stamina" and r["authoring_plan"]=="infinite-stamina-batch-001-v1","Unknown batch plan")
+                root=Path(__file__).parent/"plans/infinite-stamina-batch-001-v1"
+                for rel in ("scenes/sets/stamina.js","scenes/batches/batch-001/motion.js"):
+                    dst=p/rel
+                    dst.parent.mkdir(parents=True,exist_ok=True)
+                    shutil.copyfile(root/rel,dst)
+                    run("node","--check",dst)
+                require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
+                require(pm("status")["active"]["id"]=="batch-001","Earlier approval was invalidated")
             if a=="review" and stage=="style" and r.get("authoring_plan"):
                 require(slug=="infinite-stamina" and r["authoring_plan"]=="infinite-stamina-style-v1","Unknown style plan")
                 root=Path(__file__).parent/"plans/infinite-stamina-style-v1"
@@ -327,7 +337,21 @@ def execute(r):
                 elif stage=="sound": run(sys.executable,"audio/mix.py","--project",p,"--audio-only")
                 elif stage=="preview": native("--review-preview","--workers","2")
                 elif stage!="storyboard" and stage!="intake": raise ValueError("Unsupported review stage")
-                pm("submit")
+                submitted=pm("submit")
+                if stage=="batch-001":
+                    saved=next(x for x in submitted["review"]["files"] if x["original"]=="build/batch_preview.mp4")
+                    native_movie=p/saved["path"]
+                    require(digest(native_movie)==saved["sha256"],"Native batch review hash mismatch")
+                    run("ffmpeg","-nostdin","-v","error","-xerror","-i",native_movie,"-f","null","-")
+                    shutil.copyfile(native_movie,results/"batch-001-native-preview.mp4")
+                    # Native batch review is silent by design. Separate reference copy
+                    # adds only the corresponding original voiceover; no sound approval.
+                    run("ffmpeg","-nostdin","-y","-v","error","-xerror","-i",native_movie,"-i",p/"input/voiceover.wav","-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","160k","-t","16.166667","-movflags","+faststart",results/"batch-001-with-narration.mp4")
+                    run("ffmpeg","-nostdin","-v","error","-xerror","-i",results/"batch-001-with-narration.mp4","-f","null","-")
+                    qc=p/"build/visual_quality.json"
+                    shutil.copyfile(qc,results/"visual_quality.json")
+                    shutil.copyfile(p/"build/camera_quality.json",results/"camera_quality.json")
+                    write(results/"batch-001-review.json",{"official_review_id":submitted["review"]["id"],"native_review_sha256":saved["sha256"],"range":[0,16.15],"voice_sha256":voice_hash,"reference_copy":"Original narration excerpt only; official native review is silent; no final sound mix or approval."})
     require(digest(p/"input/voiceover.wav")==voice_hash,"Original WAV hash changed")
     run(sys.executable,"tools/version_guard.py","check")
     run("node","tools/version_guard.mjs")
