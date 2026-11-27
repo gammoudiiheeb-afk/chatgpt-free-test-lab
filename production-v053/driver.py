@@ -394,7 +394,7 @@ def execute(r):
                         require(len(pcm)==available*width,"Source PCM read was truncated")
                         pad=i1-i0-available
                         require(0<=pad<=math.ceil(rate/fps),"Narration is unexpectedly shorter than batch")
-                        silence=(b"\\x80" if src.getsampwidth()==1 else b"\\x00")*width
+                        silence=bytes([128 if src.getsampwidth()==1 else 0])*width
                         with wave.open(str(excerpt),"wb") as out:
                             out.setparams(src.getparams())
                             out.writeframes(pcm+silence*pad)
