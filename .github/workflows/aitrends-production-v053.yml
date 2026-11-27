@@ -32,7 +32,15 @@ jobs:
         if: steps.request.outputs.action == 'smoke'
         run: |
           mkdir -p "$RUNNER_TEMP/synthetic"
-          ffmpeg -nostdin -v error -f lavfi -i 'sine=frequency=440:sample_rate=24000:duration=2' -c:a pcm_s16le "$RUNNER_TEMP/synthetic/voiceover.wav"
+          python3 - <<'PY'
+          import math, os, struct, wave
+          from pathlib import Path
+          p = Path(os.environ['RUNNER_TEMP']) / 'synthetic' / 'voiceover.wav'
+          rate = 24000
+          with wave.open(str(p), 'wb') as f:
+              f.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+              f.writeframes(b''.join(struct.pack('<h', int(5000 * math.sin(2*math.pi*440*i/rate))) for i in range(2*rate)))
+          PY
       - name: Stage synthetic input as private artifact
         id: synthetic
         if: steps.request.outputs.action == 'smoke'
@@ -79,8 +87,10 @@ jobs:
           set -euo pipefail
           cd "$STUDIO"
           test -x /opt/google/chrome/chrome
-          command -v ffmpeg
-          command -v ffprobe
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
           python -m pip install numpy scipy
           npm ci --ignore-scripts --no-audit --no-fund
           npx --no-install playwright install-deps chromium
