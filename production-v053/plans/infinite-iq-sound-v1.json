@@ -1,0 +1,435 @@
+{
+  "slug": "infinite-iq",
+  "duration": 35.44,
+  "music": [
+    {
+      "start": 0,
+      "end": 5.21,
+      "mood": "playful",
+      "intensity": 0.25
+    },
+    {
+      "start": 5.21,
+      "end": 9.37,
+      "mood": "wonder",
+      "intensity": 0.29
+    },
+    {
+      "start": 9.37,
+      "end": 22.03,
+      "mood": "mystery",
+      "intensity": 0.22
+    },
+    {
+      "start": 22.03,
+      "end": 32.84,
+      "mood": "mystery",
+      "intensity": 0.1
+    },
+    {
+      "start": 32.84,
+      "end": 35.44,
+      "mood": "playful",
+      "intensity": 0.2
+    }
+  ],
+  "config": {
+    "music": {
+      "enabled": true,
+      "gainDb": -23,
+      "seed": 47,
+      "key": "D"
+    },
+    "sfx": {
+      "enabled": true,
+      "gainDb": -8,
+      "mode": "hybrid",
+      "autoActions": false
+    },
+    "loudness": -14
+  },
+  "shots": {
+    "s001": {
+      "start": 0,
+      "end": 2.27,
+      "sfx": [
+        {
+          "at": 0.75,
+          "name": "sample:cloth_rustle",
+          "gain": -25,
+          "dur": 0.16,
+          "source": "Hero shifts hand near face",
+          "pan": -0.16,
+          "pitch": 1,
+          "seed": 12000
+        }
+      ],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    },
+    "s002": {
+      "start": 2.27,
+      "end": 5.21,
+      "sfx": [
+        {
+          "at": 0.66,
+          "name": "tick",
+          "gain": -23,
+          "dur": 0.08,
+          "source": "Confused expression and glance toward sister",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 12100
+        }
+      ],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    },
+    "s003": {
+      "start": 5.21,
+      "end": 7.45,
+      "sfx": [
+        {
+          "at": 0.06,
+          "name": "swish",
+          "gain": -27,
+          "dur": 0.24,
+          "source": "Match-cut to cooler chess flashback",
+          "pan": 0,
+          "pitch": 1,
+          "seed": 12200
+        },
+        {
+          "at": 1.6,
+          "name": "sample:phone_tap",
+          "gain": -24,
+          "dur": 0.1,
+          "source": "Fingertips reach the chess queen",
+          "pan": -0.08,
+          "pitch": 0.88,
+          "seed": 12201
+        }
+      ],
+      "amb": {
+        "name": "roomtone",
+        "gain": -32,
+        "seed": 202
+      }
+    },
+    "s004": {
+      "start": 7.45,
+      "end": 9.37,
+      "sfx": [
+        {
+          "at": 0.78,
+          "name": "sample:cup_place",
+          "gain": -16,
+          "dur": 0.13,
+          "source": "Queen lands on g7; small wooden contact proxy",
+          "pan": 0.12,
+          "pitch": 1.32,
+          "seed": 12300
+        },
+        {
+          "at": 0.82,
+          "name": "tick",
+          "gain": -20,
+          "dur": 0.09,
+          "source": "Chess-clock state stops",
+          "pan": 0.13,
+          "pitch": 1,
+          "seed": 12301
+        },
+        {
+          "at": 1.18,
+          "name": "sample:cloth_rustle",
+          "gain": -25,
+          "dur": 0.2,
+          "source": "Grandmaster's recoil",
+          "pan": 0.22,
+          "pitch": 1,
+          "seed": 12302
+        }
+      ],
+      "amb": {
+        "name": "roomtone",
+        "gain": -32,
+        "seed": 202
+      }
+    },
+    "s005": {
+      "start": 9.37,
+      "end": 12.73,
+      "sfx": [
+        {
+          "at": 0.16,
+          "name": "sample:paper_flip",
+          "gain": -18,
+          "dur": 0.35,
+          "source": "Both paper envelopes begin sliding",
+          "pan": 0.2,
+          "pitch": 0.8,
+          "seed": 12400
+        },
+        {
+          "at": 0.98,
+          "name": "sample:paper_flip",
+          "gain": -22,
+          "dur": 0.31,
+          "source": "Paper released and coasts across table",
+          "pan": 0,
+          "pitch": 0.83,
+          "seed": 12401
+        },
+        {
+          "at": 1.83,
+          "name": "tick",
+          "gain": -29,
+          "dur": 0.06,
+          "source": "Envelopes settle at their marked positions",
+          "pan": -0.1,
+          "pitch": 0.7,
+          "seed": 12402
+        }
+      ],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    },
+    "s006": {
+      "start": 12.73,
+      "end": 14.93,
+      "sfx": [],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    },
+    "s007": {
+      "start": 14.93,
+      "end": 17.71,
+      "sfx": [],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    },
+    "s008": {
+      "start": 17.71,
+      "end": 20.25,
+      "sfx": [
+        {
+          "at": 0.44,
+          "name": "sample:paper_flip",
+          "gain": -18,
+          "dur": 0.23,
+          "source": "Both sleeves lift from table",
+          "pan": -0.12,
+          "pitch": 1,
+          "seed": 12700
+        },
+        {
+          "at": 1.31,
+          "name": "sample:cloth_rustle",
+          "gain": -27,
+          "dur": 0.16,
+          "source": "Hands settle at raised position",
+          "pan": -0.12,
+          "pitch": 1,
+          "seed": 12701
+        }
+      ],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    },
+    "s009": {
+      "start": 20.25,
+      "end": 22.03,
+      "sfx": [
+        {
+          "at": 0.64,
+          "name": "sample:paper_flip",
+          "gain": -23,
+          "dur": 0.24,
+          "source": "Identical sleeves lower toward table",
+          "pan": -0.1,
+          "pitch": 0.85,
+          "seed": 12800
+        },
+        {
+          "at": 1.46,
+          "name": "sample:paper_flip",
+          "gain": -21,
+          "dur": 0.16,
+          "source": "Both sleeves rest on table",
+          "pan": -0.13,
+          "pitch": 0.92,
+          "seed": 12801
+        }
+      ],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    },
+    "s010": {
+      "start": 22.03,
+      "end": 25.87,
+      "sfx": [
+        {
+          "at": 2.47,
+          "name": "sample:cloth_rustle",
+          "gain": -25,
+          "dur": 0.2,
+          "source": "Resigned shoulder shrug",
+          "pan": -0.15,
+          "pitch": 1,
+          "seed": 12900
+        }
+      ],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    },
+    "s011": {
+      "start": 25.87,
+      "end": 27.91,
+      "sfx": [
+        {
+          "at": 0.36,
+          "name": "sample:paper_flip",
+          "gain": -18,
+          "dur": 0.2,
+          "source": "Selected sleeve lifted",
+          "pan": -0.1,
+          "pitch": 1,
+          "seed": 13000
+        },
+        {
+          "at": 1.06,
+          "name": "sample:paper_flip",
+          "gain": -16,
+          "dur": 0.35,
+          "source": "Flap opens at fixed hinge",
+          "pan": -0.1,
+          "pitch": 0.94,
+          "seed": 13001
+        },
+        {
+          "at": 1.69,
+          "name": "sample:paper_flip",
+          "gain": -21,
+          "dur": 0.23,
+          "source": "Card begins sliding out",
+          "pan": -0.06,
+          "pitch": 1,
+          "seed": 13002
+        }
+      ],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    },
+    "s012": {
+      "start": 27.91,
+      "end": 29.21,
+      "sfx": [
+        {
+          "at": 0.3,
+          "name": "sample:paper_flip",
+          "gain": -22,
+          "dur": 0.23,
+          "source": "Card slides to plain potato reveal",
+          "pan": -0.08,
+          "pitch": 0.9,
+          "seed": 13100
+        }
+      ],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    },
+    "s013": {
+      "start": 29.21,
+      "end": 31.75,
+      "sfx": [],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    },
+    "s014": {
+      "start": 31.75,
+      "end": 34.31,
+      "sfx": [
+        {
+          "at": 0.63,
+          "name": "sample:paper_flip",
+          "gain": -19,
+          "dur": 0.32,
+          "source": "Card begins final upward slide",
+          "pan": -0.06,
+          "pitch": 0.94,
+          "seed": 13300
+        },
+        {
+          "at": 1.14,
+          "name": "ding",
+          "gain": -19,
+          "dur": 0.33,
+          "source": "Blue scarf is visibly exposed after its narration cue",
+          "pan": 0,
+          "pitch": 1.05,
+          "seed": 13301
+        }
+      ],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    },
+    "s015": {
+      "start": 34.31,
+      "end": 35.44,
+      "sfx": [
+        {
+          "at": 0.68,
+          "name": "pop",
+          "gain": -24,
+          "dur": 0.12,
+          "source": "Final deadpan reaction after Look again",
+          "pan": 0,
+          "pitch": 0.86,
+          "seed": 13400
+        }
+      ],
+      "amb": {
+        "name": "roomtone",
+        "gain": -35,
+        "seed": 201
+      }
+    }
+  }
+}

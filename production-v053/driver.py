@@ -261,8 +261,9 @@ def execute(r):
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
             stage=r["expected_stage"]
             if a=="review" and stage=="sound" and r.get("authoring_plan"):
-                require(slug=="infinite-stamina" and r["authoring_plan"]=="infinite-stamina-sound-v1","Unknown sound plan")
-                plan=read(Path(__file__).parent/"plans/infinite-stamina-sound-v1.json")
+                sound_plans={"infinite-stamina":"infinite-stamina-sound-v1","infinite-iq":"infinite-iq-sound-v1"}
+                require(slug in sound_plans and r["authoring_plan"]==sound_plans[slug],"Unknown sound plan")
+                plan=read(Path(__file__).parent/"plans"/(sound_plans[slug]+".json"))
                 cfg=read(p/"config.json")
                 story=read(p/"story/shots.json")
                 require(plan["slug"]==slug and plan["duration"]==cfg["duration"]==story["duration"],"Sound plan duration mismatch")
