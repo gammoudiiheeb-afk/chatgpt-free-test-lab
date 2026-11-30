@@ -1,12 +1,13 @@
 {
-  "action": "review",
+  "action": "approve",
   "slug": "infinite-iq",
   "project": {
     "kind": "artifact",
-    "id": 15348122297,
-    "sha256": "16a6c5abfff0e07aef0be601260667117e1f92e330ef9e4967cf23abe3f2009b"
+    "id": 15348298609,
+    "sha256": "5d69885f526f6da9bf0b85a6b44944ee95ace10150b4312a50f7280d3500bb9c"
   },
   "voice_sha256": "57789110fc2ad18ac90210ae5fe74750a88478ac5f8fe992338dcd778026a6f9",
   "expected_stage": "batch-001",
-  "authoring_plan": "infinite-iq-batch-001-v1"
+  "review_id": "0d9b048cc00b4916ae9500ebb4fc8768",
+  "decision": "explicit-user-approval"
 }
