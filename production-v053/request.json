@@ -1,11 +1,12 @@
 {
-  "action": "transcribe",
+  "action": "review",
   "slug": "speed-doubles-part1",
   "project": {
     "kind": "artifact",
-    "id": 15424251094,
-    "sha256": "9e4cd2378d558b8b88f316ec521f4884c8090096fd11237fc4b48eca1f87e49a"
+    "id": 15424381370,
+    "sha256": "b34def5f288724c24e33e5b0b5e150cfbc42270eb6dc1c09d8898e7612d96e42"
   },
   "voice_sha256": "cf41a73c38f8aff5748131d85ef1d7a13884d88dcc0e171c886f0f86389b428d",
-  "expected_stage": "storyboard"
+  "expected_stage": "storyboard",
+  "authoring_plan": "speed-doubles-part1-storyboard-v1"
 }

@@ -1,0 +1,619 @@
+{
+  "slug": "speed-doubles-part1",
+  "duration": 122.28,
+  "shots": [
+    {
+      "id": "s001",
+      "start": 0,
+      "end": 3.14,
+      "line": "",
+      "scene": "Hero on urban sidewalk; grounded stride develops two ghosted positions, restrained clock rings, 1x to 2x, scarf lag.",
+      "set": "city-dawn",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Low side tracking into push, stable horizon."
+    },
+    {
+      "id": "s002",
+      "start": 3.14,
+      "end": 6.93,
+      "line": "",
+      "scene": "Imagined runway comparison; distant generic jet silhouette, clearly hypothetical not present speed.",
+      "set": "jet-hypothesis",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Wide lateral pan with aircraft parallax."
+    },
+    {
+      "id": "s003",
+      "start": 6.93,
+      "end": 12.14,
+      "line": "",
+      "scene": "Three thought vignettes: official silhouette, fictional villain silhouette, abstract light beam; dismiss each with expression.",
+      "set": "imagined-threats",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Push toward face, reveal shapes on eyeline, no flashing."
+    },
+    {
+      "id": "s004",
+      "start": 12.14,
+      "end": 14.21,
+      "line": "",
+      "scene": "Comic reveal of ordinary closed door; hero slows and reaches for handle, eyebrows rise, no collision.",
+      "set": "door-hall",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Short dolly-in, hold hero and door."
+    },
+    {
+      "id": "s005",
+      "start": 14.21,
+      "end": 17.35,
+      "line": "",
+      "scene": "Clock advances to hour one; 10 MPH blue/gold typography; transition to bedroom morning.",
+      "set": "hour-clock",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Clock detail to medium establishing reveal."
+    },
+    {
+      "id": "s006",
+      "start": 17.35,
+      "end": 18.86,
+      "line": "",
+      "scene": "Late morning alarm, blanket, work bag, coffee; sit up, grasp bag and cup with connected hands.",
+      "set": "bedroom",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Bedside pan and follow."
+    },
+    {
+      "id": "s007",
+      "start": 18.86,
+      "end": 21.13,
+      "line": "",
+      "scene": "Bus pulls away; hero reaches, plants foot and launches grounded run left to right.",
+      "set": "bus-stop",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Low wide lateral follow with curb alignment."
+    },
+    {
+      "id": "s008",
+      "start": 21.13,
+      "end": 22.8,
+      "line": "",
+      "scene": "Hero looks at quick feet then passing street furniture, pavement contacts and scarf lag.",
+      "set": "street-run",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Track legs then tilt toward face."
+    },
+    {
+      "id": "s009",
+      "start": 22.8,
+      "end": 26.97,
+      "line": "",
+      "scene": "Accelerated running with intact held cup, contained coffee slosh, bag bounce, near/far parallax.",
+      "set": "street-run",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Profile dolly, foreground pole wipe."
+    },
+    {
+      "id": "s010",
+      "start": 26.97,
+      "end": 29.61,
+      "line": "",
+      "scene": "Same bus arrives at next stop; hero catches it and decelerates with planted steps.",
+      "set": "next-stop",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Wide follow, easing at stop."
+    },
+    {
+      "id": "s011",
+      "start": 29.61,
+      "end": 34.04,
+      "line": "",
+      "scene": "Bus and hero progress comparison, comic disbelief, bus timetable.",
+      "set": "next-stop",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Over-shoulder then widen, preserve axis."
+    },
+    {
+      "id": "s012",
+      "start": 34.04,
+      "end": 35.76,
+      "line": "",
+      "scene": "Small victory gesture, coffee steady, clock motif anticipates next hour.",
+      "set": "next-stop",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Medium close push, hold expression."
+    },
+    {
+      "id": "s013",
+      "start": 35.76,
+      "end": 38.94,
+      "line": "",
+      "scene": "Hour two 20 MPH; lunch daylight; 10 to 20 meter doubling.",
+      "set": "hour-clock",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Clock match cut into lunch street."
+    },
+    {
+      "id": "s014",
+      "start": 38.94,
+      "end": 42.31,
+      "line": "",
+      "scene": "Exit office holding sandwich; cyclist in teal helmet and jersey overtakes same direction.",
+      "set": "office-lunch",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Three-quarter street dolly, wheels and feet grounded."
+    },
+    {
+      "id": "s015",
+      "start": 42.31,
+      "end": 44.4,
+      "line": "",
+      "scene": "Hero narrows brows at cyclist, shifts weight into launch, sandwich held.",
+      "set": "office-lunch",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Reaction push then reveal first step."
+    },
+    {
+      "id": "s016",
+      "start": 44.4,
+      "end": 47.11,
+      "line": "",
+      "scene": "Hero accelerates and catches cyclist, synchronized bike pedals and wheels, running contacts.",
+      "set": "cycle-route",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Side tracking two-shot, speed parallax."
+    },
+    {
+      "id": "s017",
+      "start": 47.11,
+      "end": 51.01,
+      "line": "",
+      "scene": "Both glance sideways while continuing safely; confused expressions.",
+      "set": "cycle-route",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Moving two-shot, no axis reversal."
+    },
+    {
+      "id": "s018",
+      "start": 51.01,
+      "end": 55.06,
+      "line": "",
+      "scene": "Contrast professional cyclist and casual sandwich-carrying hero; raises sandwich without losing stride.",
+      "set": "cycle-route",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Track medium wide, detail via reframing."
+    },
+    {
+      "id": "s019",
+      "start": 55.06,
+      "end": 57.7,
+      "line": "",
+      "scene": "At sidewalk counter set sandwich down and sketch original delivery badge on phone.",
+      "set": "delivery-idea",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Over-shoulder phone insert then push to face."
+    },
+    {
+      "id": "s020",
+      "start": 57.7,
+      "end": 61.1,
+      "line": "",
+      "scene": "Hour three 40 MPH; street route graphic anticipates delivery.",
+      "set": "hour-clock",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Match-cut clock to map, shallow parallax."
+    },
+    {
+      "id": "s021",
+      "start": 61.1,
+      "end": 63.19,
+      "line": "",
+      "scene": "Order on tablet, employee hands closed pizza box to hero; visible contact and transfer.",
+      "set": "pizzeria",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Counter medium wide to close."
+    },
+    {
+      "id": "s022",
+      "start": 63.19,
+      "end": 66.99,
+      "line": "",
+      "scene": "Hero carries pizza level, customer receives while tracking app still says preparing.",
+      "set": "delivery-route",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Side follow then customer door reveal, direction consistent."
+    },
+    {
+      "id": "s023",
+      "start": 66.99,
+      "end": 71.32,
+      "line": "",
+      "scene": "Right-angle street corner: route arrow turns but momentum arrow continues straight.",
+      "set": "city-corner",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Three-quarter overhead to low angle, readable diagram."
+    },
+    {
+      "id": "s024",
+      "start": 71.32,
+      "end": 73.62,
+      "line": "",
+      "scene": "Acceleration, grounded strides, faster scarf flutter and anchored trails.",
+      "set": "city-corner",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Low lateral track, faster near layers."
+    },
+    {
+      "id": "s025",
+      "start": 73.62,
+      "end": 77.5,
+      "line": "",
+      "scene": "Hero sees obstacle; eye-to-brain signal and ordinary reaction timing illustrated with original diagram.",
+      "set": "reaction-diagram",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Stable diagram with controlled push."
+    },
+    {
+      "id": "s026",
+      "start": 77.5,
+      "end": 78.82,
+      "line": "",
+      "scene": "Same corner closer, cardboard visible beyond, eyes widen.",
+      "set": "city-corner",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Forward three-quarter reveal, restrained fast push."
+    },
+    {
+      "id": "s027",
+      "start": 78.82,
+      "end": 81.71,
+      "line": "",
+      "scene": "Attempt turn: outside foot plants, torso leans, legs continue forward; pizza held close.",
+      "set": "city-corner",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Side-front tracking, preserve contact points."
+    },
+    {
+      "id": "s028",
+      "start": 81.71,
+      "end": 83.86,
+      "line": "",
+      "scene": "Comic crash into cardboard boxes; contact-driven tumbling, gravity, paper dust, intact held pizza, no graphic injury.",
+      "set": "box-pile",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Wide side impact, tiny damped shake."
+    },
+    {
+      "id": "s029",
+      "start": 83.86,
+      "end": 88.48,
+      "line": "",
+      "scene": "Hero emerges seated, checks intact pizza, sheepish expression; hold dignity gag.",
+      "set": "box-pile",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Slow push on pizza and face."
+    },
+    {
+      "id": "s030",
+      "start": 88.48,
+      "end": 91.77,
+      "line": "",
+      "scene": "Hour four 80 MPH; clock to speed meter, gold warning accent.",
+      "set": "hour-clock",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Clock detail to highway establish."
+    },
+    {
+      "id": "s031",
+      "start": 91.77,
+      "end": 95.99,
+      "line": "",
+      "scene": "Hero outruns adjacent cars in hypothetical separated lane, lane markers and rotating wheels; worried face.",
+      "set": "highway",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Parallel wide tracking and layered horizon."
+    },
+    {
+      "id": "s032",
+      "start": 95.99,
+      "end": 101.34,
+      "line": "",
+      "scene": "Original four-component cutaway: brakes, seat belt, suspension, tire contact.",
+      "set": "car-cutaway",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Slow diagram reveal, focused component pushes."
+    },
+    {
+      "id": "s033",
+      "start": 101.34,
+      "end": 105.86,
+      "line": "",
+      "scene": "Cheap shoes: lace fray, peeling sole, progressive wear per footfall; worried hero.",
+      "set": "sneaker-detail",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Ground-level follow then tilt, no gore."
+    },
+    {
+      "id": "s034",
+      "start": 105.86,
+      "end": 110.5,
+      "line": "",
+      "scene": "Braking attempt, planted feet, leaning torso, skid marks, deceleration path longer than acceleration.",
+      "set": "highway-stop",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Long lateral track widens to show distance."
+    },
+    {
+      "id": "s035",
+      "start": 110.5,
+      "end": 117.91,
+      "line": "",
+      "scene": "80 MPH about 35.8 m/s; 0.5 s reaction covers 17.9 m before braking. Animated measured route, distinguish reaction from braking.",
+      "set": "reaction-distance",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Stable wide diagram and ruler animation."
+    },
+    {
+      "id": "s036",
+      "start": 117.91,
+      "end": 122.28,
+      "line": "",
+      "scene": "Return to modest walking, damaged sneakers and settled scarf, comic relief, open road for Part 2.",
+      "set": "walk-home",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "sfx": [],
+      "notes": "Slow low-to-medium dolly out, final walk cycle, no fade."
+    }
+  ],
+  "bible": "# Speed Doubles — Part 1: The Discovery\n\nNative aiTrends v0.5.3 landscape 1920x1080 at 30 fps; 122.28 seconds. No narration cuts, retiming, added voice or private transcript/audio in Git. 36 contiguous shots, six per batch. Require Camera V2 motion evidence for each shot. Canonical If Invers hero: white circular head, black stick figure, blue scarf, same cast geometry throughout. Cyclist teal helmet and kit, same bike. Same bus livery and direction. Pizza box unchanged from transfer to crash; coffee and sandwich attached to hands until placed or transferred. Dawn-to-lunch-to-afternoon palette. Original layered vector sets, perspective, depth, soft lighting, camera parallax, coherent footfalls, running and walking cycles, wheel/pedal motion, hand-object contact, inertia and gravity. Left-to-right travel unless motivated; no unnecessary axis flips. Escalate comedy into physics, jet explicitly hypothetical. Avoid graphic injury.\n\nKinetic typography uses the private aligned timed words: white inactive text, cyan/gold active emphasis, right-to-left movement but natural English reading order, safe margins, readable contrast. Keep explanatory graphics above captions. Speed labels 10/20/40/80 MPH and 0.5 s/about 18 m tied to narration. Review eight estimated word timings during audiovisual review.\n\nNative batch plan: 001 0–18.86 hook/wake; 002 18.86–35.76 bus chase; 003 35.76–55.06 cyclist; 004 55.06–73.62 delivery and turning; 005 73.62–91.77 reaction/crash; 006 91.77–122.28 highway/shoes/braking. Establish shared style before isolated batch work; never auto-approve. Native final preview and HD gates mandatory. Do not start Part 2 before explicit Part 1 approval."
+}
