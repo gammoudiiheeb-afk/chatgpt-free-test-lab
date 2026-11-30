@@ -1,11 +1,13 @@
 {
-  "action": "final",
-  "slug": "infinite-stamina",
-  "project": {
-    "kind": "artifact",
-    "id": 15234021871,
-    "sha256": "5afde8a66d3fe943e651057e123f68e7cd4e8d90c9ef8b772a2eaf0a05334a90"
+  "action": "intake",
+  "slug": "infinite-iq",
+  "title": "What If You Had Infinite IQ?",
+  "input": {
+    "kind": "draft",
+    "release_id": 462919007,
+    "asset_id": 811126222,
+    "sha256": "6033363065043c6a8b589ab6229989b76037775ca6daab8ab803732779eb06d6"
   },
-  "voice_sha256": "2fe026cf93f9e1b3ddb8b40a15a4c209f8b49b843eecb6863ffa1220673da122",
-  "expected_stage": "final"
+  "presentation": "shorts-top-captions",
+  "expected_voice_sha256": "57789110fc2ad18ac90210ae5fe74750a88478ac5f8fe992338dcd778026a6f9"
 }
