@@ -174,7 +174,8 @@ export function potatoArt(g,x,y,w,h){
  box(g,cx-rx*.88,sy-3,rx*1.78,17,HERO.scarf,5);seg(g,[[cx-rx*.70,sy+1],[cx+rx*.65,sy+1]],3,HERO.scarfLight);
 }
 export const CARD={cx:650,w:176,h:245,mouth:1120,sleeveW:208,sleeveH:119};
-export function cardTop(t){return t<1.09?1000-25*smooth((t-.70)/.39):975-100*smooth((t-1.09)/.50);}
+// At t=1.09 (global 32.84s), the scarf's upper edge reaches the sleeve mouth.
+export function cardTop(t){return t<1.09?1000-43.1*smooth((t-.70)/.39):956.9-81.9*smooth((t-1.09)/.50);}
 export function sleeve(g,top){
  const {cx,w,h,mouth,sleeveW,sleeveH}=CARD,x=cx-w/2;
  // The illustration's scarf is hidden by actual sleeve occlusion, not recolored.
