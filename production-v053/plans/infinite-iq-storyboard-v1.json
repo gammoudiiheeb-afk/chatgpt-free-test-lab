@@ -1,0 +1,187 @@
+{
+  "slug": "infinite-iq",
+  "duration": 35.44,
+  "shots": [
+    {
+      "id": "s001",
+      "start": 0,
+      "end": 2.27,
+      "set": "home-table",
+      "scene": "Cold open: medium close-up on the blue-scarf hero at the dining table, staring in baffled concentration at something just below frame.",
+      "notes": "Start with expressive motion at frame zero, no title card. Warm lamp at upper left, hero in left seat looking right. Keep the sister and envelope contents outside this initial crop; the following wider view establishes their locations. Silent visual contradiction: supposedly limitless genius, visibly stuck.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s002",
+      "start": 2.27,
+      "end": 5.21,
+      "set": "home-table",
+      "scene": "Wider two-shot reveals his little sister across the table, smiling knowingly while he loses his confident expression.",
+      "notes": "Hero stays at the same left seat, sister at right; use a stable eyeline and table edge. Sister is smaller than the hero, with a single distinct warm accent; do not use a blue scarf on her. She holds two closed identical envelopes on her own side of the table, not yet handed over. Let the expression land on 'stumped'.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s003",
+      "start": 5.21,
+      "end": 7.45,
+      "set": "chess-hall",
+      "scene": "Flashback match-cut from tabletop to chessboard; the hero, eyes closed, reaches for a white queen while an adult grandmaster watches.",
+      "notes": "New location clearly distinguished by cooler daylight, chess clock and plain competition table. Use the same protagonist and scarf. Use a valid sparse endgame: black king h8, white king f6, white queen g6; white to move. Board orientation must remain consistent in the next shot. Physically grip the queen; no teleportation or extra chess pieces changing squares.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s004",
+      "start": 7.45,
+      "end": 9.37,
+      "set": "chess-hall",
+      "scene": "Side close-medium view as the hero completes Qg7 checkmate without opening his eyes; the grandmaster recoils in disbelief.",
+      "notes": "Queen moves from g6 to g7, black king at h8 is mated; keep the three-piece position and actor orientations. Eyelids closed, relaxed confident pose, adult opponent with distinct neutral silhouette and one restrained accent. Chess clock stops after the move; restrained comic reaction, no captions other than narration.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s005",
+      "start": 9.37,
+      "end": 12.73,
+      "set": "home-table",
+      "scene": "Match-cut back to the same dining table as the sister slides the two sealed cream envelopes toward the hero.",
+      "notes": "Maintain the original seating and lamp. Both envelopes begin near her hands and slide continuously to two parallel locations; the hero's left-hand envelope E-L contains the potato card, E-R the ordinary hero portrait card. Fixed world coordinates and screen axis; never swap contents or positions across cuts. Contact at wrists, palms or fingertips and visible paper friction.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s006",
+      "start": 12.73,
+      "end": 14.93,
+      "set": "home-table",
+      "scene": "Medium view of sister pointing at the pair while explaining the first possibility; hero glances down at the envelopes.",
+      "notes": "Neither card is visible. Do not identify a specific envelope as containing the portrait; her gesture indicates the pair, not a giveaway. Both objects match in dimensions, paper shade, seal and orientation.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s007",
+      "start": 14.93,
+      "end": 17.71,
+      "set": "home-table",
+      "scene": "Tighter sister/hero over-table reaction as she mentions the potato; she suppresses a grin and the hero's eyes narrow.",
+      "notes": "Same pair of closed envelopes, same locations, no imagined potato graphic, no blue scarf clue. Preserve the 180-degree screen axis and establish a clear shared gaze toward the envelopes.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s008",
+      "start": 17.71,
+      "end": 20.25,
+      "set": "home-table",
+      "scene": "Hero grips one envelope in each hand and lifts them together toward the practical lamp, then realizes both remain opaque.",
+      "notes": "Lamp stays fixed on the table. Paper shadows and highlights must match; do not let either card silhouette show through. Hands remain attached to each envelope; use a pose and camera that show both equally. Small defeated eye movement on 'nothing'.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s009",
+      "start": 20.25,
+      "end": 22.03,
+      "set": "home-table",
+      "scene": "Insert of matching envelope edges and the hero balancing them on his palms; both hands settle to the same height.",
+      "notes": "Keep E-L in the hero's left position and E-R in the right, using the established camera axis. Identical flat card thickness, apparent weight, paper and seals. A moment of equal balance, then hands return the pair to the table without switching them.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s010",
+      "start": 22.03,
+      "end": 25.87,
+      "set": "home-table",
+      "scene": "Slow push toward the hero as intense mental effort gives way to an ordinary resigned shrug; sister waits quietly.",
+      "notes": "No magic calculations, numbers or invented superpowers. Show brows, eyes and shoulder/hand motion. Hands remain free after setting the envelopes down. End with eyes returning to E-L, both envelopes still closed and visible in foreground.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s011",
+      "start": 25.87,
+      "end": 27.91,
+      "set": "home-table",
+      "scene": "Overhead insert: he commits to E-L, grasps it, opens its flap and starts pulling out the card.",
+      "notes": "Keep the camera on the established side so left is visibly left. E-R stays untouched and closed. Use continuous hand-to-paper contact and the envelope's actual flap hinge. On selection, avoid a dramatic success cue. Card begins face-on but its illustration remains hidden until next shot.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s012",
+      "start": 27.91,
+      "end": 29.21,
+      "set": "home-table",
+      "scene": "The selected card emerges enough to reveal a plain-looking potato illustration, with its lower edge still concealed inside E-L.",
+      "notes": "One actual card and one envelope, not a floating image. Potato is depicted on a flat picture card, maintaining the identical envelope thickness and weight. At this stage the sleeve physically occludes the lower part of the card where the tiny scarf is drawn. No blue clue, no separate potato spawning into the room.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s013",
+      "start": 29.21,
+      "end": 31.75,
+      "set": "home-table",
+      "scene": "Reaction close-up: hero frowns, mutters 'wrong one' and tilts the still-partly-sleeved card toward his sister.",
+      "notes": "Maintain the card's actual position and partial occlusion, visible hand and wrist contact. Narrator supplies the speech; don't animate lip sync. Hold the deadpan expression long enough for the joke setup. Sister's knowing expression motivates the next pointing action.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s014",
+      "start": 31.75,
+      "end": 34.31,
+      "set": "home-table",
+      "scene": "Sister reaches over and points at the lower part of the same potato card as the hero slides it farther out, revealing the tiny blue scarf.",
+      "notes": "At first keep the scarf behind the envelope edge. Synchronize first visible blue scarf to the spoken 'blue' cue near 32.84 s; then fully expose the scarf and potato portrait together. Finger stops beside the scarf without covering it. Card and sleeve stay physically supported by hero's hands. Use a close insert with top-safe captions and no other text. This is the payoff, not a new object.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "s015",
+      "start": 34.31,
+      "end": 35.44,
+      "set": "home-table",
+      "scene": "Hold the fully exposed potato wearing the unmistakable blue scarf, with the hero's stunned face and sister's pleased expression in the same composition.",
+      "notes": "The card stays exactly as revealed, E-R remains unopened. Small eye flick from scarf to hero, then a restrained reaction as 'Look again' lands. End on the full original audio tail, no extra narration or CTA, no fade that hides the punchline.",
+      "bars": null,
+      "in": {
+        "type": "cut"
+      }
+    }
+  ],
+  "bible": "# Infinite IQ — Native Storyboard and Visual Bible\n\n## Story and tone\nA person with limitless intelligence can defeat a grandmaster blind but cannot infer the contents of two physically identical sealed envelopes. His little sister uses a simple visual joke to beat him. A dry, fast-paced, character-led comedy, not a lecture about IQ. The original English narration and all its pauses remain untouched. Total duration 35.440 s; portrait 1080 × 1920, 30 FPS; captions in the approved top-safe position, y=280, maximum four words. Use no extra spoken or explanatory text.\n\n## Cast\n- hero: unchanged canonical If Invers white round head, black stick body, blue scarf, fixed rig and face identity. Confident and calm in the chess flashback, puzzled and then deadpan in the home scene. Expressions and gaze drive the comedy; no lip sync for the voiceover.\n- little-sister: one stable supporting ID, smaller child silhouette and distinct warm coral signature accent, playful and clever; consistent proportions and expression across home-table shots. No blue scarf.\n- grandmaster: one stable adult supporting ID, restrained olive accent or jacket and mature silhouette; surprise at defeat. No unnecessary crowd or new identity between the two chess shots.\n- potato-card: flat illustrated photograph, not another cast member or live potato. Same artwork throughout. Tiny scarf is the exact recognizable blue signature of the hero, hidden by the sleeve until the payoff. The other closed envelope is never opened or shown to reveal its contents.\n\n## Sets and continuity\n**home-table:** warmly lit compact dining area, muted cream and amber tones, left-side practical table lamp and simple window/room backdrop; hero seated at left, sister at right. The table has visible thickness, a stable surface and two chairs at fixed positions. Reusable anchored geometry, layered wall/window, furniture and foreground tabletop. Maintain one camera axis throughout all two-shots and inserts. Establish fixed left/right envelope locations from hero's viewpoint; E-L (potato card), E-R (portrait card). Identical cream paper, seals, size and flat-card thickness. E-L and E-R must not trade positions or contents. Actor movement and paper motion are physically linked. Lamp, chairs, table and props never jump between shots. Only E-L opens.\n**chess-hall:** cooler daylight, clean tournament room, competition table, chess clock, a single coherent chessboard and two seated actors. White perspective uses consistent board orientation; legal endgame position white king f6, white queen g6, black king h8, Qg7#. Show eyes closed and the opponent's reaction. Flashback look distinct from the home scene; hero identity unchanged.\n\n## Motifs and composition\nWarm household practical light versus cool chess flashback; close-up reaction versus wide contextual two-shot; matching rectangles of the two envelopes and fixed paper/card silhouettes. No artificial diagnostic overlays, floating thought bubbles, unrelated montage or fake camera zoom. Native 2D/2.5D Camera V2, stable world geometry, safe top caption zone and readable hand/prop silhouettes. Select expressions with the native rig. Show suspense via pause, eyeline, hand movement and framing.\n\n## Sound intention\nVery restrained comedic underscore beneath the complete voiceover, brief chess-piece placement and clock click, paper slide and flap rustle precisely attached to actions, subtle silence before the final gag and a small payoff accent after the visual scarf reveal. No added dialogue. Preserve the exact original WAV; native sound review and full preview must check full narration intelligibility and continuity.\n\n## Timing evidence and quality\nNative Whisper base.en produced 88 timed tokens. Comparison to the user-provided script found the same sequence except numeric formatting of Ten as 10. All original timed words stay in the private timeline; the shot line fields are generated from that native timeline without dropping or rewriting any tokens. Actual duration 35.440 s, last word ends 34.940 s. Cut boundaries use the native timestamps, usually leading the next phrase by 0.15 s. The scarf reveal is intentionally delayed to the spoken blue cue (32.840 s), not the earlier potato reveal. Technical review does not certify acting, lip sync, or continuous motion. Those require the later native style/batch/sound/preview reviews."
+}

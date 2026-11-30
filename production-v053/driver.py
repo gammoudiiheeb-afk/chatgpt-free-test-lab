@@ -325,8 +325,9 @@ def execute(r):
             if a=="review" and stage=="storyboard" and r.get("authoring_plan"):
                 # Only a text-only visual plan from this production commit.
                 # Original transcription and audio never enter Git.
-                require(r["authoring_plan"]=="infinite-stamina-storyboard-v1","Unknown authoring plan")
-                plan=read(Path(__file__).parent/"plans/infinite-stamina-storyboard-v1.json")
+                plans={"infinite-stamina":"infinite-stamina-storyboard-v1","infinite-iq":"infinite-iq-storyboard-v1"}
+                require(slug in plans and r["authoring_plan"]==plans[slug],"Unknown authoring plan")
+                plan=read(Path(__file__).parent/"plans"/(plans[slug]+".json"))
                 require(plan["slug"]==slug and abs(plan["duration"]-read(p/"config.json")["duration"])<1e-6,"Plan project or duration mismatch")
                 words=read(p/"timeline/words.json")["words"]
                 assigned=[]
