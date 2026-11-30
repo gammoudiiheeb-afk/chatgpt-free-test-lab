@@ -1,13 +1,13 @@
 {
-  "action": "intake",
+  "action": "approve",
   "slug": "speed-doubles-part1",
-  "title": "What If Your Speed Doubled Every Hour? — Part 1: The Discovery",
-  "presentation": "landscape-motion-captions",
-  "input": {
-    "kind": "draft",
-    "release_id": 463934458,
-    "asset_id": 814416934,
-    "sha256": "851e0b52d4e5b9eb301343028b98f9d8a74878b006154edf2288c836d24d66fc"
+  "project": {
+    "kind": "artifact",
+    "id": 15421779360,
+    "sha256": "2023a386fddface527925c5d85e5d7e7c225923b980a852866c76b486cf7cdc7"
   },
-  "expected_voice_sha256": "cf41a73c38f8aff5748131d85ef1d7a13884d88dcc0e171c886f0f86389b428d"
+  "voice_sha256": "cf41a73c38f8aff5748131d85ef1d7a13884d88dcc0e171c886f0f86389b428d",
+  "expected_stage": "intake",
+  "review_id": "c459664a2ae040a18c50f08bda033c07",
+  "decision": "explicit-user-approval"
 }
