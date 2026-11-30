@@ -311,7 +311,17 @@ def execute(r):
                     run("node","--check",dst)
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
                 require(pm("status")["active"]["id"]=="batch-001","Earlier approval was invalidated")
-            if a=="review" and stage=="style" and r.get("authoring_plan"):
+            if a=="review" and stage=="style" and r.get("authoring_plan")=="infinite-iq-style-v1":
+                require(slug=="infinite-iq","Unknown style project")
+                root=Path(__file__).parent/"plans/infinite-iq-style-v1"
+                for rel in ["scenes/sets/iq.js","scenes/batches/batch-001/style-samples.js","scenes/batches/batch-002/style-samples.js","scenes/cast-roster.js","style/identity.md"]:
+                    dst=p/rel
+                    dst.parent.mkdir(parents=True,exist_ok=True)
+                    shutil.copyfile(root/rel,dst)
+                    if dst.suffix==".js": run("node","--check",dst)
+                require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
+                require(pm("status")["active"]["id"]=="style","Earlier approval was invalidated")
+            elif a=="review" and stage=="style" and r.get("authoring_plan"):
                 require(slug=="infinite-stamina" and r["authoring_plan"]=="infinite-stamina-style-v1","Unknown style plan")
                 root=Path(__file__).parent/"plans/infinite-stamina-style-v1"
                 for rel in ["scenes/sets/stamina.js","scenes/batches/batch-001/style-samples.js","scenes/batches/batch-002/style-samples.js","scenes/cast-roster.js","style/identity.md"]:
