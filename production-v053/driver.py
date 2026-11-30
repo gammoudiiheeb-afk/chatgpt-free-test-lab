@@ -292,7 +292,16 @@ def execute(r):
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
                 manager=pm("status")
                 require(manager["active"]["id"]=="batch-003" and all(next(x for x in manager["stages"] if x["id"]==b)["status"]=="APPROVED" for b in ("batch-001","batch-002")),"Earlier approval was invalidated")
-            if a=="review" and stage=="batch-002" and r.get("authoring_plan"):
+            if a=="review" and stage=="batch-002" and r.get("authoring_plan")=="infinite-iq-batch-002-v1":
+                require(slug=="infinite-iq","Unknown batch 002 project")
+                rel="scenes/batches/batch-002/style-samples.js"
+                root=Path(__file__).parent/"plans/infinite-iq-batch-002-v1"
+                shutil.copyfile(root/rel,p/rel)
+                run("node","--check",p/rel)
+                require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
+                manager=pm("status")
+                require(manager["active"]["id"]=="batch-002" and all(x["status"]=="APPROVED" for x in manager["stages"] if x["id"] in ("intake","storyboard","style","batch-001")),"Earlier approval was invalidated")
+            elif a=="review" and stage=="batch-002" and r.get("authoring_plan"):
                 require(slug=="infinite-stamina" and r["authoring_plan"]=="infinite-stamina-batch-002-v1","Unknown batch 002 plan")
                 rel="scenes/batches/batch-002/style-samples.js"
                 root=Path(__file__).parent/"plans/infinite-stamina-batch-002-v1"
