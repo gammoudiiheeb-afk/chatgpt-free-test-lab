@@ -1,3 +1,13 @@
 {
-  "action": "landscape-preflight"
+  "action": "intake",
+  "slug": "speed-doubles-part1",
+  "title": "What If Your Speed Doubled Every Hour? — Part 1: The Discovery",
+  "presentation": "landscape-motion-captions",
+  "input": {
+    "kind": "draft",
+    "release_id": 463934458,
+    "asset_id": 814416934,
+    "sha256": "851e0b52d4e5b9eb301343028b98f9d8a74878b006154edf2288c836d24d66fc"
+  },
+  "expected_voice_sha256": "cf41a73c38f8aff5748131d85ef1d7a13884d88dcc0e171c886f0f86389b428d"
 }
