@@ -1,7 +1,7 @@
 name: aiTrends v0.5.3 private production
 on:
   push:
-    branches: ['aitrends/production-v053']
+    branches: ['aitrends/speed-landscape-v053']
     paths:
       - '.github/workflows/aitrends-production-v053.yml'
       - 'production-v053/**'
@@ -10,7 +10,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: aitrends-production-v053
+  group: aitrends-speed-landscape-v053
   cancel-in-progress: false
 jobs:
   prepare:
@@ -83,7 +83,7 @@ jobs:
     needs: [prepare, draft_input]
     if: ${{ !cancelled() && needs.prepare.result == 'success' && (needs.draft_input.result == 'success' || (needs.draft_input.result == 'skipped' && needs.prepare.outputs.draft == 'false')) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       AITRENDS_BROWSER_CHANNEL: chrome
       PYTHONDONTWRITEBYTECODE: '1'
@@ -123,6 +123,10 @@ jobs:
           fi
           python -m pip install numpy scipy
           npm ci --ignore-scripts --no-audit --no-fund
+          npm ls --all --json > "$RESULTS/npm-versions.json"
+          python -m pip freeze > "$RESULTS/python-versions.txt"
+          node --version > "$RESULTS/node-version.txt"
+          ffmpeg -version > "$RESULTS/ffmpeg-version.txt"
           npx --no-install playwright install-deps chromium
           python tools/version_guard.py check
           node tools/version_guard.mjs
@@ -131,6 +135,7 @@ jobs:
         if: needs.prepare.outputs.action == 'transcribe'
         run: python -m pip install faster-whisper
       - name: Fetch private input or saved project (no Git media)
+        if: needs.prepare.outputs.action != 'landscape-preflight'
         env:
           GH_TOKEN: ${{ github.token }}
           AITRENDS_INPUT_URL: ${{ secrets.AITRENDS_INPUT_URL }}
@@ -141,7 +146,11 @@ jobs:
           DRAFT_DIGEST: ${{ needs.draft_input.outputs.artifact_digest }}
         run: python production-v053/driver.py fetch production-v053/request.json
       - name: Execute exactly one native production operation
-        run: python production-v053/driver.py execute production-v053/request.json
+        run: |
+          set -euo pipefail
+          free -b > "$RESULTS/runner-memory-before.txt"
+          /usr/bin/time -v -o "$RESULTS/operation-resources.txt" python production-v053/driver.py execute production-v053/request.json
+          free -b > "$RESULTS/runner-memory-after.txt"
       - name: Verify managed files again
         if: always()
         run: |

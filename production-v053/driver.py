@@ -8,8 +8,8 @@ RELEASE_ARTIFACT = 15058679475
 RELEASE_DIGEST = "adfb55339f06c36d0fabbc2120dcb1a2dc6c42694dada7cd3248b90dec2d9082"
 PLUGIN_DIGEST = "26677e5720294603bd3c0e729da86054a6127e9efc19ecac5d40bd0dfa1d1951"
 REPO = "gammoudiiheeb-afk/chatgpt-free-test-lab"
-BRANCH = "aitrends/production-v053"
-ACTIONS = {"smoke","intake","status","transcribe","review","approve","reject","final"}
+BRANCH = "aitrends/speed-landscape-v053"
+ACTIONS = {"landscape-preflight","smoke","intake","status","transcribe","review","approve","reject","final"}
 HEX = re.compile(r"[a-f0-9]{64}")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 MAX_ARCHIVE = 1024*1024*1024
@@ -35,14 +35,15 @@ def request(path):
     r=read(path)
     require(isinstance(r,dict) and r.get("action") in ACTIONS,"Invalid action")
     a=r["action"]
-    if a=="smoke":
-        require(set(r)=={"action"},"Smoke must not reference private input")
+    if a in {"smoke","landscape-preflight"}:
+        require(set(r)=={"action"},"Smoke/preflight must not reference private input")
         return r
     require(isinstance(r.get("slug"),str) and SLUG.fullmatch(r["slug"]),"Invalid project slug")
     if a=="intake":
         source(r.get("input"))
         require(isinstance(r.get("title"),str) and 0<len(r["title"])<=200,"Invalid title")
-        if "presentation" in r: require(r["presentation"]=="shorts-top-captions","Invalid presentation preset")
+        require(r.get("presentation")=="landscape-motion-captions","This isolated production branch requires the landscape preset")
+        require(r.get("input",{}).get("kind")=="draft","Narration must arrive through an unpublished draft ZIP")
         if "expected_voice_sha256" in r: require(isinstance(r["expected_voice_sha256"],str) and HEX.fullmatch(r["expected_voice_sha256"]),"Invalid expected voice hash")
     else:
         source(r.get("project"),artifact_only=True)
@@ -217,14 +218,16 @@ def execute(r):
         require(set(x.name for x in inputdir.iterdir())<={"voiceover.wav","script.txt"},"Unexpected intake contents")
         voice_hash=digest(voice)
         if "expected_voice_sha256" in r: require(voice_hash==r["expected_voice_sha256"],"Input WAV differs from original narration")
-        args=[sys.executable,"tools/new_project.py","--name",slug,"--voice",voice,"--title",r.get("title","Synthetic transport smoke"),"--aspect","9:16","--resolution","1080p","--fps","30","--lang","en","--captions","--cast","if-invers"]
+        landscape = r.get("presentation")=="landscape-motion-captions"
+        args=[sys.executable,"tools/new_project.py","--name",slug,"--voice",voice,"--title",r.get("title","Synthetic transport smoke"),"--aspect","16:9" if landscape else "9:16","--resolution","1080p","--fps","30","--lang","en","--cast","if-invers","--batch-size","6" if landscape else "8"]
+        if not landscape: args += ["--captions"]
         if (inputdir/"script.txt").is_file(): args += ["--script",inputdir/"script.txt"]
         run(*args)
         require(digest(p/"input/voiceover.wav")==voice_hash,"Narration copy changed")
-        if r.get("presentation")=="shorts-top-captions":
-            cfg=read(p/"config.json")
-            cfg.update({"captionStyle":{"y":280,"size":64,"max":4},"bars":"none","fadeIn":0,"fadeOut":0})
-            write(p/"config.json",cfg)
+        if landscape:
+            from landscape_preflight import configure_landscape, assert_landscape
+            configure_landscape(p)
+            assert_landscape(p)
         require(pm("status")["active"]["id"]=="intake","Unexpected initial stage")
         pm("begin"); pm("submit")
         require(pm("status")["active"]["status"]=="AWAITING_APPROVAL","Intake review gate not enforced")
@@ -246,6 +249,8 @@ def execute(r):
         unpack(checkpoint/"project.zip",p)
         voice_hash=r["voice_sha256"]
         require(digest(p/"input/voiceover.wav")==voice_hash,"Original WAV hash mismatch")
+        from landscape_preflight import assert_landscape
+        assert_landscape(p)
         state=pm("status"); st=state["active"]
         if a!="status":
             require(st is not None and st["id"]==r["expected_stage"],"Unexpected active stage")
@@ -259,6 +264,7 @@ def execute(r):
                 roots={"story","timeline","scenes","audio","style"}
                 unpack(temp/"overlay.zip",p,lambda path,is_dir: path.parts[0] in roots or (path.as_posix()=="config.json" and not is_dir))
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
+                assert_landscape(p)
             stage=r["expected_stage"]
             if a=="review" and stage=="sound" and r.get("authoring_plan"):
                 sound_plans={"infinite-stamina":"infinite-stamina-sound-v1","infinite-iq":"infinite-iq-sound-v1"}
@@ -540,7 +546,11 @@ def main():
             print("draft="+("true" if draft_source(r) is not None else "false"))
         elif op=="stage-draft": stage_draft(r)
         elif op=="fetch": fetch(r)
-        elif op=="execute": execute(r)
+        elif op=="execute":
+            if r["action"]=="landscape-preflight":
+                from landscape_preflight import preflight
+                preflight()
+            else: execute(r)
         else: raise ValueError("Unknown driver operation")
 if __name__=="__main__":
     try: main()
