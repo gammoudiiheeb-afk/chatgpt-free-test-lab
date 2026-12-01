@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = ROOT / "planning" / "production-plan.schema.json"
 EPS = 1e-6
 NATIVE = {"hold", "walk", "sit", "stand", "handle-prop", "open-door"}
+ADVANCED = NATIVE | {"run"}
 TARGET_KIND = {"sit": "seat", "handle-prop": "vessel", "open-door": "door"}
 PROVENANCE = {"asr", "asr_matched", "provided", "estimated", "unknown"}
 
@@ -227,6 +228,14 @@ def compile_plan(cfg, story, words_document, proposal, source_hashes, voice_seco
                     label + "native director requires storyboard Camera V2")
             require(len(actors) == 1 and 0.25 <= span <= 90 and len(p["actions"]) <= 100,
                     label + "native director requires one actor, 0.25-90s and at most 100 beats")
+        acting = p.get("acting")
+        if acting is not None:
+            require(route == "native-director", label + "Acting V2 requires native-director route")
+            if acting["initial_pose"] == "seated":
+                require(acting.get("seat") in shot_props and shot_props[acting["seat"]]["kind"] == "seat",
+                        label + "seated start requires declared seat")
+            else:
+                require("seat" not in acting, label + "standing start cannot specify seat")
         tracks = defaultdict(list)
         for action in p["actions"]:
             require(action["actor"] in actors, label + "unknown acting subject")
@@ -235,17 +244,20 @@ def compile_plan(cfg, story, words_document, proposal, source_hashes, voice_seco
                 require(action["target"] in targets, label + "unknown action target")
             if route == "native-director":
                 kind = action["kind"]
-                require(kind in NATIVE, label + "unsupported native action: " + kind)
+                require(kind in (ADVANCED if acting else NATIVE), label + "unsupported native action: " + kind)
+                require("hand" not in action or (acting and kind in ("handle-prop", "open-door")),
+                        label + "hand selection requires Acting V2 contact")
                 require(action["end"] - action["start"] >= 0.15 - EPS,
                         label + "native beat shorter than 0.15s")
                 if kind in TARGET_KIND:
                     target = shot_props.get(action.get("target"))
-                    require(target is not None and target["kind"] == TARGET_KIND[kind],
-                            label + kind + " requires " + TARGET_KIND[kind] + " target")
+                    allowed = ("vessel", "bag") if acting and kind == "handle-prop" else (TARGET_KIND[kind],)
+                    require(target is not None and target["kind"] in allowed,
+                            label + kind + " requires " + " or ".join(allowed) + " target")
             tracks[action["actor"]].append(action)
         for actor in actors:
             cursor = 0.0
-            seated = False
+            seated = bool(acting and acting["initial_pose"] == "seated")
             opened = set()
             require(bool(tracks[actor]), label + "missing action track for " + actor)
             for action in tracks[actor]:
@@ -260,7 +272,7 @@ def compile_plan(cfg, story, words_document, proposal, source_hashes, voice_seco
                     elif kind == "stand":
                         require(seated, label + "stand without prior sit")
                         seated = False
-                    elif kind in ("walk", "open-door"):
+                    elif kind in ("walk", "run", "open-door"):
                         require(not seated, label + kind + " while seated")
                         if kind == "open-door":
                             require(action["target"] not in opened, label + "door already opened")

@@ -38,6 +38,14 @@ function vessel(g,n,c){
  g.strokeStyle=c.edge;g.lineWidth=Math.max(1,w*.13);
  g.beginPath();g.arc(x+w*.8,y+h*.45,w*.19,-Math.PI/2,Math.PI/2);g.stroke();
 }
+function bag(g,n,c){
+ const [x,y,w,h]=rect(n),top=y+h*.22;
+ g.strokeStyle=c.edge;g.lineWidth=Math.max(2,w*.09);
+ g.beginPath();g.moveTo(x+w*.30,top);g.quadraticCurveTo(x+w*.5,y-h*.03,x+w*.70,top);g.stroke();
+ fill(g,x,top,w,h*.78,Math.min(w*.13,7),c.body);
+ fill(g,x+w*.08,top+h*.13,w*.84,h*.13,2,c.shade);
+ fill(g,x+w*.45,top+h*.18,w*.10,h*.10,1,c.edge);
+}
 function doorway(g,n,c,open){
  const [x,y,w,h]=rect(n),m=Math.min(w*.09,9);
  fill(g,x,y,w,h,3,c.edge);
@@ -53,6 +61,7 @@ const kinds=Object.freeze({
  surface:{draw:support,solid:true,anchors:n=>({top:[n.x+n.w*.5,n.y]})},
  seat:{draw:seat,solid:true,anchors:n=>({support:[n.x+n.w*.55,n.y+n.h*.5]})},
  vessel:{draw:vessel,anchors:n=>({grip:[n.x+n.w*.3,n.y+n.h*.55]})},
+ bag:{draw:bag,anchors:n=>({grip:[n.x+n.w*.5,n.y+n.h*.10]})},
  door:{draw:doorway,solid:true,moving:true,anchors:(n,open)=>({handle:doorGrip(n,open),threshold:[n.x+n.w*.52,n.y+n.h]}),cue:'door_open'},
 });
 export function assetRegistry(){

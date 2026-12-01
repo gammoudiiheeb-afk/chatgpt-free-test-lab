@@ -5,6 +5,7 @@ import { drawFigure } from './rig2d.js';
 import { createCameraPlan, sampleCamera, cameraLayer } from './camera-v2.js';
 import { compileAdaptiveCamera, sampleAdaptiveCamera, verifyAdaptiveFrame, auditAdaptiveJoin } from './adaptive-camera.js';
 import { groundedWalk, seatedBeat, handContact, propContact } from './acting-v1.js';
+import { neutralPoseV2, locomotionV2, seatTransitionV2, propInteractionV2, doorInteractionV2, validateActingFrame, auditPoseJoin } from './acting-v2.js';
 import { compileSet, drawSet, setAnchor } from './procedural-set.js';
 
 const finite = Number.isFinite;
@@ -22,7 +23,7 @@ const compiled = new WeakSet();
 export function compileDirector(raw,{productionPlan}={}) {
  if(productionPlan!==undefined&&(!productionPlan||productionPlan.schema!==1||!Array.isArray(productionPlan.shots)||productionPlan.status!=='INTENT_VALIDATED_NOT_RENDER_READY'))fail('invalid normalized production plan');
  const planned=productionPlan?new Map(productionPlan.shots.map(s=>[s.id,s])):null;
- const adaptiveShots=[];
+ const adaptiveShots=[],actingEnds=[];
  if(!raw||raw.schema!==1||!raw.sets||Array.isArray(raw.sets)||!Array.isArray(raw.shots)||!raw.shots.length||raw.shots.length>100)fail('expected schema 1 with sets and 1–100 shots');
  const sets=new Map(Object.entries(raw.sets).map(([key,spec])=>{
   if(!id(key))fail('invalid set ID');
@@ -41,17 +42,37 @@ export function compileDirector(raw,{productionPlan}={}) {
   const color=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s);
   if(![actor.x,actor.scale,actor.depth].every(finite)||actor.scale<.4||actor.scale>2.5||![-1,1].includes(actor.facing)
     ||![actor.ink,actor.top,actor.legs].every(color))fail(shot.id+': invalid actor geometry/colors');
+  const intent=planned?.get(shot.id),advanced=intent?.acting?.version===2;
+  if(intent?.acting!==undefined&&!advanced)fail(shot.id+': unknown acting version');
+  if(advanced){
+   if(!['standing','seated'].includes(intent.acting.initial_pose)||intent.cast?.length!==1||!Array.isArray(intent.actions)||intent.actions.length!==shot.beats?.length)fail(shot.id+': invalid approved acting track');
+   let at=0;
+   for(let j=0;j<shot.beats.length;j++){
+    const b=shot.beats[j],a=intent.actions[j];
+    if(a.actor!==intent.cast[0]||a.kind!==b.type||Math.abs(a.start-at)>1e-7||Math.abs(a.end-b.end)>1e-7||
+      a.target!==b.target||(a.hand??'F')!==(b.hand??'F'))fail(shot.id+': approved acting beat mismatch '+j);
+    at=b.end;
+   }
+  }
   let x=actor.x,facing=actor.facing,seated=null, cursor=0, state={};
   const inside=v=>finite(v)&&v>=set.world.x&&v<=set.world.x+set.world.w;
   if(!inside(x)||!Array.isArray(shot.beats)||!shot.beats.length||shot.beats.length>100)fail(shot.id+': beats or actor position invalid');
-  const standing=()=>seatedBeat(0);
+  const seatPose=(t,options)=>advanced?seatTransitionV2(t,options):seatedBeat(t,options);
+  const standing=()=>advanced?neutralPoseV2():seatedBeat(0);
+  const seatInfo=(obj,px)=>{
+   if(!obj||obj.kind!=='seat')fail(shot.id+': missing seat');
+   const anchor=setAnchor(set,obj.id,'support'),height=(set.floor-anchor[1])/actor.scale;
+   if(Math.abs(px-facing*35*actor.scale-anchor[0])>Math.max(8,obj.w*.33))fail(shot.id+': actor not aligned to seat');
+   seatPose(1,{seatHeight:height});return {height,id:obj.id};
+  };
+  if(advanced&&intent.acting.initial_pose==='seated')seated=seatInfo(objects.get(intent.acting.seat),x);
   const propKey=['reachAt','gripAt','liftAt','returnAt','releaseAt','settleAt'];
   const segments=shot.beats.map((b,i)=>{
    const at=cursor, last=b?.end, length=last-at,type=b?.type;
-   if(!finite(last)||length<.15||last>duration+1e-7||!kinds.includes(type))fail(shot.id+': invalid beat '+i);
+   if(!finite(last)||length<.15||last>duration+1e-7||!(kinds.includes(type)||(advanced&&type==='run')))fail(shot.id+': invalid beat '+i);
    const from=x,face=facing,oldSeat=seated,prior={...state},obj=b.target===undefined?null:objects.get(b.target);
    if((['sit','handle-prop','open-door'].includes(type))&&!obj)fail(shot.id+': unknown required target '+b.target);
-   if(type==='walk'){
+   if(type==='walk'||type==='run'){
     if(seated||!inside(b.to)||Math.abs(b.to-x)<1)fail(shot.id+': walk needs standing actor and a destination');
     const direction=b.to<x?-1:1;
     if(direction!==facing)fail(shot.id+': reversal requires an explicit cut and facing');
@@ -59,9 +80,7 @@ export function compileDirector(raw,{productionPlan}={}) {
    }
    if(type==='sit'){
     if(seated||obj.kind!=='seat')fail(shot.id+': sit needs a seat and a standing actor');
-    const anchor=setAnchor(set,obj.id,'support'),height=(set.floor-anchor[1])/actor.scale;
-    if(Math.abs(x-facing*35*actor.scale-anchor[0])>Math.max(8,obj.w*.33))fail(shot.id+': actor not aligned to seat');
-    seated={height,id:obj.id}; seatedBeat(length,{seatHeight:height,duration:length});
+    seated=seatInfo(obj,x);
    }
    if(type==='stand'){
     if(!seated)fail(shot.id+': stand without prior sit');
@@ -69,7 +88,7 @@ export function compileDirector(raw,{productionPlan}={}) {
    }
    let rest,lift;
    if(type==='handle-prop'){
-    if(obj.kind!=='vessel'||obj.layer!==10||!Array.isArray(b.lift)||b.lift.length!==2||!b.lift.every(finite))fail(shot.id+': handle-prop needs a vessel on layer 10 and lift coordinates');
+    if(!(obj.kind==='vessel'||advanced&&obj.kind==='bag')||obj.layer!==10||!Array.isArray(b.lift)||b.lift.length!==2||!b.lift.every(finite))fail(shot.id+': handle-prop needs a supported prop on layer 10 and lift coordinates');
     rest=setAnchor(set,obj.id,'grip');lift=[...b.lift];
     if(obj.depth>=actor.depth)fail(shot.id+': resting vessel must be behind the actor');
    }
@@ -80,25 +99,36 @@ export function compileDirector(raw,{productionPlan}={}) {
    const to=x,seatNow=seated;
    const sample=t=>{
     const local=Math.max(0,Math.min(length,t-at));
-    let px=from,pose=oldSeat?seatedBeat(1,{seatHeight:oldSeat.height}):standing(), moved={}, stage=prior;
-    if(type==='walk'){const w=groundedWalk(local,{from,to,duration:length,scale:actor.scale});px=w.x;pose=w.pose;}
-    if(type==='sit')pose=seatedBeat(local,{seatHeight:seatNow.height,duration:length});
-    if(type==='stand')pose=seatedBeat(local,{seatHeight:oldSeat.height,duration:length,standUp:true});
+    let px=from,pose=oldSeat?seatPose(1,{seatHeight:oldSeat.height}):standing(), moved={}, stage=prior,contacts={F:true,B:true};
+    if(type==='walk'||type==='run'){
+     const w=advanced?locomotionV2(local,{from,to,duration:length,scale:actor.scale,mode:type}):groundedWalk(local,{from,to,duration:length,scale:actor.scale});
+     px=w.x;pose=w.pose;contacts=w.contacts;
+    }
+    if(type==='sit')pose=seatPose(local,{seatHeight:seatNow.height,duration:length});
+    if(type==='stand')pose=seatPose(local,{seatHeight:oldSeat.height,duration:length,standUp:true});
     if(type==='handle-prop'){
      const timing=Object.fromEntries(propKey.map((k,j)=>[k,[0,.2,.42,.57,.8,1][j]*length]));
-     const contact=propContact(local,{...actor,x:px,pose},{rest,lift,...timing});pose=contact.pose;
+     const contact=advanced?propInteractionV2(local,{...actor,x:px,pose},{rest,lift,duration:length,side:b.hand??'F'}):propContact(local,{...actor,x:px,pose},{rest,lift,...timing});pose=contact.pose;
      if(contact.held)moved={[obj.id]:{x:contact.prop[0]-(rest[0]-obj.x),y:contact.prop[1]-(rest[1]-obj.y),depth:actor.depth+1}};
     }
-    if(type==='open-door'){
+    if(type==='open-door'&&advanced){
+     const contact=doorInteractionV2(local,{...actor,x:px,pose},{duration:length,side:b.hand??'F',handle:opening=>setAnchor(set,obj.id,'handle',{...prior,[obj.id]:opening})});
+     pose=contact.pose;stage={...prior,[obj.id]:contact.opening};
+    }else if(type==='open-door'){
      stage={...prior,[obj.id]:ease((local/length-.32)/.54)};
      const grip=setAnchor(set,obj.id,'handle',stage), home=[px+pose.hF[0]*face*actor.scale,actor.y+pose.hF[1]*actor.scale];
      const blend=ease(local/(length*.32))*ease((1-local/length)/.14);
      if(blend>0)pose=handContact(pose,{...actor,x:px},home.map((v,k)=>v+(grip[k]-v)*blend),{upper:66,lower:62}).pose;
     }
-    return {x:px,pose,state:{...stage},moved,action:type};
+    if(advanced)validateActingFrame({...actor,x:px,pose},{set,contacts,seatId:oldSeat?.id??seatNow?.id??null,
+       contactId:type==='open-door'?obj.id:null,hand:b.hand??'F',moved,state:stage});
+    return {x:px,pose,state:{...stage},moved,action:type,...(advanced?{contacts,facing:face}: {})};
    };
    // Validate the authored contact path up front, at key poses and interior times.
-   if(type==='handle-prop'||type==='open-door')for(let j=0;j<=48;j++)sample(at+length*j/48);
+   if(advanced){
+    const n=Math.ceil(length*60);
+    for(let j=0;j<=n;j++)sample(at+length*j/n);
+   }else if(type==='handle-prop'||type==='open-door')for(let j=0;j<=48;j++)sample(at+length*j/48);
    diagnostics.push(Object.freeze({shot:shot.id,action:type,target:obj?.id??null,start:start+at,end:start+last}));
    cursor=last;
    return {start:at,end:last,sample,focus:obj??null};
@@ -106,6 +136,16 @@ export function compileDirector(raw,{productionPlan}={}) {
   if(Math.abs(cursor-duration)>1e-7)fail(shot.id+': beats must cover the shot exactly');
   const segmentAt=t=>segments.find(s=>t<s.end)??segments.at(-1);
   const frame=t=>segmentAt(t).sample(t);
+  if(advanced){
+   for(let j=1;j<segments.length;j++)auditPoseJoin(segments[j-1].sample(segments[j-1].end),segments[j].sample(segments[j].start));
+   const previous=actingEnds.at(-1);
+   if(intent.camera?.adaptive?.join==='match'){
+    if(!previous||previous.set!==shot.set||previous.actorId!==intent.cast[0]||previous.scale!==actor.scale)fail(shot.id+': matched acting join requires same actor/set/scale');
+    auditPoseJoin(previous.frame,frame(0));
+    if(JSON.stringify(previous.frame.state)!==JSON.stringify(frame(0).state))fail(shot.id+': matched prop state drift');
+   }
+   actingEnds.push({set:shot.set,actorId:intent.cast[0],scale:actor.scale,frame:frame(duration)});
+  }else actingEnds.push(null);
   const bounds=t=>{
    const f=frame(t),s=segmentAt(t),z=actor.scale;
    const actorBox={x:f.x-58*z,y:actor.y-248*z,width:116*z,height:255*z};

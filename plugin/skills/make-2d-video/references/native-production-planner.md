@@ -17,3 +17,6 @@ Legacy state migration (including same-release states lacking the planning contr
 
 
 For new proposals, use the structured `camera.adaptive` directive as described in [Adaptive Cinematic Camera](adaptive-camera.md). Bind named targets to actual authored geometry during batch implementation; do not invent an automatic camera angle from prose.
+
+
+For new native acting use the optional structured Acting V2 contract described in [Advanced Character Acting](advanced-character-acting.md). Bind ordered beat types, timings, targets and hand selection to the approved intent. Do not claim unsupported motions are native.

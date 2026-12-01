@@ -346,6 +346,12 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 2000
+                },
+                "hand": {
+                  "enum": [
+                    "F",
+                    "B"
+                  ]
                 }
               },
               "required": [
@@ -485,6 +491,29 @@
             },
             "minItems": 1,
             "maxItems": 100
+          },
+          "acting": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "version",
+              "initial_pose"
+            ],
+            "properties": {
+              "version": {
+                "const": 2
+              },
+              "initial_pose": {
+                "enum": [
+                  "standing",
+                  "seated"
+                ]
+              },
+              "seat": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              }
+            }
           }
         },
         "required": [
