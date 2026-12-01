@@ -1,0 +1,341 @@
+{
+  "config": {
+    "aspect": "9:16",
+    "resolution": "1080p",
+    "fps": 30,
+    "captions": true,
+    "language": "en"
+  },
+  "story": {
+    "duration": 12,
+    "shots": [
+      {
+        "id": "s001",
+        "start": 0,
+        "end": 4,
+        "line": "What if your speed doubled?",
+        "scene": "Example scene",
+        "set": "lab",
+        "camera": {
+          "version": 2
+        }
+      },
+      {
+        "id": "s002",
+        "start": 4,
+        "end": 8,
+        "line": "The door is closed.",
+        "scene": "Example scene",
+        "set": "lab",
+        "camera": {
+          "version": 2
+        }
+      },
+      {
+        "id": "s003",
+        "start": 8,
+        "end": 12,
+        "line": "You choose to stop.",
+        "scene": "Example scene",
+        "set": "lab",
+        "camera": {
+          "version": 2
+        }
+      }
+    ]
+  },
+  "words": {
+    "source": "example fixture",
+    "words": [
+      {
+        "word": "What",
+        "start": 0.1,
+        "end": 0.25,
+        "timing": "provided"
+      },
+      {
+        "word": "if",
+        "start": 0.35,
+        "end": 0.5,
+        "timing": "estimated"
+      },
+      {
+        "word": "your",
+        "start": 0.6,
+        "end": 0.75,
+        "timing": "provided"
+      },
+      {
+        "word": "speed",
+        "start": 0.85,
+        "end": 1,
+        "timing": "provided"
+      },
+      {
+        "word": "doubled?",
+        "start": 1.1,
+        "end": 1.25,
+        "timing": "provided"
+      },
+      {
+        "word": "The",
+        "start": 4.1,
+        "end": 4.25,
+        "timing": "provided"
+      },
+      {
+        "word": "door",
+        "start": 4.35,
+        "end": 4.5,
+        "timing": "estimated"
+      },
+      {
+        "word": "is",
+        "start": 4.6,
+        "end": 4.75,
+        "timing": "provided"
+      },
+      {
+        "word": "closed.",
+        "start": 4.85,
+        "end": 5,
+        "timing": "provided"
+      },
+      {
+        "word": "You",
+        "start": 8.1,
+        "end": 8.25,
+        "timing": "provided"
+      },
+      {
+        "word": "choose",
+        "start": 8.35,
+        "end": 8.5,
+        "timing": "estimated"
+      },
+      {
+        "word": "to",
+        "start": 8.6,
+        "end": 8.75,
+        "timing": "provided"
+      },
+      {
+        "word": "stop.",
+        "start": 8.85,
+        "end": 9,
+        "timing": "provided"
+      }
+    ]
+  },
+  "proposal": {
+    "schema": 1,
+    "narrative": {
+      "logline": "A hero discovers a power and confronts an ordinary obstacle",
+      "tone": "Curiosity",
+      "audience": "General",
+      "visual_strategy": "Use scene-specific framing",
+      "pacing": "Escalate then resolve"
+    },
+    "cast": [
+      {
+        "id": "hero",
+        "role": "Protagonist",
+        "appearance": "Approved recurring identity",
+        "acting": "Grounded and readable"
+      }
+    ],
+    "sets": [
+      {
+        "id": "lab",
+        "description": "A new laboratory corridor and workshop",
+        "lighting": "Soft daylight from left",
+        "depth": "Foreground workbench; midground actor; background door",
+        "props": [
+          {
+            "id": "door",
+            "kind": "door",
+            "description": "Closed workshop door"
+          }
+        ]
+      }
+    ],
+    "shots": [
+      {
+        "id": "s001",
+        "purpose": "Introduce the premise",
+        "visual": "Hero pauses at a workbench",
+        "set": "lab",
+        "cast": [
+          "hero"
+        ],
+        "camera": {
+          "framing": "wide",
+          "angle": "eye level",
+          "motion": "locked",
+          "target": "hero",
+          "composition": "Preserve subject and text safe area"
+        },
+        "route": {
+          "kind": "native-director",
+          "reason": "Supported hold beat; geometry still needs validation"
+        },
+        "actions": [
+          {
+            "actor": "hero",
+            "kind": "hold",
+            "start": 0,
+            "end": 4,
+            "direction": "Keep both feet planted"
+          }
+        ],
+        "captions": [
+          {
+            "words": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "emphasis": [
+              0
+            ],
+            "color": "#FFD447",
+            "entrance": "right-to-left"
+          }
+        ],
+        "vfx": [],
+        "sound": [
+          {
+            "start": 0,
+            "end": 4,
+            "description": "Quiet room tone; implement during sound stage"
+          }
+        ],
+        "continuity": "Preserve door position, hero and lighting",
+        "transition": "cut",
+        "quality": [
+          "No foot sliding or text overlap",
+          "Verify framing"
+        ]
+      },
+      {
+        "id": "s002",
+        "purpose": "Reveal obstacle",
+        "visual": "Hero examines the closed door",
+        "set": "lab",
+        "cast": [
+          "hero"
+        ],
+        "camera": {
+          "framing": "medium",
+          "angle": "eye level",
+          "motion": "gentle push",
+          "target": "door",
+          "composition": "Preserve subject and text safe area"
+        },
+        "route": {
+          "kind": "custom-native",
+          "reason": "Author the examination gesture with native rig"
+        },
+        "actions": [
+          {
+            "actor": "hero",
+            "kind": "inspect",
+            "start": 0,
+            "end": 4,
+            "direction": "Keep both feet planted",
+            "target": "door"
+          }
+        ],
+        "captions": [
+          {
+            "words": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "emphasis": [
+              5
+            ],
+            "color": "#FFD447",
+            "entrance": "right-to-left"
+          }
+        ],
+        "vfx": [],
+        "sound": [
+          {
+            "start": 0,
+            "end": 4,
+            "description": "Quiet room tone; implement during sound stage"
+          }
+        ],
+        "continuity": "Preserve door position, hero and lighting",
+        "transition": "cut",
+        "quality": [
+          "No foot sliding or text overlap",
+          "Verify framing"
+        ]
+      },
+      {
+        "id": "s003",
+        "purpose": "Resolve choice",
+        "visual": "Hero decides to stay still",
+        "set": "lab",
+        "cast": [
+          "hero"
+        ],
+        "camera": {
+          "framing": "wide",
+          "angle": "eye level",
+          "motion": "locked",
+          "target": "hero",
+          "composition": "Preserve subject and text safe area"
+        },
+        "route": {
+          "kind": "native-director",
+          "reason": "Supported hold beat; geometry still needs validation"
+        },
+        "actions": [
+          {
+            "actor": "hero",
+            "kind": "hold",
+            "start": 0,
+            "end": 4,
+            "direction": "Keep both feet planted"
+          }
+        ],
+        "captions": [
+          {
+            "words": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "emphasis": [
+              9
+            ],
+            "color": "#FFD447",
+            "entrance": "right-to-left"
+          }
+        ],
+        "vfx": [],
+        "sound": [
+          {
+            "start": 0,
+            "end": 4,
+            "description": "Quiet room tone; implement during sound stage"
+          }
+        ],
+        "continuity": "Preserve door position, hero and lighting",
+        "transition": "cut",
+        "quality": [
+          "No foot sliding or text overlap",
+          "Verify framing"
+        ]
+      }
+    ]
+  }
+}
