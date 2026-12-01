@@ -1,13 +1,13 @@
 {
-  "action": "review",
+  "action": "approve",
   "slug": "speed-doubles-part1",
   "project": {
     "kind": "artifact",
-    "id": 15424862484,
-    "sha256": "f183136af55107d72e804f2598ca28b31d4a9395a4ea2d84ad181e57a35c03f3"
+    "id": 15505224414,
+    "sha256": "d8bf655d5ee2b334ec2e0390112add96c6a561534d9531a5e30637d388150fb6"
   },
   "voice_sha256": "cf41a73c38f8aff5748131d85ef1d7a13884d88dcc0e171c886f0f86389b428d",
   "expected_stage": "style",
-  "authoring_plan": "speed-doubles-part1-style-v1",
-  "stills": "1.5,4.8,9.5,13.2,16,18,20,24.5,37.5,45.5,52,59,62,65,82.8,90,93.5,114,120"
+  "review_id": "43b8f3feff1a4fedaeacc444ce0e5f6d",
+  "decision": "explicit-user-approval"
 }
