@@ -151,7 +151,10 @@ export function compileDirector(raw,{productionPlan}={}) {
    }}
    adaptivePlan=compileAdaptiveCamera({shot:intent,format:productionPlan.format,world:{x:wx,y:wy,width:w,height:h},tracks});
    const viewport={width:productionPlan.format.width,height:productionPlan.format.height};
-   for(const t of knots)verifyAdaptiveFrame(adaptivePlan,sampleAdaptiveCamera(adaptivePlan,t,viewport),roi(t));
+   for(const t of knots){
+    const actual=roi(t);
+    verifyAdaptiveFrame(adaptivePlan,sampleAdaptiveCamera(adaptivePlan,t,viewport,actual),actual);
+   }
    if(intent.camera.adaptive.join==='match'){
     if(!adaptiveShots.length)fail(shot.id+': matched join needs preceding native shot');
     auditAdaptiveJoin(adaptiveShots.at(-1),adaptivePlan,viewport);
@@ -161,7 +164,8 @@ export function compileDirector(raw,{productionPlan}={}) {
   const storyboard=Object.freeze({id:shot.id,start,end:stop,line:typeof shot.line==='string'?shot.line:'',
    in:Object.freeze({type:'cut'}),camera:Object.freeze({version:2})});
   return Object.freeze({storyboard,frame,draw(g,t,viewport){
-   const f=frame(t),cam=adaptivePlan?verifyAdaptiveFrame(adaptivePlan,sampleAdaptiveCamera(adaptivePlan,t,viewport),roi(t)):sampleCamera(cameraPlan,t,viewport);
+   const f=frame(t),actual=adaptivePlan?roi(t):null;
+   const cam=adaptivePlan?verifyAdaptiveFrame(adaptivePlan,sampleAdaptiveCamera(adaptivePlan,t,viewport,actual),actual):sampleCamera(cameraPlan,t,viewport);
    g.fillStyle=set.light.sky;g.fillRect(0,0,viewport.width,viewport.height);
    cameraLayer(g,cam,1,ctx=>drawSet(ctx,set,{state:f.state,moved:f.moved,actors:[{
     layer:10,depth:actor.depth,paint:c=>drawFigure(c,{x:f.x,y:actor.y,s:actor.scale,facing,

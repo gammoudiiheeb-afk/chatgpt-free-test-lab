@@ -62,10 +62,18 @@ export function compileAdaptiveCamera({shot,format,world,tracks}){
  compiled.set(result,{native,targets,world:w,ids});
  return result;
 }
-export function sampleAdaptiveCamera(p,t,viewport){
+export function sampleAdaptiveCamera(p,t,viewport,actual){
  const c=compiled.get(p);check(c,'compile before sampling');
  check(viewport&&finite(viewport.width)&&finite(viewport.height)&&viewport.width>0&&viewport.height>0&&Math.abs(viewport.width/viewport.height-p.aspect)<.005,'viewport differs from approved aspect');
- const state=sampleCamera(c.native,t,viewport),unsafe=state.issues.find(i=>i.severity==='error'||i.code==='SAFE_AREA_OVERFLOW');
+ let actualTargets;
+ if(actual!==undefined){
+  check(actual&&typeof actual==='object'&&!Array.isArray(actual),'invalid actual ROI collection');
+  actualTargets=Object.fromEntries(c.ids.map(id=>{
+   check(Object.hasOwn(actual,id),'actual ROI missing '+id);
+   return [id,box(actual[id])];
+  }));
+ }
+ const state=sampleCamera(c.native,t,viewport,{actualTargets}),unsafe=state.issues.find(i=>i.severity==='error'||i.code==='SAFE_AREA_OVERFLOW');
  check(!unsafe,p.shotId+' '+(unsafe?.code??'')+' '+(unsafe?.targetId??''));
  return state;
 }
@@ -81,7 +89,7 @@ export function verifyAdaptiveFrame(p,state,actual){
  return state;
 }
 export function adaptiveCameraView(g,p,t,viewport,actual,draw){
- const state=verifyAdaptiveFrame(p,sampleAdaptiveCamera(p,t,viewport),actual);
+ const state=verifyAdaptiveFrame(p,sampleAdaptiveCamera(p,t,viewport,actual),actual);
  cameraLayer(g,state,1,draw);return state;
 }
 export function auditAdaptiveJoin(previous,next,viewport){

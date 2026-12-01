@@ -49,4 +49,26 @@ for(const aspect of ['16:9','9:16']){
  assert.ok(samples[1]>=.54&&samples[1]<=.56,'medium primary subject occupancy');
  assert.ok(samples.every((n,i)=>i===0||n>samples[i-1]),'tighter lenses should increase subject prominence');
 }
-console.log('PASS adaptive camera: both aspects, 7 modes, named geometry, safe area, actual ROI, matched joins, deterministic seeks, invalid inputs, target-relative lens occupancy');
+// Reproduce the portrait failure: interpolated geometry can miss a
+// moving limb when the combined subject/prop spans the available width.
+// Live geometry augments fit, not the authored tracking aim. Never relax QC.
+{
+ const f=fmt('9:16',false),v={width:f.width,height:f.height};
+ const p=build(shot({secondary_targets:['prop'],facing:0,look_room:0}),f);
+ const t=1,actual={hero:{x:300,y:395,width:170,height:215},prop:prop.box};
+ const old=sampleAdaptiveCamera(p,t,v);
+ assert.throws(()=>verifyAdaptiveFrame(p,old,actual),/ACTUAL_ROI_OUTSIDE_SAFE_AREA/);
+ const fixed=sampleAdaptiveCamera(p,t,v,actual);
+ assert.ok(fixed.height>old.height,'actual limb extent must widen a tight frame');
+ assert.deepEqual(fixed.targets.find(x=>x.id==='hero').box,actual.hero,'QC must record actual, not interpolated ROI');
+ verifyAdaptiveFrame(p,fixed,actual);
+ assert.deepEqual(sampleAdaptiveCamera(p,t,v,actual),fixed,'live fit deterministic');
+ assert.throws(()=>sampleAdaptiveCamera(p,t,v,{hero:actual.hero}),/actual ROI missing/);
+ assert.throws(()=>sampleAdaptiveCamera(p,t,v,{...actual,hero:{...actual.hero,x:9999}}),/TARGET_OUTSIDE_WORLD|TARGET_CLIPPED|SAFE_AREA_OVERFLOW/);
+ const locked=build(shot({mode:'locked',facing:0,look_room:0}),f);
+ const lockedStart=sampleAdaptiveCamera(locked,0,v);
+ const lockedLive=sampleAdaptiveCamera(locked,1,v,{hero:{x:500,y:400,width:100,height:200}});
+ assert.equal(lockedLive.cx,lockedStart.cx);assert.equal(lockedLive.cy,lockedStart.cy);assert.equal(lockedLive.height,lockedStart.height);
+ assert.throws(()=>sampleAdaptiveCamera(locked,1,v,{hero:{x:1500,y:400,width:100,height:200}}),/TARGET_CLIPPED|SAFE_AREA_OVERFLOW/);
+}
+console.log('PASS adaptive camera: both aspects, 7 modes, named geometry, safe area, actual ROI, matched joins, deterministic seeks, invalid inputs, target-relative lens occupancy, exact-frame portrait fit and locked-camera invariance');

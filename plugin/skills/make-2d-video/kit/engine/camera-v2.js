@@ -116,7 +116,7 @@ function union(boxes) {
 }
 const issue=(issues,code,severity,message,targetId)=>issues.push({code,severity,message,...(targetId===undefined?{}:{targetId})});
 
-function solve(plan,t,viewport,issues) {
+function solve(plan,t,viewport,issues,actualBoxes=null) {
   const {world,mode,safeArea:safe,anchor}=plan,aspect=viewport.width/viewport.height;
   positive(aspect,'viewport aspect');
   const maxWorldHeight=Math.min(world.height,world.width/aspect);
@@ -124,8 +124,12 @@ function solve(plan,t,viewport,issues) {
   const limit=Math.min(maxWorldHeight,plan.maxHeight??Infinity);
   const tracking=['follow','two','insert'].includes(mode);
   const targetTime=mode==='locked'?0:t;
-  const actual=plan.targets.map(target=>targetAt(target,targetTime)),group=union(actual);
-  let desiredHeight=plan.height,cx,cy,aimGroup=group;
+  const planned=plan.targets.map(target=>targetAt(target,targetTime));
+  // Preserve authored aim and timing. Fit the union of the planned envelope and
+  // the exact rendered ROI, so interpolation cannot hide a limb at the margin.
+  // Locked cameras must never move in response to live bounds.
+  const group=union(actualBoxes&&mode!=='locked'?[...planned,...actualBoxes.values()]:planned);
+  let desiredHeight=plan.height,cx,cy,aimGroup=union(planned);
   if(tracking){
     const future=clamp(t+(mode==='follow'?plan.lookAhead:0),0,plan.duration);
     aimGroup=union(plan.targets.map(target=>filteredTargetAt(target,future,plan.smoothing)));
@@ -172,18 +176,25 @@ function solve(plan,t,viewport,issues) {
 }
 
 /** Sample any timestamp in any order. Out-of-range finite time holds endpoints. */
-export function sampleCamera(plan,t,viewport) {
+export function sampleCamera(plan,t,viewport,{actualTargets}={}) {
   if(!plans.has(plan))throw new TypeError('Use createCameraPlan before sampleCamera');
   t=clamp(finite(t,'camera time'),0,plan.duration);object(viewport,'viewport');
   viewport={width:positive(viewport.width,'viewport.width'),height:positive(viewport.height,'viewport.height')};
-  const issues=[],pose=solve(plan,plan.mode==='locked'?0:t,viewport,issues);
+  let actualBoxes=null;
+  if(actualTargets!==undefined){
+    object(actualTargets,'actualTargets');
+    if(Object.keys(actualTargets).length!==plan.targets.length||plan.targets.some(target=>!Object.hasOwn(actualTargets,target.id)))
+      throw new TypeError('actualTargets must contain exactly the declared target IDs');
+    actualBoxes=new Map(plan.targets.map(target=>[target.id,copyBox(actualTargets[target.id],'actual target '+target.id)]));
+  }
+  const issues=[],pose=solve(plan,plan.mode==='locked'?0:t,viewport,issues,actualBoxes);
   for(const [key,value]of Object.entries(pose))finite(value,`camera ${key}`);
   positive(pose.scale,'camera scale');
   const state={schema:'aitrends.camera-state.v2',time:t,mode:plan.mode,fit:plan.fit,...pose,viewport,world:plan.world,
     visible:{x:pose.cx-pose.width/2,y:pose.cy-pose.height/2,width:pose.width,height:pose.height},safeArea:plan.safeArea,targets:[],issues};
   const eps=Math.max(viewport.width,viewport.height)*1e-7,w=plan.world;
   for(const target of plan.targets){
-    const box=targetAt(target,t),point=worldToScreen(state,box),screen={x:point.x,y:point.y,width:positive(box.width*pose.scale,'target screen width'),height:positive(box.height*pose.scale,'target screen height')};
+    const box=actualBoxes?actualBoxes.get(target.id):targetAt(target,t),point=worldToScreen(state,box),screen={x:point.x,y:point.y,width:positive(box.width*pose.scale,'target screen width'),height:positive(box.height*pose.scale,'target screen height')};
     state.targets.push({id:target.id,box,screen});
     if(box.x<w.x-1e-7||box.y<w.y-1e-7||box.x+box.width>w.x+w.width+1e-7||box.y+box.height>w.y+w.height+1e-7)
       issue(issues,'TARGET_OUTSIDE_WORLD',plan.fit?'error':'warning','Declared target region extends outside the drawable world.',target.id);
