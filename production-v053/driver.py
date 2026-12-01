@@ -317,7 +317,19 @@ def execute(r):
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
                 manager=pm("status")
                 require(manager["active"]["id"]=="batch-002" and next(x for x in manager["stages"] if x["id"]=="batch-001")["status"]=="APPROVED","Earlier approval was invalidated")
-            if a=="review" and stage=="batch-001" and r.get("authoring_plan")=="infinite-iq-batch-001-v1":
+            if a=="review" and stage=="batch-001" and r.get("authoring_plan")=="speed-doubles-part1-batch-001-v1":
+                require(slug=="speed-doubles-part1","Unknown batch project")
+                rel="scenes/batches/batch-001/zz-motion.js"
+                src=Path(__file__).parent/"plans/speed-doubles-part1-batch-001-v1"/rel
+                dst=p/rel
+                dst.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(src,dst)
+                run("node","--check",dst)
+                require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
+                assert_landscape(p)
+                manager=pm("status")
+                require(manager["active"]["id"]=="batch-001" and all(x["status"]=="APPROVED" for x in manager["stages"] if x["id"] in ("intake","storyboard","style")),"Prior approval invalidated")
+            elif a=="review" and stage=="batch-001" and r.get("authoring_plan")=="infinite-iq-batch-001-v1":
                 require(slug=="infinite-iq","Unknown batch project")
                 rel="scenes/batches/batch-001/style-samples.js"
                 root=Path(__file__).parent/"plans/infinite-iq-batch-001-v1"
