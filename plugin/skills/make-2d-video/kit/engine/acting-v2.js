@@ -12,6 +12,8 @@ const rot=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.c
 const valid=p=>Array.isArray(p)&&p.length===2&&p.every(finite);
 const sides=['F','B'], joints=['head','sh','hip','eF','hF','eB','hB','kF','fF','kB','fB'];
 const base=POSES.stand;
+// Near-extended resting legs, without an IK singularity.
+const STAND_HIP=-102.8;
 export const LIMB_LENGTHS=Object.freeze(Object.fromEntries(sides.map(s=>[s,Object.freeze({
  upper:dist(base.sh,base['e'+s]),lower:dist(base['e'+s],base['h'+s]),thigh:52,shin:52,
  bend:Math.sign((base['h'+s][0]-base.sh[0])*(base['e'+s][1]-base.sh[1])-(base['h'+s][1]-base.sh[1])*(base['e'+s][0]-base.sh[0]))})])));
@@ -35,6 +37,7 @@ function arms(p,angles={F:0,B:0},bend=0){
 }
 export function neutralPoseV2(){
  const p=Object.fromEntries(joints.map(k=>[k,[...base[k]]]));
+ for(const k of ['hip','sh','head','eF','hF','eB','hB'])p[k][1]+=STAND_HIP-base.hip[1];
  return feet(p);
 }
 // Integrated velocity profile: smooth acceleration/deceleration, constant middle.
@@ -69,17 +72,21 @@ export function locomotionV2(t,{from,to,duration,scale=1,mode='walk'}){
   p['f'+s]=[x-root,y];contacts[s]=Math.abs(y)<1e-9;
  }
  const activity=ease(q/.8)*ease((count-q)/.8);
- const bob=(run?8:5)*(1-Math.cos(2*Math.PI*q))/2;
- let hy=-100+(run?5:7)*activity+bob*activity;
+ const bob=(run?4:2.5)*(1-Math.cos(2*Math.PI*q))/2;
+ // Compression during support, elevation during flight. Feasibility still
+ // takes priority over expressive motion and never stretches the leg.
+ const flight=run?Math.min(-p.fF[1],-p.fB[1]):0;
+ let hy=STAND_HIP+((run?3:1.8)+bob)*activity-.65*flight;
  for(const s of sides){
   const f=p['f'+s],dx=f[0];
-  check(Math.abs(dx)<103.5,'stride is unreachable');
-  hy=Math.max(hy,f[1]-Math.sqrt(103.5**2-dx*dx));
+  check(Math.abs(dx)<103.8,'stride is unreachable');
+  hy=Math.max(hy,f[1]-Math.sqrt(103.8**2-dx*dx));
  }
- const lean=(run?13:4)*activity;
- p.hip=[0,hy];p.sh=[lean,hy-74];p.head=[3+lean*1.35,hy-108];
+ const lean=(run?18:5)*activity;
+ p.hip=[0,hy];p.sh=[lean,hy-Math.sqrt(74**2-lean**2)];
+ p.head=[p.sh[0]+3+lean*.15,p.sh[1]-34];
  // Ipsilateral arm moves opposite the swinging leg, with natural elbow flex.
- const a=(run?.52:.32)*Math.sin(Math.PI*q)*activity;
+ const a=(run?.65:.42)*Math.sin(Math.PI*q)*activity;
  arms(p,{F:a,B:-a},(run?.74:.10)*activity);
  feet(p);
  return {x:from+facing*root*scale,facing,pose:p,contacts,mode};
@@ -90,7 +97,7 @@ export function seatTransitionV2(t,{duration=1,seatHeight=72,standUp=false}={}){
  check([t,duration,seatHeight].every(finite)&&duration>0&&seatHeight>=55&&seatHeight<=84,'invalid seat geometry');
  const q=standUp?1-ease(t/duration):ease(t/duration);
  const p=neutralPoseV2(),lean=24*Math.sin(Math.PI*q)**2;
- p.hip=[-35*q,mix(-100,-seatHeight,q)];
+ p.hip=[-35*q,mix(STAND_HIP,-seatHeight,q)];
  p.sh=[p.hip[0]+lean,p.hip[1]-Math.sqrt(74**2-lean**2)];
  p.head=[p.sh[0]+3+lean*.2,p.sh[1]-34];
  arms(p,{F:-.13*q,B:.08*q},.08*q);
@@ -166,7 +173,16 @@ export function validateActingFrame(actor,{set,contacts,seatId=null,contactId=nu
   const o=set.objects.find(x=>x.id===id);check(o&&[m.x,m.y].every(finite),'unknown moved prop');
   const r={x:m.x,y:m.y,w:o.w,h:o.h};
   check(r.x>=w.x&&r.y>=w.y&&r.x+r.w<=w.x+w.w&&r.y+r.h<=w.y+w.h,'held prop outside world '+id);
-  for(const obstacle of solids)if(obstacle.id!==id)check(!overlap(r,obstacle),'held prop collision '+id+' / '+obstacle.id);
+  // A held object can hit another resting prop even when neither is a solid
+  // obstacle in the actor's lane. Use the authored source depth as a
+  // conservative interaction plane; do not mistake paint ordering for physics.
+  const obstacles=set.objects.filter(b=>b.id!==id&&
+   ((b.solid&&!(b.kind==='door'&&(state[b.id]??0)>.85))||['bag','vessel'].includes(b.kind))&&
+   (Math.abs(b.depth-o.depth)<=24*z||solids.includes(b)));
+  for(const obstacle of obstacles){
+   const other=moved[obstacle.id],bounds=other?{...obstacle,x:other.x,y:other.y}:obstacle;
+   check(!overlap(r,bounds),'held prop collision '+id+' / '+obstacle.id);
+  }
  }
  return true;
 }

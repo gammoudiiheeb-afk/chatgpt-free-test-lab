@@ -33,8 +33,8 @@ def fixture(p,aspect):
     sequences=[
         [{'type':'run','to':570,'end':1.5},{'type':'walk','to':740,'end':3.0},{'type':'sit','target':'bench','end':3.8},
          {'type':'hold','end':4.15},{'type':'stand','end':5}],
-        [{'type':'walk','to':990,'end':2.0},{'type':'handle-prop','target':'tool-bag','hand':'F','lift':[1020,493],'end':4.0},
-         {'type':'handle-prop','target':'cup','hand':'B','lift':[1020,503],'end':6.0}]]
+        [{'type':'walk','to':990,'end':2.0},{'type':'handle-prop','target':'tool-bag','hand':'F','lift':[1027,501],'end':4.0},
+         {'type':'handle-prop','target':'cup','hand':'B','lift':[1049,503],'end':6.0}]]
     cast=[{'id':'hero','role':'technician','appearance':'blue hoodie','acting':'Natural gait and purposeful contacts'}]
     sets=[{'id':'repair-bay','description':'Invented remote repair bay','lighting':'dusk','depth':'layered','props':[
         {'id':'bench','kind':'seat','description':'Supported bench'},
@@ -63,8 +63,8 @@ def fixture(p,aspect):
         'materials':{'metal':{'body':'#427e8f','edge':'#c0e4d8','shade':'#23394a'},'cloth':{'body':'#b48b52','edge':'#f2d4a0','shade':'#73543c'}},
         'objects':[{'id':'bench','kind':'seat','material':'metal','x':650,'y':556,'w':100,'h':144,'depth':650},
                    {'id':'table','kind':'surface','material':'metal','x':1000,'y':565,'w':165,'h':135,'depth':665},
-                   {'id':'tool-bag','kind':'bag','material':'cloth','x':1002,'y':515,'w':40,'h':50,'depth':666},
-                   {'id':'cup','kind':'vessel','material':'cloth','x':1039,'y':545,'w':21,'h':20,'depth':666},
+                   {'id':'tool-bag','kind':'bag','material':'cloth','x':1010,'y':515,'w':30,'h':50,'depth':666},
+                   {'id':'cup','kind':'vessel','material':'cloth','x':1047,'y':545,'w':21,'h':20,'depth':666},
                    {'id':'view','kind':'window','material':'metal','x':460,'y':220,'w':380,'h':220,'layer':0}]}},
         'shots':[{'id':'s1','set':'repair-bay','start':0,'end':5,'actor':actor,'beats':sequences[0]},
                  {'id':'s2','set':'repair-bay','start':5,'end':11,'actor':dict(actor,x=740),'beats':sequences[1]}]}
