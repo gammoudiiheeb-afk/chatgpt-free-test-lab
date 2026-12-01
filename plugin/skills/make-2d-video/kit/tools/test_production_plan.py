@@ -88,6 +88,9 @@ class ProductionPlanTests(unittest.TestCase):
     def test_caption_missing_word(self):
         self.reject(lambda f: f["proposal"]["shots"][0]["captions"][0]["words"].pop(), "coverage/order")
 
+    def test_large_caption_index_is_rejected_without_allocating_range(self):
+        self.reject(lambda f: f["proposal"]["shots"][0]["captions"][0].update(words=[0,10**30]), "caption references")
+
     def test_invalid_emphasis(self):
         self.reject(lambda f: f["proposal"]["shots"][0]["captions"][0].update(emphasis=[999]), "invalid emphasis")
 

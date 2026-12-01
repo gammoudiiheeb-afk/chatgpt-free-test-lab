@@ -58,7 +58,10 @@ def fingerprint(obj):
 
 
 def numeric(value):
-    return type(value) in (int, float) and math.isfinite(value)
+    try:
+        return type(value) in (int, float) and math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def validate_shape(value, spec, path="$"):
@@ -247,8 +250,8 @@ def compile_plan(cfg, story, words_document, proposal, source_hashes, voice_seco
         require(caption_enabled or not p["captions"], label + "captions disabled in config")
         for cue in p["captions"]:
             refs = cue["words"]
-            require(refs == list(range(refs[0], refs[-1] + 1))
-                    and len(refs) == len(set(refs)) and set(refs) <= set(assigned[pos]),
+            require(all(b == a + 1 for a, b in zip(refs, refs[1:]))
+                    and set(refs) <= set(assigned[pos]),
                     label + "caption references must be contiguous assigned words")
             require(len(cue["emphasis"]) == len(set(cue["emphasis"]))
                     and set(cue["emphasis"]) <= set(refs),

@@ -27,8 +27,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          command -v ffmpeg
-          command -v ffprobe
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
           mkdir -p "$GITHUB_WORKSPACE/planner-evidence"
           git rev-parse HEAD > "$GITHUB_WORKSPACE/planner-evidence/SOURCE_COMMIT.txt"
           python tools/version_guard.py check --json | tee "$GITHUB_WORKSPACE/planner-evidence/version-guard.json"
