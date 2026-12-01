@@ -336,7 +336,20 @@ def execute(r):
                     run("node","--check",dst)
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
                 require(pm("status")["active"]["id"]=="batch-001","Earlier approval was invalidated")
-            if a=="review" and stage=="style" and r.get("authoring_plan")=="infinite-iq-style-v1":
+            if a=="review" and stage=="style" and r.get("authoring_plan")=="speed-doubles-part1-style-v1":
+                require(slug=="speed-doubles-part1","Unknown style project")
+                root=Path(__file__).parent/"plans/speed-doubles-part1-style-v1"
+                rels=["scenes/sets/speed.js","scenes/cast-roster.js","style/identity.md"]
+                rels += [f"scenes/batches/batch-{i:03d}/style-samples.js" for i in range(1,7)]
+                for rel in rels:
+                    dst=p/rel
+                    dst.parent.mkdir(parents=True,exist_ok=True)
+                    shutil.copyfile(root/rel,dst)
+                    if dst.suffix==".js": run("node","--check",dst)
+                require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
+                assert_landscape(p)
+                require(pm("status")["active"]["id"]=="style","Earlier approval was invalidated")
+            elif a=="review" and stage=="style" and r.get("authoring_plan")=="infinite-iq-style-v1":
                 require(slug=="infinite-iq","Unknown style project")
                 root=Path(__file__).parent/"plans/infinite-iq-style-v1"
                 for rel in ["scenes/sets/iq.js","scenes/batches/batch-001/style-samples.js","scenes/batches/batch-002/style-samples.js","scenes/cast-roster.js","style/identity.md"]:
