@@ -205,6 +205,85 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 2000
+              },
+              "adaptive": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mode",
+                  "lens",
+                  "secondary_targets",
+                  "anchor",
+                  "facing",
+                  "look_room",
+                  "join"
+                ],
+                "properties": {
+                  "mode": {
+                    "enum": [
+                      "locked",
+                      "follow",
+                      "two",
+                      "insert",
+                      "pan",
+                      "dolly",
+                      "reveal"
+                    ]
+                  },
+                  "lens": {
+                    "enum": [
+                      "wide",
+                      "two",
+                      "medium",
+                      "close",
+                      "insert"
+                    ]
+                  },
+                  "secondary_targets": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                    },
+                    "minItems": 0,
+                    "maxItems": 16
+                  },
+                  "anchor": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "facing": {
+                    "enum": [
+                      -1,
+                      0,
+                      1
+                    ]
+                  },
+                  "look_room": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "join": {
+                    "enum": [
+                      "cut",
+                      "match"
+                    ]
+                  }
+                }
               }
             },
             "required": [

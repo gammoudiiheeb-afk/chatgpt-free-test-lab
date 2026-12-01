@@ -39,6 +39,7 @@ For a new intake, use `python tools/new_project.py --name <slug> --voice "<path>
 | [style-bible.md](references/style-bible.md) | Visual identity, framing, colour, acting, aspect ratio |
 | [engine-api.md](references/engine-api.md) | Config, scene APIs, shot schema, visual and camera libraries |
 | [cinematic-camera.md](references/cinematic-camera.md) | World-space camera plans, targets, composition, deterministic movement and camera QC |
+| [adaptive-camera.md](references/adaptive-camera.md) | Structured approved intent, actual target tracks, caption safe area and matched joins |
 | [procedural-visual-builder.md](references/procedural-visual-builder.md) | Assemble original sets and use the shared depth/occlusion rule |
 | [unified-director.md](references/unified-director.md) | Optional approved-beat compiler and unified camera, acting and procedural-set workflow |
 | [facial-acting.md](references/facial-acting.md) | Optional expression tracks on the same character rig |

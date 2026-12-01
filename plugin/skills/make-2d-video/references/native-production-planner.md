@@ -14,3 +14,6 @@ The manager writes `story/production-proposal.json` and `story/production-plan.j
 Plan intent includes cast/set references, camera framing, action tracks, captions, VFX, sound and quality checks. Native-director shots require Camera V2 in the storyboard. Explicit storyboard set IDs must match the proposal. Custom-native is an intentional implementation route, not proof of render readiness. Real geometry, rendering and audio are subsequent missions/stages.
 
 Legacy state migration (including same-release states lacking the planning contract) requires explicit `migrate`; archives old state, retains valid intake approval, and restarts storyboard/downstream review. No legacy storyboard approval substitutes for the new plan. Unknown contract versions block. The read-only M002 compiler remains available for diagnostics, never to advance the workflow. Development version labels remain 0.5.3 pending the final release migration; do not publish this as a release.
+
+
+For new proposals, use the structured `camera.adaptive` directive as described in [Adaptive Cinematic Camera](adaptive-camera.md). Bind named targets to actual authored geometry during batch implementation; do not invent an automatic camera angle from prose.

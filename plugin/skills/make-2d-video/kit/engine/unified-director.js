@@ -3,6 +3,7 @@
 import { E, getShot, registerShot } from './core.js';
 import { drawFigure } from './rig2d.js';
 import { createCameraPlan, sampleCamera, cameraLayer } from './camera-v2.js';
+import { compileAdaptiveCamera, sampleAdaptiveCamera, verifyAdaptiveFrame, auditAdaptiveJoin } from './adaptive-camera.js';
 import { groundedWalk, seatedBeat, handContact, propContact } from './acting-v1.js';
 import { compileSet, drawSet, setAnchor } from './procedural-set.js';
 
@@ -18,7 +19,10 @@ const box = (a,b) => {
 const compiled = new WeakSet();
 
 
-export function compileDirector(raw) {
+export function compileDirector(raw,{productionPlan}={}) {
+ if(productionPlan!==undefined&&(!productionPlan||productionPlan.schema!==1||!Array.isArray(productionPlan.shots)||productionPlan.status!=='INTENT_VALIDATED_NOT_RENDER_READY'))fail('invalid normalized production plan');
+ const planned=productionPlan?new Map(productionPlan.shots.map(s=>[s.id,s])):null;
+ const adaptiveShots=[];
  if(!raw||raw.schema!==1||!raw.sets||Array.isArray(raw.sets)||!Array.isArray(raw.shots)||!raw.shots.length||raw.shots.length>100)fail('expected schema 1 with sets and 1–100 shots');
  const sets=new Map(Object.entries(raw.sets).map(([key,spec])=>{
   if(!id(key))fail('invalid set ID');
@@ -119,10 +123,41 @@ export function compileDirector(raw) {
   const cameraPlan=createCameraPlan({world:{x:wx,y:wy,width:w,height:h},duration,mode:cameraMode,height,
    targets:[cameraMode==='locked'?{id:'action',box:times.map(bounds).reduce(box)}:target],
    smoothing:.24,lookAhead:.10,safeArea:{left:.06,right:.06,top:.05,bottom:.06}});
+  let adaptivePlan=null,roi=null;
+  if(planned){
+   const intent=planned.get(shot.id);
+   if(!intent||intent.set!==shot.set||intent.start!==start||intent.end!==stop||intent.route?.kind!=='native-director'||intent.cast?.length!==1)fail(shot.id+': reviewed plan/implementation mismatch');
+   if(!intent.camera?.adaptive)fail(shot.id+': reviewed adaptive camera missing');
+   const actorId=intent.cast[0],ids=[intent.camera.target,...intent.camera.adaptive.secondary_targets];
+   if(objects.has(actorId))fail(shot.id+': actor/prop ID collision');
+   roi=t=>{
+    const f=frame(t),z=actor.scale,pts=Object.values(f.pose).filter(v=>Array.isArray(v)&&v.length===2&&v.every(finite));
+    const xs=pts.map(v=>f.x+v[0]*facing*z),ys=pts.map(v=>actor.y+v[1]*z),m=42*z;
+    const result={[actorId]:{x:Math.min(...xs)-m,y:Math.min(...ys)-m,width:Math.max(...xs)-Math.min(...xs)+2*m,height:Math.max(...ys)-Math.min(...ys)+2*m}};
+    for(const id of ids){
+     if(id===actorId)continue;
+     if(id==='environment'){if(!shot.camera?.environmentBox)fail(shot.id+': explicit environment ROI required');result[id]=shot.camera.environmentBox;continue;}
+     const o=objects.get(id);if(!o)fail(shot.id+': no actual prop geometry '+id);
+     const m=f.moved[id];result[id]={x:m?.x??o.x,y:m?.y??o.y,width:o.w,height:o.h};
+    }
+    return result;
+   };
+   const knots=times;
+   const tracks=Object.fromEntries(ids.map(id=>[id,{keyframes:[]}]));
+   for(const t of knots){const actual=roi(t);for(const id of ids)tracks[id].keyframes.push({t,...actual[id]});}
+   adaptivePlan=compileAdaptiveCamera({shot:intent,format:productionPlan.format,world:{x:wx,y:wy,width:w,height:h},tracks});
+   const viewport={width:productionPlan.format.width,height:productionPlan.format.height};
+   for(const t of knots)verifyAdaptiveFrame(adaptivePlan,sampleAdaptiveCamera(adaptivePlan,t,viewport),roi(t));
+   if(intent.camera.adaptive.join==='match'){
+    if(!adaptiveShots.length)fail(shot.id+': matched join needs preceding native shot');
+    auditAdaptiveJoin(adaptiveShots.at(-1),adaptivePlan,viewport);
+   }
+   adaptiveShots.push(adaptivePlan);
+  }
   const storyboard=Object.freeze({id:shot.id,start,end:stop,line:typeof shot.line==='string'?shot.line:'',
    in:Object.freeze({type:'cut'}),camera:Object.freeze({version:2})});
   return Object.freeze({storyboard,frame,draw(g,t,viewport){
-   const f=frame(t),cam=sampleCamera(cameraPlan,t,viewport);
+   const f=frame(t),cam=adaptivePlan?verifyAdaptiveFrame(adaptivePlan,sampleAdaptiveCamera(adaptivePlan,t,viewport),roi(t)):sampleCamera(cameraPlan,t,viewport);
    g.fillStyle=set.light.sky;g.fillRect(0,0,viewport.width,viewport.height);
    cameraLayer(g,cam,1,ctx=>drawSet(ctx,set,{state:f.state,moved:f.moved,actors:[{
     layer:10,depth:actor.depth,paint:c=>drawFigure(c,{x:f.x,y:actor.y,s:actor.scale,facing,
@@ -130,6 +165,7 @@ export function compileDirector(raw) {
    }]}));
   }});
  });
+ if(planned&&(planned.size!==shots.length||productionPlan.shots.length!==shots.length||productionPlan.shots.some((s,i)=>s.id!==shots[i].storyboard.id)))fail('reviewed plan must match complete native director shot sequence');
  const result=Object.freeze({shots:Object.freeze(shots),duration:end,
   diagnostics:Object.freeze(diagnostics),storyboard:Object.freeze(shots.map(s=>s.storyboard))});
  compiled.add(result);

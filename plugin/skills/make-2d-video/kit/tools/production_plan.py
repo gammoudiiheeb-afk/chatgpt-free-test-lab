@@ -196,6 +196,30 @@ def compile_plan(cfg, story, words_document, proposal, source_hashes, voice_seco
                 label + "ambiguous or reserved target ID")
         targets = set(actors) | set(shot_props) | {"environment"}
         require(p["camera"]["target"] in targets, label + "unknown camera target")
+        adaptive = p["camera"].get("adaptive")
+        if adaptive is not None:
+            selected = [p["camera"]["target"], *adaptive["secondary_targets"]]
+            require(len(set(selected)) == len(selected) and set(selected) <= targets,
+                    label + "invalid adaptive camera targets")
+            require(adaptive["mode"] != "two" or len(selected) >= 2,
+                    label + "two camera requires two targets")
+            require(adaptive["mode"] != "insert" or len(selected) == 1,
+                    label + "insert camera requires exactly one target")
+            anchor = adaptive["anchor"]
+            ax = anchor["x"] - adaptive["facing"] * adaptive["look_room"]
+            top = safe_zone[3] if caption_enabled and cfg.get("aspect", "16:9") == "9:16" else .06
+            bottom = 1 - safe_zone[1] if caption_enabled and cfg.get("aspect", "16:9") != "9:16" else .06
+            require(0 <= adaptive["look_room"] <= .25 and .06 < ax < .94
+                    and top < anchor["y"] < 1 - bottom and 0 < anchor["x"] < 1,
+                    label + "adaptive composition anchor outside safe frame")
+            require(isinstance(shot.get("camera"), dict) and shot["camera"].get("version") == 2,
+                    label + "adaptive camera requires storyboard Camera V2")
+            if adaptive["join"] == "match":
+                prev = proposal["shots"][pos - 1] if pos else None
+                previous = prev["camera"].get("adaptive") if prev else None
+                require(previous is not None and prev["set"] == p["set"]
+                        and bool(set(selected) & set([prev["camera"]["target"], *previous["secondary_targets"]])),
+                        label + "match requires previous adaptive shot in same set with shared target")
         route = p["route"]["kind"]
         require(route != "blocked", label + "blocked route: " + p["route"]["reason"])
         if route == "native-director":
