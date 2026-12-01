@@ -33,4 +33,20 @@ assert.throws(()=>build(shot({mode:'two'})),/two requires/);
 assert.throws(()=>build(shot({anchor:{x:.5,y:.1}}),fmt('9:16')),/outside safe/);
 assert.throws(()=>build(shot(),fmt(),{hero:{keyframes:[moving.keyframes[0]]}}),/endpoints/);
 assert.throws(()=>sampleAdaptiveCamera(build(shot(),fmt(),{hero:{box:{x:9999,y:400,width:100,height:200}}}),0,fmt()),/TARGET_OUTSIDE_WORLD|TARGET_CLIPPED/);
-console.log('PASS adaptive camera: both aspects, 7 modes, named geometry, safe area, actual ROI, matched joins, deterministic seeks, invalid inputs');
+// Regression from visual inspection: medium must not become an extreme
+// wide shot simply because an authored background has more overscan.
+for(const aspect of ['16:9','9:16']){
+ const f=fmt(aspect,false),v={width:f.width,height:f.height};
+ const s=shot({facing:0,look_room:0}),tr={hero:{box:{x:660,y:400,width:100,height:200}}};
+ const huge={x:-10000,y:-10000,width:22000,height:22000};
+ const samples=['wide','medium','close','insert'].map(lens=>{
+  const a=shot({lens,facing:0,look_room:0});
+  const small=sampleAdaptiveCamera(build(a,f,tr,world),1,v);
+  const large=sampleAdaptiveCamera(build(a,f,tr,huge),1,v);
+  assert.ok(Math.abs(small.scale-large.scale)<1e-7,'lens changed with irrelevant world extent');
+  return small.targets[0].screen.height/v.height;
+ });
+ assert.ok(samples[1]>=.54&&samples[1]<=.56,'medium primary subject occupancy');
+ assert.ok(samples.every((n,i)=>i===0||n>samples[i-1]),'tighter lenses should increase subject prominence');
+}
+console.log('PASS adaptive camera: both aspects, 7 modes, named geometry, safe area, actual ROI, matched joins, deterministic seeks, invalid inputs, target-relative lens occupancy');

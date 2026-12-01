@@ -4,6 +4,8 @@ const fail=m=>{throw new Error('Adaptive camera: '+m)};
 const check=(v,m)=>{if(!v)fail(m)};
 const finite=Number.isFinite, compiled=new WeakMap();
 const modes=['locked','follow','two','insert','pan','dolly','reveal'],fields=['x','y','width','height'];
+// Desired primary ROI fraction of frame height, not a fraction of arbitrary world extent.
+export const ADAPTIVE_LENS_OCCUPANCY=Object.freeze({wide:.32,two:.48,medium:.55,close:.72,insert:.80});
 const center=b=>({x:b.x+b.width/2,y:b.y+b.height/2});
 const box=b=>{check(b&&fields.every(k=>finite(b[k]))&&b.width>0&&b.height>0,'invalid ROI box');return Object.fromEntries(fields.map(k=>[k,b[k]]));};
 const union=bs=>{const x=Math.min(...bs.map(b=>b.x)),y=Math.min(...bs.map(b=>b.y));return {x,y,width:Math.max(...bs.map(b=>b.x+b.width))-x,height:Math.max(...bs.map(b=>b.y+b.height))-y};};
@@ -45,7 +47,11 @@ export function compileAdaptiveCamera({shot,format,world,tracks}){
   return {id,keyframes:t.keyframes.map(k=>{check(finite(k.t)&&k.t>prev&&k.t>=0&&k.t<=duration,'invalid ROI timing');prev=k.t;return {t:k.t,...box(k)};})};
  });
  const w=box({...world,x:world?.x??0,y:world?.y??0}),aspect=format.aspect==='9:16'?9/16:16/9;
- const height=w.height*CAMERA_LENSES[a.lens],start=union(targets.map(first)),end=union(targets.map(last));
+ // Keep the base lens stable throughout the shot. Camera V2 may widen the view
+ // to fit the selected group, world limits and reserved margins. A named lens
+ // is a framing intent, not permission to crop a declared full-body target.
+ const primary=targets[0],primaryHeight=primary.box?.height??Math.max(...primary.keyframes.map(k=>k.height));
+ const height=primaryHeight/ADAPTIVE_LENS_OCCUPANCY[a.lens],start=union(targets.map(first)),end=union(targets.map(last));
  const spec={world:w,duration,mode:a.mode,lens:a.lens,height,fit:true,safeArea:safe,composition:{x:a.anchor.x,y:a.anchor.y,facing:a.facing,lookRoom:a.look_room},targets,smoothing:.18,lookAhead:.10};
  if(a.mode==='locked')spec.targets=targets.map(t=>({id:t.id,box:t.box??union(t.keyframes)}));
  if(['pan','dolly','reveal'].includes(a.mode)){

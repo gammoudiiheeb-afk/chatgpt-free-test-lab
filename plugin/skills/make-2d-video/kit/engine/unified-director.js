@@ -144,7 +144,11 @@ export function compileDirector(raw,{productionPlan}={}) {
    };
    const knots=times;
    const tracks=Object.fromEntries(ids.map(id=>[id,{keyframes:[]}]));
-   for(const t of knots){const actual=roi(t);for(const id of ids)tracks[id].keyframes.push({t,...actual[id]});}
+   for(const t of knots){const actual=roi(t);for(const id of ids){
+    const b=actual[id],mx=Math.max(2,b.width*.025),my=Math.max(2,b.height*.025);
+    // Slight conservative track padding leaves room for between-knot pose variation.
+    tracks[id].keyframes.push({t,x:b.x-mx,y:b.y-my,width:b.width+2*mx,height:b.height+2*my});
+   }}
    adaptivePlan=compileAdaptiveCamera({shot:intent,format:productionPlan.format,world:{x:wx,y:wy,width:w,height:h},tracks});
    const viewport={width:productionPlan.format.width,height:productionPlan.format.height};
    for(const t of knots)verifyAdaptiveFrame(adaptivePlan,sampleAdaptiveCamera(adaptivePlan,t,viewport),roi(t));
