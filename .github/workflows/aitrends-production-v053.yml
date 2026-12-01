@@ -145,7 +145,7 @@ jobs:
           DRAFT_ID: ${{ needs.draft_input.outputs.artifact_id }}
           DRAFT_DIGEST: ${{ needs.draft_input.outputs.artifact_digest }}
         run: python production-v053/driver.py fetch production-v053/request.json
-      - name: Execute exactly one native production operation
+      - name: Execute requested native production operation
         run: |
           set -euo pipefail
           free -b > "$RESULTS/runner-memory-before.txt"

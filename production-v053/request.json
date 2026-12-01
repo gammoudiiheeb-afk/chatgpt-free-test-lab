@@ -8,5 +8,15 @@
   },
   "voice_sha256": "cf41a73c38f8aff5748131d85ef1d7a13884d88dcc0e171c886f0f86389b428d",
   "expected_stage": "batch-001",
-  "authoring_plan": "speed-doubles-part1-batch-001-v1"
+  "authoring_plan": "speed-doubles-part1-batch-001-v2",
+  "prior_rejection": {
+    "project": {
+      "kind": "artifact",
+      "id": 15514706896,
+      "sha256": "ff94c2b429c4c660fdbac6368187cb916c186eebbbd5d6f0a081d9527c1489fd"
+    },
+    "review_id": "a5777bbc77ac4baea54a0a045263ee9c",
+    "decision": "explicit-user-rejection",
+    "reason": "User rejected unnatural arm swing, shot blocking, and malformed simultaneous bedroom prop interactions. Resume exact style-approved checkpoint; preserve original narration, captions and approvals."
+  }
 }

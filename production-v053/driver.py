@@ -59,6 +59,12 @@ def request(path):
         if "overlay" in r:
             require(a=="review" and r["expected_stage"] not in {"intake","preview","final"},"Source overlay only for editable review stages")
             source(r["overlay"])
+    if "prior_rejection" in r:
+        q=r["prior_rejection"]
+        require(a=="review" and r["slug"]=="speed-doubles-part1" and r["expected_stage"]=="batch-001" and r.get("authoring_plan")=="speed-doubles-part1-batch-001-v2","Unexpected rejection transaction")
+        require(isinstance(q,dict) and q.get("decision")=="explicit-user-rejection" and isinstance(q.get("reason"),str) and q["reason"].strip() and isinstance(q.get("review_id"),str) and q["review_id"],"Exact user rejection required")
+        source(q.get("project"),artifact_only=True)
+        require(q["project"]["id"]!=r["project"]["id"],"Rejection must be a distinct review checkpoint")
     return r
 
 def draft_source(r):
@@ -190,6 +196,7 @@ def fetch(r):
     else:
         download(r["project"],temp/"checkpoint.zip","AITRENDS_INPUT_URL",checkpoint=True)
         if "overlay" in r: download(r["overlay"],temp/"overlay.zip","AITRENDS_OVERLAY_URL")
+        if "prior_rejection" in r: download(r["prior_rejection"]["project"],temp/"prior-review.zip","AITRENDS_INPUT_URL",checkpoint=True)
     print("Private transfer and SHA-256: PASS")
 
 def execute(r):
@@ -243,6 +250,25 @@ def execute(r):
             shutil.copyfile(movie,results/"native-smoke-demo.mp4")
             write(results/"smoke.json",{"status":"PASS","input":"synthetic only","intake":"AWAITING_APPROVAL","native_example":"720x1280 144 frames decoded","production_final":"NOT_TESTED","visual_approval":"NOT_TESTED"})
     else:
+        rejected_prior=None
+        if "prior_rejection" in r:
+            q=r["prior_rejection"]
+            previous=temp/"prior-review"
+            unpack(temp/"prior-review.zip",previous)
+            require(not p.exists(),"Unexpected existing project")
+            unpack(previous/"project.zip",p)
+            require(digest(p/"input/voiceover.wav")==r["voice_sha256"],"Prior review narration mismatch")
+            from landscape_preflight import assert_landscape
+            assert_landscape(p)
+            rejected_prior=pm("status")
+            active=rejected_prior["active"]
+            require(active["id"]==r["expected_stage"] and active["status"]=="AWAITING_APPROVAL" and active["review"]["id"]==q["review_id"],"Prior review changed or stale")
+            pm("reject","--reason",q["reason"])
+            rejected=pm("status")
+            require(rejected["active"]["id"]==r["expected_stage"] and rejected["active"]["status"]=="CHANGES_REQUESTED","Native rejection failed")
+            shutil.copyfile(p/"production/state.json",results/"rejected-native-state.json")
+            write(results/"rejection-receipt.json",{"review_id":q["review_id"],"old_checkpoint":q["project"]["id"],"resume_checkpoint":r["project"]["id"],"decision":"explicit-user-rejection","native_status":"CHANGES_REQUESTED","reason":q["reason"]})
+            shutil.rmtree(p)
         checkpoint=temp/"checkpoint"
         unpack(temp/"checkpoint.zip",checkpoint)
         require((checkpoint/"project.zip").is_file(),"Checkpoint missing project.zip")
@@ -252,6 +278,10 @@ def execute(r):
         from landscape_preflight import assert_landscape
         assert_landscape(p)
         state=pm("status"); st=state["active"]
+        if rejected_prior is not None:
+            approved=lambda s:[x for x in s["stages"] if x["id"] in ("intake","storyboard","style")]
+            require(len(approved(state))==3 and all(x["status"]=="APPROVED" for x in approved(state)) and approved(state)==approved(rejected_prior),"Earlier approvals differ")
+            require(st["id"]=="batch-001" and st["status"]=="NOT_STARTED","Expected style-approved checkpoint")
         if a!="status":
             require(st is not None and st["id"]==r["expected_stage"],"Unexpected active stage")
         if a in {"approve","reject"}:
@@ -317,10 +347,10 @@ def execute(r):
                 require(digest(p/"input/voiceover.wav")==voice_hash,"Original narration changed")
                 manager=pm("status")
                 require(manager["active"]["id"]=="batch-002" and next(x for x in manager["stages"] if x["id"]=="batch-001")["status"]=="APPROVED","Earlier approval was invalidated")
-            if a=="review" and stage=="batch-001" and r.get("authoring_plan")=="speed-doubles-part1-batch-001-v1":
+            if a=="review" and stage=="batch-001" and r.get("authoring_plan") in {"speed-doubles-part1-batch-001-v1","speed-doubles-part1-batch-001-v2"}:
                 require(slug=="speed-doubles-part1","Unknown batch project")
                 rel="scenes/batches/batch-001/zz-motion.js"
-                src=Path(__file__).parent/"plans/speed-doubles-part1-batch-001-v1"/rel
+                src=Path(__file__).parent/"plans"/r["authoring_plan"]/rel
                 dst=p/rel
                 dst.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copyfile(src,dst)
