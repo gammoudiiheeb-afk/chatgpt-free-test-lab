@@ -19,7 +19,7 @@ description: >
 | Active stage | What to do |
 |---|---|
 | Intake | [Install or upgrade](references/install.md), require Version Guard, doctor and browser self-test PASS. Collect missing inputs only. Create using `tools/new_project.py`; for an existing project, follow the manager's `init` or `migrate` guidance rather than recreating it. |
-| Storyboard | [Align the original narration](references/story-breakdown.md), plan the recurring cast and sets, and submit contiguous `story/shots.json`. Approval builds the batch plan. Optional [Unified Director](references/unified-director.md) uses the same approved IDs and times. |
+| Storyboard | [Align the original narration](references/story-breakdown.md), plan the recurring cast and sets, author the semantic proposal, run the manager's `plan --proposal <file>` command, and submit the complete storyboard and compiled production plan. Approval builds the batch plan. Optional [Unified Director](references/unified-director.md) uses the same approved IDs and times. |
 | Style | Set the selected config before rendering the representative sample. Use `--styles` or `--stills` per the [manager's review table](references/production-manager.md#review-generation). Use the generated `scenes/cast.js` unchanged for If Invers, and set the supporting roster in `scenes/cast-roster.js` before review. Remove diagnostic-only shot registrations before batch production. |
 | Active batch | Work only in its assigned `source_dir` and exact shot range. Use `registerShot()`; mark new world-space shots with camera version 2. Keep shared cast and asset edits deliberate; they can invalidate earlier batches. Generate and watch the official silent batch review, then submit. |
 | Sound | After all batches are approved, place custom assets under `audio/`. Follow [sound design](references/sound-design.md), audition the complete master, inspect timing and narration coverage, then submit. |
@@ -35,6 +35,7 @@ For a new intake, use `python tools/new_project.py --name <slug> --voice "<path>
 | [install.md](references/install.md) | Installation, upgrades, Version Guard, dependencies and self-test |
 | [production-manager.md](references/production-manager.md) | Enforced workflow, commands, file scopes, recovery and approvals |
 | [story-breakdown.md](references/story-breakdown.md) | Script alignment, Arabic/RTL, timeline and storyboard |
+| [native-production-planner.md](references/native-production-planner.md) | Mandatory semantic proposal, compiler, review and revisions |
 | [style-bible.md](references/style-bible.md) | Visual identity, framing, colour, acting, aspect ratio |
 | [engine-api.md](references/engine-api.md) | Config, scene APIs, shot schema, visual and camera libraries |
 | [cinematic-camera.md](references/cinematic-camera.md) | World-space camera plans, targets, composition, deterministic movement and camera QC |

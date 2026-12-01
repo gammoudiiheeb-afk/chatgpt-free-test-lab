@@ -15,7 +15,7 @@ import wave
 
 from production_safety import atomic_json, digest, read_json, preflight, make_receipt, audio_samples, VERSION, timeline
 from production_manager import (initialize, status, active, begin, submit, approve, reject,
-                                reopen, authorize, record_review, verify_context, fail)
+                                reopen, authorize, record_review, verify_context, fail, write_production_plan)
 ROOT=Path(__file__).resolve().parents[1]
 
 
@@ -44,7 +44,34 @@ def fixture(p,count=2):
     put(p,'scenes/cast.js','// shared cast')
 
 
+def test_proposal(p):
+    """Test-only explicit creative intent for legacy synthetic regression fixtures."""
+    story=read_json(p/'story/shots.json'); cfg=read_json(p/'config.json')
+    words=read_json(p/'timeline/words.json')['words']
+    sets={}; shots=[]
+    for row in story['shots']:
+        sid=row['id']; name=row.get('set') or 'test-set'
+        sets[name]={'id':name,'description':'Synthetic test scene','lighting':'Test light','depth':'Flat fixture','props':[]}
+        refs=[i for i,w in enumerate(words) if row['start']<=w['start']<row['end']]
+        captions=[{'words':refs,'emphasis':[],'color':'#FFFFFF','entrance':'none'}] if cfg.get('captions') and refs else []
+        shots.append({'id':sid,'purpose':'Test gate','visual':'Synthetic test picture','set':name,'cast':[],
+                      'camera':{'framing':'wide','angle':'level','motion':'locked','target':'environment','composition':'Test bounds'},
+                      'route':{'kind':'custom-native','reason':'Synthetic regression fixture'},
+                      'actions':[],'captions':captions,'vfx':[],'sound':[],'continuity':'Test continuity','transition':'cut','quality':['Test-only']})
+    return {'schema':1,'narrative':{'logline':'Synthetic fixture','tone':'neutral','audience':'test',
+            'visual_strategy':'test','pacing':'test'},'cast':[],'sets':list(sets.values()),'shots':shots}
+
+
+def make_test_plan(p, proposal=None):
+    # Test-only proposal kept outside the project source tree.
+    with tempfile.TemporaryDirectory() as temp:
+        path=Path(temp)/'proposal.json';atomic_json(path,proposal if proposal is not None else test_proposal(p))
+        return write_production_plan(p,path)
+
+
 def pass_stage(p):
+    if active(status(p))['id']=='storyboard':
+        make_test_plan(p)
     st=submit(p); approve(p,st['submission']['token'])
 
 

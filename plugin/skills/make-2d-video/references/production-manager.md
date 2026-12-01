@@ -9,9 +9,10 @@ Use `P=projects/<slug>` below as a path placeholder, not a required shell variab
 | Command (`python tools/production_manager.py … --project P`) | Purpose |
 |---|---|
 | `init --batch-size 8` | Explicitly enroll an existing project that has no state; no imported approvals. New-project creation initializes it automatically. |
-| `migrate` | Upgrade supported existing project state after kit upgrade; archive old state, revalidate intake/storyboard, restart visual and downstream reviews. Idempotent for current state. |
+| `migrate` | Upgrade supported existing project state after kit upgrade; archive old state, revalidate intake, restart storyboard and downstream reviews. Also required for legacy same-release states missing the planning contract. Idempotent for current state. |
 | `status` | Revalidate approvals and show current stage, state, exact batch range and pending review/token. |
 | `begin` | Start or resume current stage; blocked while approval is pending. |
+| `plan --proposal <file>` | During begun storyboard only: compile and save semantic proposal and normalized production plan; no approval. |
 | `submit` | Capture the current intake/storyboard or use current tool-generated review; returns exact review files and one-time approval token. |
 | `approve --token <token>` | Record explicit user approval of that submitted review and unlock the next stage. |
 | `reject --reason "requested change"` | Request changes to the pending review; old token is invalid. |
@@ -39,7 +40,7 @@ The storyboard is validated against complete narration and split into contiguous
 | Active stage | Official work/evidence |
 |---|---|
 | intake | config and original input hashes; config review |
-| storyboard | narration preflight, `timeline/words.json`, `story/bible.md`, `story/shots.json`; approval creates batch plan |
+| storyboard | narration preflight, `timeline/words.json`, `story/bible.md`, `story/shots.json`, `story/production-proposal.json`, `story/production-plan.json`; approval creates batch plan |
 | style | renderer `--styles … --at … --scale 0.5` or `--stills … --scale 0.5`; selected config style must be among comparison styles |
 | batch-NNN | renderer `--batch-preview`, silent current-batch motion at 0.5 scale, per-frame V2 camera evidence and sampled pixel QC |
 | sound | mixer `--audio-only`; lossless voice stem, mastered WAV, timing and missing-asset reports |
@@ -59,7 +60,7 @@ Review output must be newly generated, decodable, and have required sample/frame
 
 ## Release migration
 
-Use `migrate` only for supported existing project state, after Version Guard upgrade. The command preserves sources and saved review files and archives the original state under `production/migrations/`. Intact approved intake and storyboard stages survive revalidation. Pending old tokens/in-flight attempts are revoked; visual and downstream reviews restart on a supported runtime-version migration. Existing delivery is marked STALE. The command does not add V2 camera declarations or rewrite scene code. A documentation-only refresh at the same runtime version does not require `migrate`. Unknown state versions are rejected; never edit a release field manually.
+Use `migrate` only for supported existing project state, after Version Guard upgrade. The command preserves sources and saved review files and archives the original state under `production/migrations/`. Only intact approved intake survives revalidation. Pending old tokens/in-flight attempts are revoked; storyboard and downstream reviews restart on a supported runtime-version or planning-contract migration. Same-version legacy states missing the planning contract must migrate explicitly. Existing delivery is marked STALE. The command does not add V2 camera declarations or rewrite scene code. A documentation-only refresh at the same runtime version does not require `migrate`. Unknown state versions are rejected; never edit a release field manually.
 
 ## Boundaries
 

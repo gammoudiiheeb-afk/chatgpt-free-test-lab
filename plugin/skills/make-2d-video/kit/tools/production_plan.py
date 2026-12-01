@@ -185,6 +185,8 @@ def compile_plan(cfg, story, words_document, proposal, source_hashes, voice_seco
         span = end - start
         label = sid + ": "
         require(p["set"] in sets, label + "unknown set")
+        require(shot.get("set") is None or shot["set"] == p["set"],
+                label + "proposal set conflicts with storyboard")
         shot_props = props[p["set"]]
         actors = p["cast"]
         require(len(actors) == len(set(actors)) and all(a in cast for a in actors),
@@ -197,6 +199,8 @@ def compile_plan(cfg, story, words_document, proposal, source_hashes, voice_seco
         route = p["route"]["kind"]
         require(route != "blocked", label + "blocked route: " + p["route"]["reason"])
         if route == "native-director":
+            require(isinstance(shot.get("camera"), dict) and shot["camera"].get("version") == 2,
+                    label + "native director requires storyboard Camera V2")
             require(len(actors) == 1 and 0.25 <= span <= 90 and len(p["actions"]) <= 100,
                     label + "native director requires one actor, 0.25-90s and at most 100 beats")
         tracks = defaultdict(list)
@@ -287,12 +291,15 @@ def compile_plan(cfg, story, words_document, proposal, source_hashes, voice_seco
 
 
 def compile_project(project, proposal_path):
+    return compile_project_data(project, strict_json(proposal_path))
+
+
+def compile_project_data(project, proposal):
     require(verify_installed(ROOT)["status"] == "PASS", "Version Guard failed")
     root = Path(project).resolve()
     cfg = strict_json(root / "config.json")
     story = strict_json(root / "story/shots.json")
     words = strict_json(root / "timeline/words.json")
-    proposal = strict_json(proposal_path)
     require(isinstance(cfg, dict) and isinstance(cfg.get("voiceover"), str)
             and cfg["voiceover"].startswith("input/"), "Original voice in input/ is required")
     result = preflight(root)

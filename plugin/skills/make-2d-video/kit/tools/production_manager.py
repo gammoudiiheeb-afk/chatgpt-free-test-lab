@@ -18,6 +18,10 @@ from production_safety import (VERSION, atomic_json, digest, preflight, project_
                                read_json, report, timeline, voice_path, verify_media, verify_camera_quality, audio_samples, run)
 
 SCHEMA = 'aitrends.production.v1'
+PLANNING_CONTRACT = 1
+PROPOSAL_PATH = 'story/production-proposal.json'
+PLAN_PATH = 'story/production-plan.json'
+STORYBOARD_REVIEW = ('story/shots.json','story/bible.md','timeline/words.json',PROPOSAL_PATH,PLAN_PATH)
 ROOT = Path(__file__).resolve().parents[1]
 STYLE_FIELDS = {'style', 'bars', 'fadeIn', 'fadeOut', 'palette', 'artDirection'}
 SOUND_FIELDS = {'music', 'sfx', 'loudness'}
@@ -105,6 +109,10 @@ def load(p, *, previous_release=False):
     require(isinstance(s.get('stages'),list) and len(s['stages'])>=2 and [x['id'] for x in s['stages'][:2]]==['intake','storyboard'], 'Invalid production stage structure')
     require(len({x['id'] for x in s['stages']})==len(s['stages']) and isinstance(s.get('history'),list), 'Invalid production state')
     require(1 <= s['batch_size'] <= 50, 'Invalid batch size')
+    marker = s.get('planning_contract')
+    current = type(marker) is int and marker == PLANNING_CONTRACT
+    require(current or (previous_release and 'planning_contract' not in s),
+            'Production planning contract mismatch: run migrate for legacy projects')
     return s
 
 
@@ -192,8 +200,11 @@ def synchronize(p,s):
                     valid=valid and project_snapshot(p)==mark['full_sources']
                 if st.get('review'):
                     valid=valid and artifact_ok(p,st['review']) and mark.get('review_id')==st['review']['id']
-                elif st['id'] not in ('intake','storyboard'):
+                elif st['id'] != 'intake':
                     valid=False
+                if st['id']=='storyboard':
+                    valid=valid and {x['original'] for x in st.get('review',{}).get('files',[])}==set(STORYBOARD_REVIEW)
+                    valid=valid and all(rel in mark['snapshot']['files'] for rel in (PROPOSAL_PATH,PLAN_PATH))
         except (ValueError, OSError, KeyError, TypeError):
             valid=False
         if not valid:
@@ -213,7 +224,8 @@ def initialize(project,batch_size=8):
         require(not state_file(p).exists(),'State already exists; use status/resume, never overwrite approvals')
         cfg=read_json(p/'config.json'); voice_path(p,cfg)
         s={'schema':SCHEMA,'release':VERSION,'project_id':uuid.uuid4().hex,'batch_size':batch_size,
-           'stages':[new_stage('intake'),new_stage('storyboard')],'history':[]}
+           'stages':[new_stage('intake'),new_stage('storyboard')],'history':[],
+           'planning_contract':PLANNING_CONTRACT}
         event(s,'INITIALIZED',batch_size=batch_size)
         save(p,s); return s
 
@@ -250,11 +262,11 @@ def status(project):
 
 def migrate(project):
     """Explicit migration to the current release. Never carry rendered approvals
-    across an engine release; intact intake/storyboard approval may survive.
+    across an engine release or planning-contract upgrade. Only intake may survive.
     """
     with locked(project) as p:
         s = load(p, previous_release=True)
-        if s['release'] == VERSION:
+        if s['release'] == VERSION and s.get('planning_contract') == PLANNING_CONTRACT:
             return {'status':'CURRENT', 'release':VERSION, 'active':stage_view(active(synchronize(p,s)))}
         old = s['release']
         archive = p/'production/migrations'
@@ -264,17 +276,16 @@ def migrate(project):
         shutil.copyfile(state_file(p), backup)
         require(digest(backup) == digest(state_file(p)), 'State changed while archiving migration')
         s['release'] = VERSION
-        # Pending tokens and in-flight work are not approvals. Restart them.
-        restart = next((i for i,st in enumerate(s['stages'][:2]) if st['status'] != 'APPROVED'), 2)
-        if restart == 2 and len(s['stages']) == 2:
-            build_plan(p,s)
-        reset_from(p,s,restart,'Engine release changed; regenerate visual and downstream reviews')
+        s['planning_contract'] = PLANNING_CONTRACT
+        # Legacy storyboard approval cannot authorize the new mandatory planning contract.
+        restart = 1 if s['stages'][0]['status']=='APPROVED' else 0
+        reset_from(p,s,restart,'Engine release or planning contract changed; approve a current production plan')
         event(s,'MIGRATE',from_release=old,to_release=VERSION,archive=backup.relative_to(p).as_posix())
         save(p,s)
         s = synchronize(p,s)
         return {'status':'MIGRATED','release':VERSION,'active':stage_view(active(s)),
                 'archive':backup.relative_to(p).as_posix(),
-                'note':'Existing sources and review files retained. Visual and downstream approvals require regeneration.'}
+                'note':'Existing sources and review files retained. Storyboard plan and downstream reviews require regeneration.'}
 
 
 def begin(project):
@@ -287,6 +298,39 @@ def begin(project):
         return st
 
 
+def validate_saved_plan(p):
+    """Recompile the saved proposal from authoritative current inputs; compare exact normalized JSON."""
+    from production_plan import compile_project_data, strict_json, canonical
+    proposal = strict_json(safe_file(p,PROPOSAL_PATH))
+    saved = strict_json(safe_file(p,PLAN_PATH))
+    current = compile_project_data(p,proposal)
+    require(canonical(saved)==canonical(current),
+            'Saved production plan is stale or modified; run plan --proposal during storyboard')
+    return current
+
+
+def write_production_plan(project, proposal_path):
+    """The only supported plan-writing command. Never advances or approves a stage."""
+    from production_plan import compile_project_data, strict_json
+    require(proposal_path,'--proposal is required for plan')
+    with locked(project) as p:
+        s=synchronize(p,load(p)); st=active(s)
+        require(st is not None and st['id']=='storyboard' and st['status']=='IN_PROGRESS',
+                'Production blocked: begin storyboard before generating a plan; resolve pending approval first')
+        proposal=strict_json(proposal_path)
+        current=compile_project_data(p,proposal)
+        # Project snapshot rejects symlinked project files and directories before writing.
+        # A crash between atomic writes leaves a mismatched pair; submit will fail closed.
+        atomic_json(p/PROPOSAL_PATH,proposal)
+        atomic_json(p/PLAN_PATH,current)
+        validate_saved_plan(p)
+        event(s,'PLAN_COMPILED','storyboard',sha256=digest(p/PLAN_PATH),shots=len(current['shots']))
+        save(p,s)
+        return {'status':current['status'],'proposal':PROPOSAL_PATH,'plan':PLAN_PATH,
+                'sha256':digest(p/PLAN_PATH),'shots':len(current['shots']),
+                'warnings':current['warnings'],'approval_required':True}
+
+
 def submit(project):
     with locked(project) as p:
         s=synchronize(p,load(p)); st=active(s)
@@ -295,10 +339,15 @@ def submit(project):
         if st['id']=='intake':
             st['review']=review_copy(p,st,['config.json'],cur)
         elif st['id']=='storyboard':
+            before=project_snapshot(p)
             preflight(p)
-            for rel in ('story/bible.md','timeline/words.json'):
+            for rel in STORYBOARD_REVIEW:
                 require(safe_file(p,rel).stat().st_size>0,'Storyboard evidence empty: '+rel)
-            st['review']=review_copy(p,st,['story/shots.json','story/bible.md','timeline/words.json'],cur)
+            validate_saved_plan(p)
+            require(project_snapshot(p)==before,'Storyboard sources changed during plan validation')
+            st['review']=review_copy(p,st,list(STORYBOARD_REVIEW),cur)
+            require(st['review']['full_sources']==before and all(before[x['original']]==x['sha256'] for x in st['review']['files']),
+                    'Storyboard sources changed during review capture')
         else:
             require(artifact_ok(p,st.get('review')) and st['review']['snapshot']==cur and st['review']['full_sources']==project_snapshot(p),'Generate a current stage preview/audition with the studio first')
         require(snapshot(p,st)==cur,'Sources changed during submission')
@@ -312,6 +361,10 @@ def approve(project,token):
         s=synchronize(p,load(p)); st=active(s)
         require(st is not None and st['status']==WAITING,'No current submission awaiting approval')
         require(secrets.compare_digest(st['submission']['token'],token),'Approval token does not match current review')
+        if st['id']=='storyboard':
+            validate_saved_plan(p)
+            require(snapshot(p,st)==st['submission']['snapshot'] and project_snapshot(p)==st['submission']['full_sources'],
+                    'Storyboard changed during approval; submit a fresh review')
         st['approval']={**st.pop('submission'),'approved_at':now()}
         st['approval'].pop('full_sources',None)
         st['status']='APPROVED'; event(s,'APPROVE',st['id'],review_id=st['review']['id'])
@@ -467,9 +520,9 @@ def stage_view(st):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('action',choices=['init','migrate','status','begin','submit','approve','reject','reopen','check','verify','record-review','fail'])
+    ap.add_argument('action',choices=['init','migrate','status','begin','plan','submit','approve','reject','reopen','check','verify','record-review','fail'])
     ap.add_argument('--project',required=True); ap.add_argument('--batch-size',type=int,default=8)
-    ap.add_argument('--token'); ap.add_argument('--reason'); ap.add_argument('--stage')
+    ap.add_argument('--token'); ap.add_argument('--reason'); ap.add_argument('--stage'); ap.add_argument('--proposal')
     ap.add_argument('--operation',choices=['storyboard','style','batch','sound','preview','diagnostic','final'])
     ap.add_argument('--context'); ap.add_argument('--artifact',action='append',default=[])
     a=ap.parse_args()
@@ -479,8 +532,9 @@ def main():
         if a.action=='init': r=initialize(a.project,a.batch_size)
         elif a.action=='migrate': r=migrate(a.project)
         elif a.action=='status':
-            s=status(a.project); r={'release':s['release'],'active':stage_view(active(s)),'stages':[{k:v for k,v in x.items() if k in ('id','status','shots','start','end','delivery','error','source_dir')} for x in s['stages']]}
+            s=status(a.project); r={'release':s['release'],'planning_contract':s['planning_contract'],'active':stage_view(active(s)),'stages':[{k:v for k,v in x.items() if k in ('id','status','shots','start','end','delivery','error','source_dir')} for x in s['stages']]}
         elif a.action=='begin': r=stage_view(begin(a.project))
+        elif a.action=='plan': r=write_production_plan(a.project,a.proposal)
         elif a.action=='submit': r=stage_view(submit(a.project))
         elif a.action=='approve': r=stage_view(approve(a.project,a.token or ''))
         elif a.action=='reject': r=stage_view(reject(a.project,a.reason or ''))

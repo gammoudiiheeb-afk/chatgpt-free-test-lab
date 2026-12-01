@@ -33,3 +33,8 @@ Pacing rules:
 - Expect roughly **15–25 shots per minute** of narration.
 
 Give the user a 5–10 line summary of cast, locations, shots and visual highlights. Return to the master skill for approval before style development.
+
+
+## Mandatory semantic production plan (v060 development)
+
+After aligning the original recording and writing the draft storyboard, author a semantic proposal using [Native Production Planner](native-production-planner.md). Run the manager `plan --proposal <file>` in the begun storyboard. Submit the complete storyboard plus proposal and compiled plan; show the exact saved review files and obtain explicit user approval before style or animation. Plan validation checks intent and timeline, not actual geometry or artistic quality.

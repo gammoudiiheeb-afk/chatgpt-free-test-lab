@@ -66,14 +66,14 @@ class MigrationTests(unittest.TestCase):
         self.p=Path(self.tmp.name)/'project';fixture(self.p)
 
     def old_state(self):
-        f=self.p/'production/state.json';s=read_json(f);s['release']='0.4.0';atomic_json(f,s);return s,f.read_bytes()
+        f=self.p/'production/state.json';s=read_json(f);s['release']='0.4.0';s.pop('planning_contract',None);atomic_json(f,s);return s,f.read_bytes()
 
-    def test_preserve_approved_inputs_restart_visuals_keep_archive(self):
+    def test_preserve_approved_intake_restart_storyboard_keep_archive(self):
         advance(self.p,'style')
         old,raw=self.old_state(); sources=project_snapshot(self.p)
         out=migrate(self.p);new=status(self.p)
         self.assertEqual(new['release'],VERSION);self.assertEqual(new['project_id'],old['project_id'])
-        self.assertEqual(new['stages'][:2],old['stages'][:2]);self.assertEqual(active(new)['id'],'style')
+        self.assertEqual(new['stages'][0],old['stages'][0]);self.assertEqual(active(new)['id'],'storyboard')
         self.assertEqual(active(new)['status'],'INVALIDATED');self.assertEqual((self.p/out['archive']).read_bytes(),raw)
         self.assertEqual(project_snapshot(self.p),sources)
         self.assertEqual(len([x for x in new['history'] if x['action']=='MIGRATE']),1)
@@ -89,13 +89,13 @@ class MigrationTests(unittest.TestCase):
     def test_previous_camera_candidate_restarts_visual_review(self):
         advance(self.p,'style')
         original=read_json(self.p/'production/state.json')
-        original['release']='0.4.1';atomic_json(self.p/'production/state.json',original)
+        original['release']='0.4.1';original.pop('planning_contract',None);atomic_json(self.p/'production/state.json',original)
         sources=project_snapshot(self.p)
         out=migrate(self.p);new=status(self.p)
         self.assertEqual(new['release'],VERSION)
         self.assertEqual(new['project_id'],original['project_id'])
-        self.assertEqual(new['stages'][:2],original['stages'][:2])
-        self.assertEqual(active(new)['id'],'style')
+        self.assertEqual(new['stages'][0],original['stages'][0])
+        self.assertEqual(active(new)['id'],'storyboard')
         self.assertEqual(active(new)['status'],'INVALIDATED')
         self.assertEqual(read_json(self.p/out['archive']),original)
         self.assertEqual(project_snapshot(self.p),sources)
@@ -114,7 +114,7 @@ class MigrationTests(unittest.TestCase):
         (self.p/'out').mkdir(exist_ok=True)
         atomic_json(self.p/'out/delivery_safety.json',{'status':'PASS','release':'0.4.0'})
         migrate(self.p)
-        self.assertEqual(active(status(self.p))['id'],'style')
+        self.assertEqual(active(status(self.p))['id'],'storyboard')
         self.assertEqual([digest(x) for x in reviewed],hashes)
         self.assertEqual(read_json(self.p/'out/delivery_safety.json')['status'],'STALE')
         with self.assertRaises(ValueError):authorize(self.p,'final')
