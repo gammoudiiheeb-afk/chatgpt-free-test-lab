@@ -146,7 +146,73 @@ def mix_sync(project,cfg,story,state,ctx,plan,voice,voice_stem,load_any,local_au
     placed=[];records=[]
     for i,e in enumerate(events):
         name=e['name']
-        if re.search(r'\.(wav|mp3|ogg|flac|m4a)$',name,re.I):x=load_any(local_audio(project,name))
+        extra={}
+        if 'asset_sha256' in e:
+            x,trim=BANK.curated_sample(name)
+            extra={k:e[k] for k in ('asset_sha256','contact_material')}
+            extra['source_trim_samples']=trim
+        elif re.search(r'\.(wav|mp3|ogg|flac|m4a)
+        x=spatial(gain_to(x,ref+e['gain_db']),e['pan'])
+        start=e['sample'];size=min(len(x),n-start)
+        need(size>0,'event outside audio master')
+        # Clip only effect tails at project end, smoothly. Never clip voice.
+        y=x[:size].copy()
+        if size<len(x):
+            k=min(secs(.015),size);y[-k:]*=np.linspace(1,0,k)[:,None]
+        hits[start:start+size]+=y
+        placed.append({'name':name,'t':e['frame']/fps,'shot':e['shot'],'source':'observed-frame','gain_db':e['gain_db'],
+                       'frame':e['frame'],'sample':start,'samples_written':size,'rule':e['rule'],'part':e['part'],**extra})
+        records.append({'sample':start,'samples_written':size,'asset_samples':len(x),**extra})
+    # Merge equal consecutive ambience specifications, then fade each world
+    # bed at its boundaries. Loop joins overlap smoothly, not hard repeats.
+    regions=[]
+    for s in plan['shots']:
+        a=s['audio_sync'].get('ambience')
+        if not a:continue
+        lo=round(math.ceil(s['start']*fps)/fps*SR);hi=min(n,round(math.ceil(s['end']*fps)/fps*SR))
+        if regions and regions[-1][1]==lo and regions[-1][2]==a:regions[-1]=(regions[-1][0],hi,a)
+        else:regions.append((lo,hi,a))
+    for i,(lo,hi,a) in enumerate(regions):
+        x=SFX.make(a['name'],dur=6,seed=i+301)
+        x=spatial(gain_to(loop_crossfade(x,hi-lo),ref+a['gain_db']),a['pan'])
+        bed[lo:hi]+=fades(x,a['fade'])
+    if mcfg.get('enabled',True):
+        if mcfg.get('file'):
+            music=loop_crossfade(load_any(local_audio(project,mcfg['file'])),n)
+        else:
+            score=story.get('music') or MUSIC.default_plan(state['encoded_duration'])
+            cursor=0.
+            for section in score:
+                need(abs(section['start']-cursor)<1e-6 and section['end']-section['start']>=.5
+                     and section['mood'] in MUSIC.MOODS and bounded(section.get('intensity',.5),0,1),'invalid contiguous music sections')
+                cursor=section['end']
+            need(abs(cursor-state['duration'])<=1/fps+1e-6,'music coverage mismatch')
+            music=MUSIC.render_score(score,state['encoded_duration'],mcfg.get('seed',1),mcfg.get('key'))[:n]
+            music=np.pad(music,((0,n-len(music)),(0,0)))
+        mg=mcfg.get('gainDb',-17)
+        need(bounded(mg,-35,-10),'music gain outside dialogue-safe range')
+        music=fades(gain_to(music,ref+mg),.35)
+    # Voice amplitude is not ducked. More speech energy -> deeper bed duck.
+    music_gain=db(-12*env);ambience_gain=db(-7*env);sfx_gain=db(-3*env)
+    mixed=voice+music*music_gain[:,None]+bed*ambience_gain[:,None]+hits*sfx_gain[:,None]
+    raw=p/'build/mix_raw.wav';out=p/'build/mix.wav'
+    metrics=master_linear(raw,out,mixed,cfg.get('loudness',-14))
+    need(audio_samples(out)==n and digest(state['voice']['path'])==state['voice']['sha256'],'master or voice coverage changed')
+    # Explicit speech-band dominance metric: compare simultaneous voice and
+    # aggregate accompaniment, rather than assume target gain equals intelligibility.
+    active=np.mean(voice**2,axis=1)>db(ref-18)**2
+    accompaniment=mixed-voice
+    margin=level(voice[active])-level(accompaniment[active])
+    need(margin>=6,'speech/accompaniment margin below 6 dB')
+    report={'schema':MASTER,'status':'PASS','events':events,'placement':records,
+            'samples':n,'voice_samples':len(source),'voice_sha256':state['voice']['sha256'],
+            'stem_sha256':digest(voice_stem),'master_sha256':digest(out),
+            'ambience_regions':len(regions),'music_enabled':bool(mcfg.get('enabled',True)),
+            'duck_music_min_db':float(-12*np.max(env)),'duck_ambience_min_db':float(-7*np.max(env)),
+            'speech_margin_db':margin,**metrics}
+    print('Audio sync PASS: '+str(len(events))+' observed frame events; '+str(metrics))
+    return placed,report
+,name,re.I):x=load_any(local_audio(project,name))
         else:x=BANK.make(name,seed=i+1,mode=scfg.get('mode','hybrid'))
         x=spatial(gain_to(x,ref+e['gain_db']),e['pan'])
         start=e['sample'];size=min(len(x),n-start)

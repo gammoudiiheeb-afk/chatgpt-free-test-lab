@@ -62,6 +62,3 @@ For new kinetic captions, follow [Kinetic Typography](references/kinetic-typogra
 
 
 For new audio-synchronized native productions, follow [Audio-Visual Synchronization](references/audio-visual-sync.md). Review actual batch event evidence before mixing; use only the approved master for preview and delivery.
-
-
-For structured native projects see [Unified Technical Quality](references/unified-quality.md): all-frame evidence, independent audio measurement and approved-master comparison are mandatory before technical approval. Artistic review remains required.

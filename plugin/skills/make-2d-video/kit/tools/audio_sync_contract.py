@@ -1,6 +1,7 @@
 """M007 approved audio intent and evidence validation. Standard library only."""
 import json
 import math
+import functools
 from collections import Counter
 from pathlib import Path
 
@@ -19,6 +20,28 @@ def bounded(x,a,b):
 
 def strict_plan(plan):
     return bool(plan and any('audio_sync' in s for s in plan['shots']))
+
+@functools.lru_cache(maxsize=1)
+def curated_catalog():
+    path=Path(__file__).resolve().parents[1]/'audio/soundbank/curated-cc0.json'
+    return json.loads(path.read_text(encoding='utf-8'))['clips']
+
+def curated_asset(shot,rule):
+    name=rule['name']
+    if name.startswith(('cc0_','procedural:cc0_')):
+        raise ValueError('Audio sync: curated asset requires sample:cc0_ prefix')
+    if not name.startswith('sample:cc0_'):return None
+    meta=curated_catalog().get(name.split(':',1)[1])
+    need(meta is not None,'unknown curated asset '+name)
+    need(rule['trigger'] in meta['triggers'],'curated asset incompatible with observed event '+name)
+    if rule['trigger']=='caption-start':
+        need(meta['material']=='ui','curated UI accent requires caption event')
+    else:
+        actions=shot['actions']
+        need(0<=rule['index']<len(actions),'unknown curated action')
+        need(actions[rule['index']].get('contact_material')==meta['material'],
+             'curated asset requires explicitly matching contact material '+name)
+    return {'asset_sha256':meta['sha256'],'contact_material':meta['material']}
 
 def validate_audio_intent(plan):
     if not strict_plan(plan):return
@@ -42,6 +65,7 @@ def validate_audio_intent(plan):
                 allowed={'footfall':('walk','run'),'grip':('handle-prop',),'release':('handle-prop',),
                          'seat-contact':('sit',),'door-start':('open-door',)}
                 need(k=='action-start' or action in allowed[k],sid+' event incompatible with action')
+            curated_asset(s,e)
         if 'ambience' in a:
             m=a['ambience']
             need(bounded(m['gain_db'],-45,-12) and bounded(m['pan'],-1,1) and bounded(m['fade'],.02,1),
@@ -87,7 +111,7 @@ def report_events(plan, reports, shot_ids=None):
                 else:need(e.get('part')=='','unexpected event part')
                 events.append({'shot':sid,'rule':r['id'],'frame':f,'sample':round(f/fps*48000),
                                'trigger':r['trigger'],'index':r['index'],'part':e['part'],
-                               'name':r['name'],'gain_db':r['gain_db'],'pan':r['pan']})
+                               'name':r['name'],'gain_db':r['gain_db'],'pan':r['pan'],**(curated_asset(s,r) or {})})
             for r in rules.values():
                 need(hits[r['id']]>0 and (r['trigger']=='footfall' or hits[r['id']]==1),
                      'missing/duplicate observed event '+sid+'/'+r['id'])
@@ -105,6 +129,19 @@ def validate_master(plan, ctx, report, state, files, digest, target=-14):
     expected=report_events(plan,load_reports(ctx['approved_batch_qc']))
     need(m.get('events')==expected and len(expected)==report['placed_count'] and not report['skipped_count'],
          'master events differ from approved batch evidence')
+    # Bind the resolved asset, declared material and measured onset trim to
+    # every imported-sample placement. Old reports retain their original shape.
+    if any('asset_sha256' in e for e in expected):
+        placements=m.get('placement',[]);cues=report.get('placed_cues',[])
+        need(len(placements)==len(cues)==len(expected),'curated placement evidence incomplete')
+        for event,placement,cue in zip(expected,placements,cues):
+            if 'asset_sha256' not in event:continue
+            need(all(placement.get(k)==cue.get(k)==event[k] for k in ('asset_sha256','contact_material')) and
+                 placement.get('sample')==cue.get('sample')==event['sample'] and
+                 type(placement.get('source_trim_samples')) is int and
+                 0<=placement['source_trim_samples']<=12000 and
+                 placement['source_trim_samples']==cue.get('source_trim_samples'),
+                 'curated placement identity/onset mismatch')
     need(m.get('samples')==state['mix_samples'] and m.get('voice_samples')==state['voice']['samples']
          and m.get('voice_sha256')==state['voice']['sha256']
          and m.get('stem_sha256')==digest(files['build/voice_full.wav'])

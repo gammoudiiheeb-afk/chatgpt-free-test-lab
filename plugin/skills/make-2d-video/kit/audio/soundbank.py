@@ -1,14 +1,14 @@
 """Compact built-in Ogg audio library for offline aiTrends 2D Studio.
 
-The packaged clips in soundbank/ are original synthesized/baked foley,
-NOT downloaded CC0 recordings. No network access, login or sound-generation
-service is required to use them. Existing procedural SFX remain available.
+The original bank remains unchanged; curated-cc0.json adds a small opt-in
+Kenney library with exact source hashes and licenses. All audio is offline.
 
     python audio/soundbank.py --list
     python audio/soundbank.py --make door_close --out build/door_close.wav
 """
 import argparse
 import functools
+import hashlib
 import json
 import os
 import sys
@@ -26,7 +26,10 @@ BANK = Path(__file__).resolve().parent / 'soundbank'
 @functools.lru_cache(maxsize=1)
 def catalog():
     with (BANK / 'manifest.json').open(encoding='utf-8') as f:
-        return json.load(f)['clips']
+        original = json.load(f)['clips']
+    curated = json.loads((BANK/'curated-cc0.json').read_text(encoding='utf-8'))['clips']
+    if set(original) & set(curated): raise ValueError('Duplicate soundbank IDs')
+    return {**original, **curated}
 
 
 def has(name):
@@ -39,6 +42,8 @@ def _decoded(name):
     candidate = BANK / record['file']
     if candidate.parent.resolve() != BANK.resolve() or not candidate.is_file():
         raise FileNotFoundError('missing embedded audio sample: ' + name)
+    if name.startswith('cc0_') and hashlib.sha256(candidate.read_bytes()).hexdigest()!=record['sha256']:
+        raise ValueError('Curated audio checksum mismatch: '+name)
     return as_stereo(load_audio(str(candidate), SR, mono=False)).astype(np.float32)
 
 
@@ -72,6 +77,22 @@ def make(name, *, dur=None, seed=None, pitch=None, mode='hybrid'):
     if mode == 'sample':
         raise KeyError('packaged sample not found: ' + name)
     return procedural.make(name, dur=dur, seed=seed, pitch=pitch)
+
+
+def curated_sample(name):
+    """Exact asset, no substitutions. Align the measurable leading transient
+    to its observed event; preserve the original Ogg bytes on disk."""
+    if not isinstance(name,str) or not name.startswith('sample:cc0_'):
+        raise ValueError('Curated samples require explicit sample:cc0_ ID')
+    x=make(name,mode='sample')
+    if not len(x) or not np.isfinite(x).all():raise ValueError('Invalid curated sample')
+    peak=float(np.abs(x).max())
+    if peak<=1e-5:raise ValueError('Silent curated sample')
+    audible=np.flatnonzero(np.max(np.abs(x),axis=1)>=peak*10**(-35/20))
+    if not len(audible):raise ValueError('Missing curated transient')
+    trim=max(0,int(audible[0])-48) # one ms of pre-roll avoids a cut transient
+    if trim>min(SR//4,len(x)//2):raise ValueError('Curated sample onset too late')
+    return x[trim:].copy(),trim
 
 
 def effect_names():

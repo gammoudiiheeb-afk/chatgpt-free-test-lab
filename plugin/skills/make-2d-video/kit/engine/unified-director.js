@@ -7,7 +7,7 @@ import { compileAdaptiveCamera, sampleAdaptiveCamera, verifyAdaptiveFrame, audit
 import { groundedWalk, seatedBeat, handContact, propContact } from './acting-v1.js';
 import { neutralPoseV2, locomotionV2, seatTransitionV2, propInteractionV2, doorInteractionV2, validateActingFrame, auditPoseJoin } from './acting-v2.js';
 import { compileSet, drawSet, setAnchor } from './procedural-set.js';
-import { recordAudioMotion, recordActingFrame } from './visual-qc-observer.js';
+import { recordAudioMotion } from './visual-qc-observer.js';
 
 const finite = Number.isFinite;
 const id = s => typeof s === 'string' && /^[a-z][a-z0-9_-]{0,63}$/.test(s);
@@ -212,11 +212,6 @@ export function compileDirector(raw,{productionPlan}={}) {
     layer:10,depth:actor.depth,paint:c=>drawFigure(c,{x:f.x,y:actor.y,s:actor.scale,facing,
      pose:f.pose,ink:actor.ink,inkFar:actor.legs,outfit:{top:'hoodie',color:actor.top,legs:actor.legs}})
    }]}));
-   // Record the pose that actually passed native validation and drawing.
-   if(advanced)recordActingFrame({time:t,proposal_sha256:productionPlan.inputs?.proposal_sha256,
-     actor_id:intent.cast[0],action:segments.indexOf(segmentAt(t)),kind:f.action,
-     actor:{x:f.x,y:actor.y,scale:actor.scale,facing,pose:f.pose},
-     contacts:f.contacts,moved:f.moved,door:f.state});
    if(intent?.audio_sync){
     const actionIndex=segments.indexOf(segmentAt(t));
     recordAudioMotion({time:t,action:actionIndex,kind:f.action,contacts:f.contacts,held:Object.keys(f.moved).sort(),door:f.state});

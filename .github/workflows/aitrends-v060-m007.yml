@@ -56,6 +56,10 @@ jobs:
           node tools/version_guard.mjs
           python -m unittest discover -s tools -p 'test_audio_sync.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/audio-evidence/intent-tests.txt"
           python -m unittest discover -s tools -p 'test_audio_bank.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/audio-evidence/legacy-audio-tests.txt"
+          python -m unittest discover -s tools -p 'test_curated_sfx.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/audio-evidence/curated-tests.txt"
+          python tools/audit_curated_sfx.py "$GITHUB_WORKSPACE/audio-evidence/audition"
+          cp audio/soundbank/curated-cc0.json "$GITHUB_WORKSPACE/audio-evidence/"
+          cp audio/soundbank/cc0-*-LICENSE.txt audio/soundbank/cc0-*-acquisition.json "$GITHUB_WORKSPACE/audio-evidence/"
           for test in test_audio_sync test_kinetic_typography test_acting_v2; do
             node tools/$test.mjs 2>&1 | tee "$GITHUB_WORKSPACE/audio-evidence/$test.txt"
           done
@@ -63,7 +67,18 @@ jobs:
         working-directory: plugin/skills/make-2d-video/kit
         run: |
           set -euo pipefail
-          python tools/accept_audio_sync.py "$GITHUB_WORKSPACE/audio-evidence" 2>&1 | tee "$GITHUB_WORKSPACE/audio-evidence/render.txt"
+          python tools/accept_audio_sync.py "$GITHUB_WORKSPACE/audio-evidence/baseline" 2>&1 | tee "$GITHUB_WORKSPACE/audio-evidence/baseline-render.txt"
+          python tools/accept_curated_audio.py "$GITHUB_WORKSPACE/audio-evidence/curated" 2>&1 | tee "$GITHUB_WORKSPACE/audio-evidence/curated-render.txt"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path(os.environ['GITHUB_WORKSPACE'])/'audio-evidence'
+          for aspect in ('landscape','portrait'):
+              a=json.loads((root/'baseline'/f'{aspect}-av-qc.json').read_text())
+              b=json.loads((root/'curated'/f'{aspect}-av-qc.json').read_text())
+              assert a['source_sha256']==b['source_sha256'],'Fixture narration source changed'
+          print('PASS original/curated narration source equality')
+          PY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:

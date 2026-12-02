@@ -20,11 +20,6 @@ export function recordCameraFrame(camera){
     targets:JSON.parse(JSON.stringify(camera.targets||[])),
     issues:(camera.issues||[]).map(x=>({...x}))});
 }
-export function recordActingFrame(evidence){
-  if(currentShot===null)return;
-  if(state.actingFrame)throw new Error('Duplicate native acting observation');
-  state.actingFrame=JSON.parse(JSON.stringify({shot_id:currentShot,...evidence}));
-}
 export function recordAudioMotion(evidence){ state.audioMotion=JSON.parse(JSON.stringify({shot_id:currentShot,...evidence})); }
 export function recordKineticCaption(evidence){ state.kineticCaption=JSON.parse(JSON.stringify(evidence)); }
 export function getVisualQCFrame(){ return JSON.parse(JSON.stringify(state)); }

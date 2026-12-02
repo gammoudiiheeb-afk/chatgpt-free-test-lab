@@ -352,6 +352,15 @@
                     "F",
                     "B"
                   ]
+                },
+                "contact_material": {
+                  "enum": [
+                    "wood",
+                    "concrete",
+                    "metal",
+                    "soft",
+                    "unspecified"
+                  ]
                 }
               },
               "required": [
