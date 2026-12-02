@@ -480,7 +480,7 @@ def validate_review(p,ctx,rels):
         audit=read_json(files['out/audio_timing_qc.json'])
         require(audit.get('schema')=='aitrends.audio-timing-qc.v1','Missing current audio timing audit')
         from audio_sync_contract import validate_master
-        validate_master(read_json(p/PLAN_PATH),ctx,audit,state,files,digest)
+        validate_master(read_json(p/PLAN_PATH),ctx,audit,state,files,digest,target=read_json(p/'config.json').get('loudness',-14))
     return hashes
 
 

@@ -7,7 +7,7 @@ import numpy as np
 from test_production_plan import fixture,compile_fixture
 from audio_sync_contract import report_events,validate_audio_intent,SCHEMA
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'audio'))
-from sync_mix import ducking,spatial,loop_crossfade,master_linear
+from sync_mix import ducking,spatial,loop_crossfade,master_linear,measure
 
 class AudioSyncTests(unittest.TestCase):
     def test_partial_optin(self):
@@ -42,3 +42,37 @@ class AudioSyncTests(unittest.TestCase):
             m=master_linear(Path(d)/'raw.wav',Path(d)/'mix.wav',x,-14)
             self.assertLessEqual(abs(m['measured_lufs']+14),2)
             self.assertLessEqual(m['true_peak_dbtp'],-1)
+            self.assertEqual(m['mastering_mode'],'linear')
+
+    def test_bounded_peak_relief_preserves_timeline_and_raw(self):
+        from scipy.io import wavfile
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);t=np.arange(48000*4)/48000
+            # Sustained moderate tone plus brief high peaks: deliberately
+            # infeasible at the original linear-only loudness/peak limits.
+            v=(.07*np.sin(2*np.pi*440*t)).astype(np.float32)
+            for at in [1,2,3]:
+                idx=at*48000;v[idx:idx+96]+=.35*np.sin(np.arange(96)*np.pi/12)
+            x=np.stack([v,v],axis=1);before=x.copy()
+            m=master_linear(p/'raw.wav',p/'mix.wav',x,-14)
+            self.assertEqual(m['mastering_mode'],'bounded-true-peak')
+            self.assertLessEqual(m['requested_peak_reduction_db'],4.5+1e-8)
+            self.assertLessEqual(m['mastering_loudness_loss_lu'],1.25)
+            self.assertLessEqual(abs(m['measured_lufs']+14),2)
+            self.assertLessEqual(m['true_peak_dbtp'],-1)
+            rate,raw=wavfile.read(p/'raw.wav');rate2,y=wavfile.read(p/'mix.wav')
+            self.assertEqual((rate,rate2),(48000,48000))
+            self.assertTrue(np.array_equal(raw,before) and np.array_equal(x,before))
+            self.assertEqual(y.shape,x.shape)
+            self.assertGreater(float(np.corrcoef(x.ravel(),y.ravel())[0,1]),.99)
+
+    def test_extreme_crest_rejected_without_replacing_master(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);t=np.arange(48000*4)/48000
+            v=(.005*np.sin(2*np.pi*440*t)).astype(np.float32)
+            v[48000:48096]=.95*np.sin(np.arange(96)*np.pi/12)
+            x=np.stack([v,v],axis=1)
+            (p/'mix.wav').write_bytes(b'prior approved master')
+            with self.assertRaisesRegex(ValueError,'crest factor|dynamics limit|cannot meet'):
+                master_linear(p/'raw.wav',p/'mix.wav',x,-14)
+            self.assertEqual((p/'mix.wav').read_bytes(),b'prior approved master')

@@ -98,7 +98,7 @@ def report_events(plan, reports, shot_ids=None):
 def load_reports(paths):
     return [json.loads(Path(p).read_text(encoding='utf-8')).get('audio_sync') for p in paths]
 
-def validate_master(plan, ctx, report, state, files, digest):
+def validate_master(plan, ctx, report, state, files, digest, target=-14):
     if not strict_plan(plan):return
     m=report.get('audio_sync_master',{})
     need(m.get('schema')==MASTER and m.get('status')=='PASS','missing verified mastering report')
@@ -109,5 +109,12 @@ def validate_master(plan, ctx, report, state, files, digest):
          and m.get('voice_sha256')==state['voice']['sha256']
          and m.get('stem_sha256')==digest(files['build/voice_full.wav'])
          and m.get('master_sha256')==digest(files['build/mix.wav']),'master/narration integrity mismatch')
-    need(bounded(m.get('measured_lufs'),m.get('target_lufs',-14)-2,m.get('target_lufs',-14)+2)
+    need(bounded(target,-24,-10) and m.get('target_lufs')==target
+         and bounded(m.get('measured_lufs'),target-2,target+2)
          and bounded(m.get('true_peak_dbtp'),-120,-1.0),'master outside loudness/peak limits')
+    need(number(m.get('speech_margin_db')) and m['speech_margin_db']>=6,'speech/accompaniment margin below 6 dB')
+    mode=m.get('mastering_mode')
+    need(mode in ('linear','bounded-true-peak') and bounded(m.get('requested_peak_reduction_db'),0,4.50000001)
+         and bounded(m.get('mastering_loudness_loss_lu'),0,1.25),'missing or excessive mastering dynamics evidence')
+    if mode=='linear':
+        need(m['requested_peak_reduction_db']==0 and m['mastering_loudness_loss_lu']==0,'invalid linear mastering evidence')

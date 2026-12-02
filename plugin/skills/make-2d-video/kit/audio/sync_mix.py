@@ -1,11 +1,13 @@
 """M007: render approved frame events at exact 48 kHz sample positions.
-Strict opt-in path: preserve full decoded voice; no limiter/time stretch/trim.
+Strict opt-in path: preserve full decoded voice; bounded master-bus peak control only if necessary.
 """
 import json
 import math
 from pathlib import Path
 import re
 import subprocess
+import os
+import tempfile
 import numpy as np
 from scipy.io import wavfile
 from dsp import SR,db,rms_db,as_stereo,secs
@@ -82,15 +84,52 @@ def measure(path,target):
     need(math.isfinite(i) and math.isfinite(tp),'non-finite loudness measurement')
     return i,tp
 
+# The original narration and lossless stem are never passed through this
+# processor in isolation. It operates on the completed stereo sum only.
+PEAK_CEILING_DBTP=-1.7
+MAX_REQUESTED_REDUCTION_DB=4.5
+MAX_LOUDNESS_LOSS_DB=1.25
+
 def master_linear(raw,out,mix,target):
+    """Prefer uniform gain. If infeasible, use bounded oversampled peak relief.
+    The quality gate is unchanged: +/-2 LU and <= -1 dBTP. A conservative
+    -1.7 dBTP processing ceiling leaves margin for resampling/AAC. Never publish
+    a failed candidate. A high-crest mix needing more relief remains blocked.
+    """
     need(bounded(target,-24,-10),'unsupported mastering target')
+    raw,out=Path(raw),Path(out)
     write_float(raw,mix)
     i,tp=measure(raw,target)
     gain=min(target-i,-1.5-tp)
-    write_float(out,mix*db(gain))
-    measured,peak=measure(out,target)
-    need(abs(measured-target)<=2 and peak<=-1.0,'cannot meet loudness/true peak without changing dynamics; revise mix')
-    return {'target_lufs':target,'measured_lufs':measured,'true_peak_dbtp':peak,'linear_gain_db':gain}
+    mode='linear';requested=0.;loss=0.
+    with tempfile.TemporaryDirectory(prefix='.master-',dir=out.parent) as d:
+        candidate=Path(d)/'candidate.wav'
+        write_float(candidate,mix*db(gain))
+        measured,peak=measure(candidate,target)
+        print(f'Master linear: input {i:.2f} LUFS, {tp:.2f} dBTP; gain {gain:.2f} dB; output {measured:.2f} LUFS, {peak:.2f} dBTP',flush=True)
+        if not (abs(measured-target)<=2 and peak<=-1.0):
+            gain=min(target-i,PEAK_CEILING_DBTP-tp+MAX_REQUESTED_REDUCTION_DB)
+            requested=max(0.,tp+gain-PEAK_CEILING_DBTP)
+            need(i+gain>=target-2,'crest factor exceeds bounded master-bus peak relief; revise mix')
+            # FFmpeg's latency compensation preserves the timeline. Disable
+            # automatic makeup gain; no normalization or processing of the stem.
+            chain=(f'volume={gain:.9f}dB,aresample=192000,'
+                   f'alimiter=limit={db(PEAK_CEILING_DBTP):.12f}:attack=5:release=50:level=false:latency=true,aresample=48000')
+            subprocess.run(['ffmpeg','-nostdin','-y','-v','error','-xerror','-i',str(raw),
+                            '-af',chain,'-c:a','pcm_f32le',str(candidate)],check=True)
+            measured,peak=measure(candidate,target)
+            loss=max(0.,i+gain-measured)
+            mode='bounded-true-peak'
+            print(f'Master peak relief: gain {gain:.2f} dB, requested reduction {requested:.2f} dB, loudness loss {loss:.2f} LU; output {measured:.2f} LUFS, {peak:.2f} dBTP',flush=True)
+            need(requested<=MAX_REQUESTED_REDUCTION_DB+1e-8 and loss<=MAX_LOUDNESS_LOSS_DB,
+                 'bounded master-bus dynamics limit exceeded; revise mix')
+        need(abs(measured-target)<=2 and peak<=-1.0,
+             f'cannot meet loudness/true peak: {measured:.2f} LUFS, {peak:.2f} dBTP; revise mix')
+        need(audio_samples(candidate)==len(mix),'master processing changed sample coverage')
+        os.replace(candidate,out)
+    return {'target_lufs':target,'measured_lufs':measured,'true_peak_dbtp':peak,
+            'linear_gain_db':gain,'mastering_mode':mode,'raw_lufs':i,'raw_true_peak_dbtp':tp,
+            'requested_peak_reduction_db':requested,'mastering_loudness_loss_lu':loss}
 
 def mix_sync(project,cfg,story,state,ctx,plan,voice,voice_stem,load_any,local_audio):
     p=Path(project);n=state['mix_samples'];fps=state['fps']

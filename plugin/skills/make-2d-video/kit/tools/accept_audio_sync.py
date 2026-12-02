@@ -10,6 +10,8 @@ from production_manager import initialize,begin,submit,approve,write_production_
 from production_safety import atomic_json,read_json,verify_camera_quality,digest,audio_samples
 import numpy as np
 from scipy.io import wavfile
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'audio'))
+from sync_mix import measure
 ROOT=Path(__file__).resolve().parents[1]
 def run(*args):subprocess.run(args,cwd=ROOT,check=True,timeout=240)
 def review(p):
@@ -121,6 +123,8 @@ def fixture(p,aspect):
     assert master['status']=='PASS' and master['voice_sha256']==original
     assert master['samples']==master['voice_samples']==528000
     assert master['speech_margin_db']>=6 and master['duck_music_min_db']<-6
+    assert abs(master['measured_lufs']+14)<=2 and master['true_peak_dbtp']<=-1
+    assert master['requested_peak_reduction_db']<=4.50000001 and master['mastering_loudness_loss_lu']<=1.25
     assert master['ambience_regions']==2 and len(master['events'])>=8
     assert not report['skipped_count']
     assert digest(p/'input/voice.wav')==original
@@ -140,6 +144,11 @@ def main():
             run('ffmpeg','-nostdin','-v','error','-xerror','-i',str(v),'-f','null','-')
             metrics=subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,nb_frames','-of','csv=p=0',str(v)],text=True).strip()
             assert metrics==('640,360,132' if aspect=='16:9' else '360,640,132'),metrics
+            # Check the delivered AAC too, not just the lossless master.
+            integrated,peak=measure(v,-14)
+            print(f'Preview AAC: {integrated:.2f} LUFS, {peak:.2f} dBTP',flush=True)
+            assert abs(integrated+14)<=2 and peak<=-1,(integrated,peak)
+            qc['preview_aac']={'measured_lufs':integrated,'true_peak_dbtp':peak,'decoded_samples':audio_samples(v)}
             atomic_json(dest/(name+'-av-qc.json'),qc)
             for rel,out in [('build/mix.wav','master.wav'),('build/voice_full.wav','voice.wav')]:
                 shutil.copyfile(p/rel,dest/(name+'-'+out))
