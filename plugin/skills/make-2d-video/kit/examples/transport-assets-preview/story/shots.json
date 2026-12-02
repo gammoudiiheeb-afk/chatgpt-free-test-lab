@@ -35,7 +35,10 @@
           "type": "asset",
           "name": "city-bus"
         }
-      ]
+      ],
+      "layout": {
+        "version": 1
+      }
     },
     {
       "id": "road",
@@ -70,7 +73,10 @@
           "type": "asset",
           "name": "city-bus"
         }
-      ]
+      ],
+      "layout": {
+        "version": 1
+      }
     },
     {
       "id": "terminal",
@@ -109,7 +115,10 @@
           "type": "asset",
           "name": "van"
         }
-      ]
+      ],
+      "layout": {
+        "version": 1
+      }
     },
     {
       "id": "takeoff",
@@ -136,7 +145,10 @@
           "type": "asset",
           "name": "control-tower"
         }
-      ]
+      ],
+      "layout": {
+        "version": 1
+      }
     },
     {
       "id": "sky",
@@ -159,7 +171,10 @@
           "type": "asset",
           "name": "business-jet"
         }
-      ]
+      ],
+      "layout": {
+        "version": 1
+      }
     }
   ]
 }

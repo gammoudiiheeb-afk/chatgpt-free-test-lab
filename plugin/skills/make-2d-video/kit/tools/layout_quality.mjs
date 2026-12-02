@@ -1,0 +1,50 @@
+// Renderer-side evidence: a layout must actually be painted in every required frame.
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+export function layoutFrameIssues(structural={}){
+ const layouts=structural.layouts??[],issues=layouts.flatMap(l=>(l.issues??[]).map(i=>({...i,shot_id:l.shot_id})));
+ for(const id of structural.layoutExpected??[]){
+  const found=layouts.filter(l=>l.shot_id===id);
+  if(found.length!==1||found[0]?.status!=='PASS'||!Number.isInteger(found[0]?.itemCount)||found[0].itemCount<1)
+   issues.push({shot_id:id,code:'REQUIRED_LAYOUT_NOT_VALIDATED',severity:'error',message:'Expected exactly one successfully drawn nonempty scene layout'});
+ }
+ return issues;
+}
+export function createLayoutAudit(){
+ const observations=new Map();
+ return {
+  record(frame,structural={}){
+   const issues=layoutFrameIssues(structural),layouts=structural.layouts??[];
+   if(!layouts.length&&!issues.length)return issues;
+   if(!Number.isInteger(frame)||frame<0)throw new TypeError('Invalid layout frame index');
+   let entry=observations.get(frame);if(!entry){entry=new Map();observations.set(frame,entry);}
+   for(const l of layouts){
+    const previous=entry.get(l.shot_id);
+    const evidence={...l,issues:[...(previous?.issues??[]),...(l.issues??[])]};
+    if(previous&&JSON.stringify(previous.drawOrder)!==JSON.stringify(l.drawOrder))evidence.issues.push({code:'NONDETERMINISTIC_ORDER',severity:'error',message:'Draw order changed when the same frame was rendered again'});
+    entry.set(l.shot_id,evidence);
+   }
+   for(const i of issues){const e=entry.get(i.shot_id)??{shot_id:i.shot_id,status:'FAIL',issues:[],itemCount:0,pairs:0};e.issues.push(i);entry.set(i.shot_id,e);}
+   return issues;
+  },
+  report({shots=[],fps=24,scope='sampled',range=null}={}){
+   const required=shots.filter(s=>s.layout?.version===1);
+   if(!required.length)return null;
+   const detail=required.map(s=>{
+    const first=Math.max(Math.ceil(s.start*fps),range?.[0]??0),last=Math.min(Math.ceil(s.end*fps),range?.[1]??Infinity);
+    const records=[...observations].sort((a,b)=>a[0]-b[0]).filter(([f,e])=>f>=first&&f<last&&e.has(s.id)).map(([frame,e])=>({frame,...e.get(s.id)}));
+    const expected=Math.max(0,last-first),observed=records.length,errors=records.flatMap(r=>(r.issues??[]).map(i=>({...i,frame:r.frame})));
+    const valid=records.filter(r=>r.status==='PASS'&&!r.issues?.length).length;
+    const gaps=records.map(r=>r.minimumSamePlaneGap).filter(Number.isFinite);
+    return {id:s.id,expected_frames:expected,observed_frames:observed,valid_frames:valid,issues:errors,checked_pairs:records.reduce((n,r)=>n+(r.pairs??0),0),minimum_same_plane_gap:gaps.length?Math.min(...gaps):null,approved_occlusions:records.reduce((n,r)=>n+(r.approvedOcclusions?.length??0),0),background_overlaps:records.reduce((n,r)=>n+(r.backgroundOverlaps??0),0),order_sha256:createHash('sha256').update(JSON.stringify(records.map(r=>[r.frame,r.drawOrder]))).digest('hex'),status:errors.length||valid!==observed?'FAIL':expected===0?'NOT_APPLICABLE':scope==='motion'&&observed!==expected?'INCOMPLETE':observed?'PASS':'NOT_TESTED'};
+   });
+   const active=detail.filter(s=>s.expected_frames>0);
+   return {schema:'aitrends.layout-quality.v1',scope,range,status:active.some(s=>s.status==='FAIL')?'FAIL':active.some(s=>s.status==='INCOMPLETE')?'INCOMPLETE':active.length&&active.every(s=>s.status==='PASS')?'PASS':'NOT_TESTED',expected_frames:active.reduce((n,s)=>n+s.expected_frames,0),observed_frames:active.reduce((n,s)=>n+s.observed_frames,0),valid_frames:active.reduce((n,s)=>n+s.valid_frames,0),checked_pairs:active.reduce((n,s)=>n+s.checked_pairs,0),shots:detail,limitations:['Conservative registered bounds and declared supports, not pixel-level segmentation or 3D collisions.','Unregistered decorative passes are outside the layout contract.','Intentional background occlusion is allowed. Artistic staging still requires review.']};
+  }
+ };
+}
+export function writeLayoutQualityReport(build,out,report){
+ if(!report)return;
+ for(const dir of new Set([build,out])){fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'layout_quality.json'),JSON.stringify(report,null,2)+'\n');}
+}

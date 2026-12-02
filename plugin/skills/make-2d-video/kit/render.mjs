@@ -39,6 +39,7 @@ const { writeVisualGapReport } = await import('./tools/visual_gap_report.mjs');
 const { writeSpatialContinuityReport } = await import('./tools/continuity_report.mjs');
 const {sampleFramePlan, inspectVisualFrame, buildVisualQualityReport, writeVisualQualityReport} = await import('./tools/visual_quality.mjs');
 const {createCameraAudit,cameraFrameIssues,writeCameraQualityReport} = await import('./tools/camera_quality.mjs');
+const {createLayoutAudit,layoutFrameIssues,writeLayoutQualityReport}=await import('./tools/layout_quality.mjs');
 const {compileKineticPlan} = await import('./engine/kinetic-typography.js');
 const {createTypographyAudit} = await import('./tools/typography_quality.mjs');
 const {createUnifiedQualityAudit} = await import('./tools/unified_quality.mjs');
@@ -142,6 +143,7 @@ const STORY = JSON.parse(fs.readFileSync(path.join(PROJECT, 'story', 'shots.json
 const REVIEW_STORY=operation==='batch'?{...STORY,shots:STORY.shots.filter(x=>production.shots.includes(x.id))}:STORY;
 const strictReview=!production.example&&['batch','preview'].includes(operation);
 const cameraAudit=createCameraAudit();
+const layoutAudit=createLayoutAudit();
 const planFile=path.join(PROJECT,'story','production-plan.json'),wordFile=path.join(PROJECT,'timeline','words.json');
 const savedPlan=fs.existsSync(planFile)?JSON.parse(fs.readFileSync(planFile,'utf8')):null;
 const sourceWords=fs.existsSync(wordFile)?JSON.parse(fs.readFileSync(wordFile,'utf8')):[];
@@ -151,6 +153,7 @@ const audioSyncAudit=createAudioSyncAudit(savedPlan,STORY,FPS);
 const unifiedAudit=createUnifiedQualityAudit(savedPlan,STORY,FPS,savedPlan?createHash('sha256').update(fs.readFileSync(planFile)).digest('hex'):null,production.run_id??null);
 let cameraScope='sampled', cameraRange=null;
 const cameraReport=()=>cameraAudit.report({shots:REVIEW_STORY.shots,fps:FPS,scope:cameraScope,range:cameraRange});
+const layoutReport=()=>layoutAudit.report({shots:REVIEW_STORY.shots,fps:FPS,scope:cameraScope,range:cameraRange});
 // Only projects declaring a persistent space-map activate the strict check.
 // Legacy projects and all original examples continue to render unchanged.
 const continuity = writeSpatialContinuityReport(PROJECT, STORY, BUILD);
@@ -188,6 +191,8 @@ async function openPlayer(browser, style, forcedScale=null) {
 async function assertPage(page,frame=null){
   const evidence=await page.evaluate(()=>({errors:window.ERRORS||[],structural:window.GET_VISUAL_QC_FRAME?.()||{}}));
   const cameraIssues=frame===null?cameraFrameIssues(evidence.structural):cameraAudit.record(frame,evidence.structural);
+  const layoutIssues=frame===null?layoutFrameIssues(evidence.structural):layoutAudit.record(frame,evidence.structural);
+  if(layoutIssues.length)throw new Error('Layout framing failure: '+layoutIssues.slice(0,5).map(i=>i.shot_id+': '+i.code+': '+i.message).join('; '));
   const errors=[...page.runtimeErrors,...evidence.errors];
   if(errors.length)throw new Error('Scene/runtime failure: '+errors.slice(0,5).join('; '));
   if(frame!==null){typographyAudit.record(frame,evidence.structural);audioSyncAudit.record(frame,evidence.structural);}
@@ -365,6 +370,7 @@ try {
     if(sync&&sync.status!=='PASS')throw new Error('Audio sync frame evidence incomplete');
     if(sync&&['preview','final'].includes(operation))compareAudioSyncReports(sync,production.approved_batch_qc.map(p=>JSON.parse(fs.readFileSync(p,'utf8')).audio_sync));
     if(['BLOCKED','INCOMPLETE'].includes(cameraReport().status))throw new Error('Camera V2 evidence incomplete or blocked');
+    const layout=layoutReport();if(layout&&layout.status!=='PASS')throw new Error('Required layout motion QC incomplete or blocked');
     if(full){
       safety('receipt',['--video',pendingVideo,'--publish',targetVideo,'--qc',path.join(BUILD,'visual_quality.json')]);
       gate('PASS',{video:targetVideo,receipt:receiptFile,visual_qc:qualityReport.status,visual_review_required:true});
@@ -401,6 +407,7 @@ finally {
     writeVisualQualityReport(BUILD,path.join(PROJECT,'out'),qualityReport);
   }
   writeCameraQualityReport(BUILD,DELIVERY,cameraReport());
+  writeLayoutQualityReport(BUILD,DELIVERY,layoutReport());
   const gap=writeVisualGapReport(PROJECT,BUILD,{mode:args.sheet?'contact-sheet':(args.stills||args.styles)?'stills':'video',
     cfg:CFG,story:STORY,shotStatus,runtime:runtimeVisualGaps});
   const delivery = path.join(PROJECT, 'out'); fs.mkdirSync(delivery, {recursive:true});
