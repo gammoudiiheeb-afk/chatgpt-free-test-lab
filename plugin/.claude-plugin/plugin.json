@@ -1,7 +1,7 @@
 {
   "name": "aitrends-2d-studio",
-  "version": "0.5.3",
-  "description": "aiTrends 2D Studio 0.5.3 - If Inverse recurring cast, facial acting, Unified Director, procedural sets, 2D character acting, Camera V2 and guarded production approvals.",
+  "version": "0.6.0",
+  "description": "aiTrends 2D Studio 0.6.0 - native semantic production planning, adaptive Camera V2, Acting V2, kinetic captions, synchronized curated audio, unified QC and guarded production approvals.",
   "author": {
     "name": "aiTrends"
   },
