@@ -16,22 +16,14 @@ import { pipeline } from 'node:stream/promises';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { verifyRelease, writeGuardReport } from './tools/version_guard.mjs';
-import { writeVisualGapReport } from './tools/visual_gap_report.mjs';
-import { writeSpatialContinuityReport } from './tools/continuity_report.mjs';
-import {sampleFramePlan, inspectVisualFrame, buildVisualQualityReport, writeVisualQualityReport} from './tools/visual_quality.mjs';
-import {createCameraAudit,cameraFrameIssues,writeCameraQualityReport} from './tools/camera_quality.mjs';
-import {compileKineticPlan} from './engine/kinetic-typography.js';
-import {createTypographyAudit} from './tools/typography_quality.mjs';
-import {createUnifiedQualityAudit} from './tools/unified_quality.mjs';
 import {createHash} from 'node:crypto';
-import {createAudioSyncAudit,compareAudioSyncReports} from './tools/audio_sync_quality.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const args = {}; { const a = process.argv.slice(2); for (let i = 0; i < a.length; i++) { if (a[i].startsWith('--')) { const k = a[i].slice(2); const v = a[i + 1] && !a[i + 1].startsWith('--') ? a[++i] : true; args[k] = v; } } }
 if (!args.project) { console.error('usage: node render.mjs --project projects/<name> [options]'); process.exit(1); }
 const PROJECT = path.resolve(args.project);
 // Version Guard: block both previews and final renders on mixed/stale plugin payloads.
-// Run before Playwright is imported or any project build directory is changed.
+// Run before renderer/QC modules or Playwright are imported, or any build directory is changed.
 const installedVersion = verifyRelease(ROOT);
 writeGuardReport(PROJECT, installedVersion);
 if (installedVersion.status !== 'PASS') {
@@ -41,6 +33,16 @@ if (installedVersion.status !== 'PASS') {
   process.exit(3);
 }
 console.log(`[Version Guard] v${installedVersion.version} PASS (${installedVersion.tracked} files)`);
+// ESM static imports are evaluated before the entrypoint. Do not load any
+// managed rendering or QC dependency until the complete kit has passed the guard.
+const { writeVisualGapReport } = await import('./tools/visual_gap_report.mjs');
+const { writeSpatialContinuityReport } = await import('./tools/continuity_report.mjs');
+const {sampleFramePlan, inspectVisualFrame, buildVisualQualityReport, writeVisualQualityReport} = await import('./tools/visual_quality.mjs');
+const {createCameraAudit,cameraFrameIssues,writeCameraQualityReport} = await import('./tools/camera_quality.mjs');
+const {compileKineticPlan} = await import('./engine/kinetic-typography.js');
+const {createTypographyAudit} = await import('./tools/typography_quality.mjs');
+const {createUnifiedQualityAudit} = await import('./tools/unified_quality.mjs');
+const {createAudioSyncAudit,compareAudioSyncReports} = await import('./tools/audio_sync_quality.mjs');
 const BUILD = path.join(PROJECT, 'build'); fs.mkdirSync(BUILD, { recursive: true });
 const DELIVERY = path.join(PROJECT,'out'); fs.mkdirSync(DELIVERY,{recursive:true});
 const full = !['batch-preview','review-preview','from','to','stills','sheet','styles','qc-only','debug','style'].some(k=>k in args) && (!('scale' in args) || Number(args.scale)===1);

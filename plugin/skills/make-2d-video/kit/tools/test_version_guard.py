@@ -85,6 +85,25 @@ class ReleaseGuardTests(unittest.TestCase):
             self.assertEqual(report['status'],'FAIL')
             self.assertFalse((project/'build').exists())
 
+    def test_renderer_guard_runs_before_managed_module_evaluation(self):
+        if not shutil.which('node'):
+            self.skipTest('Node.js is required for renderer entrypoint test')
+        apply_upgrade(SOURCE,self.target)
+        module=self.target/'tools'/'unified_quality.mjs'
+        module.write_text("throw new Error('UNVERIFIED_MANAGED_MODULE_EXECUTED');\n"
+                          "export function createUnifiedQualityAudit() {}\n", encoding='utf-8')
+        project=self.target/'projects'/'p'
+        project.mkdir(parents=True)
+        outcome=subprocess.run(['node',str(self.target/'render.mjs'),'--project',
+                                str(project),'--qc-only'],capture_output=True,text=True,timeout=20)
+        self.assertEqual(outcome.returncode,3,(outcome.stdout+outcome.stderr)[:800])
+        self.assertIn('BLOCKED',outcome.stderr)
+        self.assertNotIn('UNVERIFIED_MANAGED_MODULE_EXECUTED',outcome.stderr)
+        report=json.loads((project/'out'/'version_guard.json').read_text())
+        self.assertEqual(report['status'],'FAIL')
+        self.assertTrue(any(x['path']=='tools/unified_quality.mjs' for x in report['issues']))
+        self.assertFalse((project/'build').exists())
+
     def test_mixer_and_project_creator_block_mixed_install(self):
         apply_upgrade(SOURCE,self.target)
         (self.target/'engine'/'styles.js').write_text('// stale style code\n')
