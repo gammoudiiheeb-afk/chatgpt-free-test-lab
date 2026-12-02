@@ -23,3 +23,6 @@ For new native acting use the optional structured Acting V2 contract described i
 
 
 For new captioned productions use [Kinetic Typography](kinetic-typography.md) with the per-shot structured typography directive and approved word cues. Preserve old approved plans; never silently substitute invented words or timings.
+
+
+For new synchronized audio author the structured audio_sync per-shot directive in [Audio-Visual Synchronization](audio-visual-sync.md). It binds effects to actual native visual frame observations rather than manually estimated step intervals.

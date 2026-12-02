@@ -44,3 +44,8 @@ Built-in action types: `door.open`, `door.close`, `door.knock`, `cup.pickup`, `c
 - Sound bank files are algorithmically modeled, original 32 kHz mono Ogg samples, decoded/resampled to 48 kHz stereo by ffmpeg. **They are not actual recordings** and may still sound stylized. Real-world recordings from Kenney CC0 or similar can be selected and licensed for a future pack update when asset retrieval and review are available.
 
 **Audio QA:** Confirm the sound falls at the object contact frame, avoid excessive events, retain the submitted narration unchanged, and listen to the final video on headphones before publishing. Do not edit the plugin while making user videos; update the project storyboard and media only.
+
+
+## Native frame-synchronized audio (M007)
+
+See [Audio-Visual Synchronization](audio-visual-sync.md) for the strict opt-in plan, applied-frame contact events, adaptive ducking and measured mastering. Do not combine the legacy cue fields above with strict audio_sync.

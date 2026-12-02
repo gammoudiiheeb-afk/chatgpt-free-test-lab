@@ -59,3 +59,6 @@ For new native acting, follow [Advanced Character Acting](references/advanced-ch
 
 
 For new kinetic captions, follow [Kinetic Typography](references/kinetic-typography.md): author timed semantic emphasis, optional word palette and independent reading/entrance directions; reserve actual subject-safe framing and inspect the rendered overlays before approval.
+
+
+For new audio-synchronized native productions, follow [Audio-Visual Synchronization](references/audio-visual-sync.md). Review actual batch event evidence before mixing; use only the approved master for preview and delivery.

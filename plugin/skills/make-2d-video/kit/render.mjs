@@ -22,6 +22,7 @@ import {sampleFramePlan, inspectVisualFrame, buildVisualQualityReport, writeVisu
 import {createCameraAudit,cameraFrameIssues,writeCameraQualityReport} from './tools/camera_quality.mjs';
 import {compileKineticPlan} from './engine/kinetic-typography.js';
 import {createTypographyAudit} from './tools/typography_quality.mjs';
+import {createAudioSyncAudit,compareAudioSyncReports} from './tools/audio_sync_quality.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const args = {}; { const a = process.argv.slice(2); for (let i = 0; i < a.length; i++) { if (a[i].startsWith('--')) { const k = a[i].slice(2); const v = a[i + 1] && !a[i + 1].startsWith('--') ? a[++i] : true; args[k] = v; } } }
@@ -142,6 +143,7 @@ const savedPlan=fs.existsSync(planFile)?JSON.parse(fs.readFileSync(planFile,'utf
 const sourceWords=fs.existsSync(wordFile)?JSON.parse(fs.readFileSync(wordFile,'utf8')):[];
 const typographyPlan=compileKineticPlan(savedPlan,STORY,sourceWords.words??sourceWords,CFG);
 const typographyAudit=createTypographyAudit(typographyPlan,STORY,FPS);
+const audioSyncAudit=createAudioSyncAudit(savedPlan,STORY,FPS);
 let cameraScope='sampled', cameraRange=null;
 const cameraReport=()=>cameraAudit.report({shots:REVIEW_STORY.shots,fps:FPS,scope:cameraScope,range:cameraRange});
 // Only projects declaring a persistent space-map activate the strict check.
@@ -183,7 +185,7 @@ async function assertPage(page,frame=null){
   const cameraIssues=frame===null?cameraFrameIssues(evidence.structural):cameraAudit.record(frame,evidence.structural);
   const errors=[...page.runtimeErrors,...evidence.errors];
   if(errors.length)throw new Error('Scene/runtime failure: '+errors.slice(0,5).join('; '));
-  if(frame!==null)typographyAudit.record(frame,evidence.structural);
+  if(frame!==null){typographyAudit.record(frame,evidence.structural);audioSyncAudit.record(frame,evidence.structural);}
   const fatal=cameraIssues.filter(i=>i.severity==='error');
   if(fatal.length)throw new Error('Camera framing failure: '+fatal.slice(0,5).map(i=>`${i.shot_id}: ${i.code}: ${i.message}`).join('; '));
 }
@@ -327,6 +329,7 @@ async function renderQualityQC(mode='video') {
     if(browser)await browser.close().catch(()=>{});
     const typography=typographyAudit.report(cameraRange);
     if(typography)qualityReport.kinetic_typography=typography;
+    const sync=audioSyncAudit.report(cameraRange);if(sync)qualityReport.audio_sync=sync;
     writeVisualQualityReport(BUILD,path.join(PROJECT,'out'),qualityReport);
     console.log(`[visual quality] ${qualityReport.status}, ${qualityReport.reviewed_samples}/${qualityReport.planned_samples} frame samples; out/visual_quality.md`);
   }
@@ -344,6 +347,9 @@ try {
   if(pendingVideo){
     const typography=typographyAudit.report(cameraRange);
     if(typography&&typography.status==='INCOMPLETE')throw new Error('Kinetic typography evidence incomplete');
+    const sync=audioSyncAudit.report(cameraRange);
+    if(sync&&sync.status!=='PASS')throw new Error('Audio sync frame evidence incomplete');
+    if(sync&&['preview','final'].includes(operation))compareAudioSyncReports(sync,production.approved_batch_qc.map(p=>JSON.parse(fs.readFileSync(p,'utf8')).audio_sync));
     if(['BLOCKED','INCOMPLETE'].includes(cameraReport().status))throw new Error('Camera V2 evidence incomplete or blocked');
     if(full){
       safety('receipt',['--video',pendingVideo,'--publish',targetVideo,'--qc',path.join(BUILD,'visual_quality.json')]);

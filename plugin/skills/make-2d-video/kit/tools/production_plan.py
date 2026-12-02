@@ -188,6 +188,8 @@ def compile_plan(cfg, story, words_document, proposal, source_hashes, voice_seco
     require(list(declared) == [s["id"] for s in story["shots"]],
             "Proposal shot IDs/order must exactly match storyboard")
     rows = []
+    from audio_sync_contract import validate_audio_intent
+    validate_audio_intent(proposal)
     safe_zone = [0.06, 0.08, 0.94, 0.24] if cfg.get("aspect", "16:9") == "9:16" else [0.06, 0.72, 0.94, 0.94]
     for pos, shot in enumerate(story["shots"]):
         sid, start, end = shot["id"], shot["start"], shot["end"]

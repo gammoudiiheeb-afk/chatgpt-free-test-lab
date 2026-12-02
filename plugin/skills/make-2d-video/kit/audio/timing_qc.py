@@ -6,7 +6,7 @@ from pathlib import Path
 from math import isfinite
 
 
-def write_timing_qc(project, *, duration, placed, skipped, enabled, mix_file=None, video_file=None):
+def write_timing_qc(project, *, duration, placed, skipped, enabled, mix_file=None, video_file=None, audio_sync_master=None):
     root = Path(project) / 'out'
     root.mkdir(parents=True, exist_ok=True)
     invalid = [x for x in placed if not isfinite(float(x['t'])) or float(x['t']) < 0 or float(x['t']) >= duration]
@@ -34,6 +34,8 @@ def write_timing_qc(project, *, duration, placed, skipped, enabled, mix_file=Non
         'final_video_exists': bool(video_file and Path(video_file).is_file()),
         'caveat': 'A cue placed at the declared time is NOT proof that a visible action occurred at that time.',
     }
+    if audio_sync_master is not None:
+        payload['audio_sync_master']=audio_sync_master
     (root/'audio_timing_qc.json').write_text(json.dumps(payload, indent=2, ensure_ascii=False)+'\n',encoding='utf-8')
     lines = ['# Audio Timing QC - separate from video','',
              f"Status: **{status}** | Placed cues: **{len(placed)}** | Skipped: **{len(skipped)}**",'',

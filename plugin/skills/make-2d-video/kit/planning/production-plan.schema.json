@@ -569,6 +569,95 @@
                 ]
               }
             }
+          },
+          "audio_sync": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "const": 1
+              },
+              "events": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                    },
+                    "trigger": {
+                      "enum": [
+                        "cut",
+                        "action-start",
+                        "footfall",
+                        "grip",
+                        "release",
+                        "seat-contact",
+                        "door-start",
+                        "caption-start"
+                      ]
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "gain_db": {
+                      "type": "number"
+                    },
+                    "pan": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "trigger",
+                    "index",
+                    "name",
+                    "gain_db",
+                    "pan"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "ambience": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "gain_db": {
+                    "type": "number"
+                  },
+                  "pan": {
+                    "type": "number"
+                  },
+                  "fade": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "name",
+                  "gain_db",
+                  "pan",
+                  "fade"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "version",
+              "events"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [

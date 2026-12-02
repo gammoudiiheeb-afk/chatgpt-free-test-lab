@@ -416,6 +416,9 @@ def authorize(project, operation):
         if operation in REVIEW_REQUIRED:
             ctx['previous_outputs']={rel:file_generation(p,rel) for rel in sorted(REVIEW_REQUIRED[operation]|REVIEW_OPTIONAL.get(operation,set()))}
         if expected=='batch': ctx.update({k:st[k] for k in ('shots','start','end')})
+        if operation in ('sound','preview','final'):
+            ctx['approved_batch_qc']=[str(safe_file(p,next(f['path'] for f in b['review']['files'] if f['original']=='build/visual_quality.json')))
+                                      for b in s['stages'] if b['id'].startswith('batch-')]
         if operation in ('preview','final'):
             sound=next(x for x in s['stages'] if x['id']=='sound')
             wav=next(x for x in sound['review']['files'] if x['original']=='build/mix.wav')
@@ -457,6 +460,11 @@ def validate_review(p,ctx,rels):
         require(qc.get('status') in ('REVIEW','PARTIALLY_TESTED') and type(qc.get('planned_samples')) is int and qc['planned_samples']>0 and qc['reviewed_samples']==qc['planned_samples'],'Required preview sampling did not complete')
         cfg=read_json(p/'config.json'); story=read_json(p/'story/shots.json')
         verify_camera_quality(qc,story,cfg.get('fps',24),set(ctx['shots']) if kind=='batch' else None)
+        from audio_sync_contract import strict_plan, report_events, load_reports
+        plan=read_json(p/PLAN_PATH)
+        if strict_plan(plan):
+            observed=report_events(plan,[qc.get('audio_sync')],set(ctx['shots']) if kind=='batch' else None)
+            if kind=='preview': require(observed==report_events(plan,load_reports(ctx['approved_batch_qc'])),'A/V preview events differ from approved batches')
         state=preflight(p) if kind=='preview' else timeline(cfg,story)
         for dim in ('width','height'):
             state[dim]=math.floor(state[dim]*.25+.5)*2
@@ -469,7 +477,10 @@ def validate_review(p,ctx,rels):
     elif kind=='sound':
         state=preflight(p)
         require(audio_samples(files['build/mix.wav'])==state['mix_samples'] and audio_samples(files['build/voice_full.wav'])==state['voice']['samples'],'Audio review sample coverage mismatch')
-        require(read_json(files['out/audio_timing_qc.json']).get('schema')=='aitrends.audio-timing-qc.v1','Missing current audio timing audit')
+        audit=read_json(files['out/audio_timing_qc.json'])
+        require(audit.get('schema')=='aitrends.audio-timing-qc.v1','Missing current audio timing audit')
+        from audio_sync_contract import validate_master
+        validate_master(read_json(p/PLAN_PATH),ctx,audit,state,files,digest)
     return hashes
 
 

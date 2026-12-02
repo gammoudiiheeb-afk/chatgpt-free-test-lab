@@ -71,7 +71,7 @@ def final_mux(project, cfg, state, ctx):
             if rel.startswith('out/'):
                 shutil.copyfile(src,P/rel)
         audit=json.load(open(ctx['approved_sound_files']['out/audio_timing_qc.json'],encoding='utf-8'))
-        write_timing_qc(P,duration=state['encoded_duration'],placed=audit['placed_cues'],skipped=audit['skipped_cues'],enabled=audit['sfx_enabled'],mix_file=master,video_file=temp)
+        write_timing_qc(P,duration=state['encoded_duration'],placed=audit['placed_cues'],skipped=audit['skipped_cues'],enabled=audit['sfx_enabled'],mix_file=master,video_file=temp,audio_sync_master=audit.get('audio_sync_master'))
         os.replace(temp,out)
         report(P,'delivery_safety','PASS',file=str(out),media=media,voice=state['voice'],
                mix_samples=state['mix_samples'],voice_stem=stem,voice_stem_sha256=digest(stem),
@@ -114,6 +114,18 @@ def main():
     subprocess.run(['ffmpeg','-y','-v','error','-xerror','-i',state['voice']['path'],'-map','0:a:0','-ac','2','-ar',str(SR),'-c:a','pcm_f32le',voice_stem],check=True)
     if audio_samples(voice_stem) != state['voice']['samples']:
         raise ValueError('Narration stem sample count mismatch')
+    from audio_sync_contract import strict_plan
+    plan = json.load(open(os.path.join(P,'story','production-plan.json'),encoding='utf-8'))
+    if strict_plan(plan):
+        from sync_mix import mix_sync
+        placed, master = mix_sync(P,cfg,story,state,ACTIVE_CONTEXT,plan,voice,voice_stem,load_any,local_audio)
+        write_report(P,[])
+        write_timing_qc(P,duration=total,placed=placed,skipped=[],enabled=bool(cfg.get('sfx',{}).get('enabled',True)),
+                        mix_file=os.path.join(P,'build','mix.wav'),audio_sync_master=master)
+        check_sources(P,state);verify_context(P,ACTIVE_CONTEXT)
+        record_review(P,ACTIVE_CONTEXT,['build/mix.wav','build/voice_full.wav','out/audio_timing_qc.json','out/audio_timing_qc.md','out/missing_sound_assets.md','out/missing_sound_assets.json'])
+        report(P,'delivery_safety','AUDIO_ONLY',voice=state['voice'],mix_samples=n,voice_stem=voice_stem)
+        return
     v_rms = rms_db(voice[np.abs(voice).mean(1) > db(-40)]) if np.any(np.abs(voice).mean(1) > db(-40)) else -20
     env = envelope(voice)
     mix = voice.copy()
