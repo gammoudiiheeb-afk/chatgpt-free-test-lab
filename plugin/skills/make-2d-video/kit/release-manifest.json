@@ -3,7 +3,7 @@
   "name": "aitrends-2d-studio",
   "version": "0.6.0",
   "base_version": "0.5.3",
-  "scope": "Experimental v0.7.0 asset and scene-layout preview on accepted v0.6.0 base; not a published release.",
+  "scope": "Experimental v0.7.0 M003 adaptive composition preview; not a published release.",
   "hash": "sha256",
   "files": {
     "audio/action_audio.py": "a32ca99564ff914fe056310986a783f911fe2df7750fec36034bfaec22e5c324",
@@ -82,7 +82,7 @@
     "engine/ui2d.js": "7246a2c49b7a382f6cae4417b985982bbe7032de2581b8510d58ee72fa2cd35d",
     "engine/unified-director.js": "3fa4b60001a18498e48c8fa42f6eef48762ced71c1b45e548cc0b95f76b8330f",
     "engine/visual-dna.js": "53fb9c963704eceaf4b2b72f01bde5e959a1fc439df2191dc9f9f7df318bd073",
-    "engine/visual-qc-observer.js": "18c7abea3833fde64440a4f25c07398f5be54ecd5588c0d90f210b3f93188cb6",
+    "engine/visual-qc-observer.js": "93e098e5589b21825c410d8267798f06904b53515dd00a288624e6b2f09041a1",
     "examples/acting-v1-portrait/config.json": "8f51d30ea43550ef95763cbff9c60c91e7b150d0d570e8595c43f5042f54aef6",
     "examples/acting-v1-portrait/scenes/acting.js": "e295deb5809ce2bf5dce9a718f2b9c43ed885ed00b644be9c23f493b6afc056f",
     "examples/acting-v1-portrait/story/shots.json": "696f001cca50971d99c5cc5675c5db9058e9ea869cf6bf857ffc505d49e281e8",
@@ -169,7 +169,7 @@
     "tools/doctor.py": "774cffd3e5b15671ec1b6360a7d53ff6e3ccc3b3a1a5dd3ab340d333e6c6a797",
     "tools/new_project.py": "8a13a6c8227f0a4637ab355e91fb1751aeca33eb1a05f19fe22baf1afe3df8cd",
     "tools/parse_script.py": "bbac6ec4ec850e3559419594dc6cb568b7cea8780df646922e88b121aaa22832",
-    "tools/production_manager.py": "ac565786a99f3aaa3c519ff0cf0e371102268f736f8ebf3b10f5dd51718ad686",
+    "tools/production_manager.py": "75d7e1b517a4ef78e16bc6dd852e16383aabf203aacc22b23c1372aaf167fbb2",
     "tools/production_plan.py": "556a80f1ced5291d0d38dc73549293c5d7a0abba459d6bf6a3767bffd050e8d9",
     "tools/production_safety.py": "046d81f5c6e41492562bc977fcf27313c28288fdb669ae3eaee3c0866d76bc3c",
     "tools/quality_contract.py": "2d8d14f63f7c8b22222014cf80973ecacd67334e24023b9c6535f324f6a644dc",
@@ -224,8 +224,17 @@
     "examples/transport-assets-preview/story/shots.json": "a0fc7f9566acd5619997a2b787bd288b9b8122c0de6c4087f2190baca1d7631e",
     "examples/transport-assets-preview/scenes/scene.js": "df36cc8fd69b95493a4d737f64d9e9be358bf37f4a7446575105672fb10e3f85",
     "engine/scene-layout.js": "9d9e5836ca1ff8e85e9f6d0439aaa87273f2761cc69ebf219093382ec86e12bc",
-    "tools/layout_quality.mjs": "d5acad367074af382efb723bac01637109bf582cc9f7518b0872cac37604c36c",
+    "tools/layout_quality.mjs": "cec66be3fa76103a50d16d8efd5bfcbfd6811879e20f332c73dafd0fc9e830c8",
     "examples/transport-assets-preview/shared/layout-scene.js": "a7a8de3d6545c626b9b4b8c9628b3d33a42bba1cf19bac873eefb69b05fe0c82",
-    "tools/test_scene_layout.mjs": "e2aa27acdbddc85ece1b4b59b2ccff90e40b5441133a6bbce0876b37598201ee"
+    "tools/test_scene_layout.mjs": "e2aa27acdbddc85ece1b4b59b2ccff90e40b5441133a6bbce0876b37598201ee",
+    "engine/adaptive-composition.js": "36f0694951739bdcb89a91de0eb154e9d429282f8d427fc26b0b2d8f7077d98f",
+    "examples/composition-preview/shared/composition-scene.js": "a5f8089bfda50ff3fce0a257cf768538f3ba8c3ced411ffe184bea5f76714128",
+    "examples/composition-preview/config.json": "18de0a694d8b0daea5fd806386f8fdd4db19a3673f85e6fa21e65aecdc7a5560",
+    "examples/composition-preview/story/shots.json": "42aea01f783421ee94e00fb5dbc66c68e518ac6343f273350c8727925e4c1985",
+    "examples/composition-preview/scenes/scene.js": "04815464e655753cf2a6a58fb23c397d392e1cd2af29d9fbb3d0df24ae33f91c",
+    "examples/composition-preview-portrait/config.json": "d87cdae108dc8edd14c8ae2c561154a01245e25c25f846a3d6e016901c42e2c2",
+    "examples/composition-preview-portrait/story/shots.json": "42aea01f783421ee94e00fb5dbc66c68e518ac6343f273350c8727925e4c1985",
+    "examples/composition-preview-portrait/scenes/scene.js": "04815464e655753cf2a6a58fb23c397d392e1cd2af29d9fbb3d0df24ae33f91c",
+    "tools/test_adaptive_composition.mjs": "3143de39bfe5cf79f07bcd5cbeb3f2cb2a979ccfb4720ded941a5e2e0e3a9e70"
   }
 }

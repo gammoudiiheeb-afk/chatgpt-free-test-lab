@@ -73,3 +73,7 @@ On the v0.7.0 preview branch only, use the [transport asset registry](references
 ### Experimental layout discipline (preview branch)
 
 For new multi-object scenes use [Scene Layout & Layering](references/scene-layout.md), declare shot.layout.version=1, register occupied elements with support, bounds and depth, preflight the complete timeline, and reject accidental overlaps before rendering. Do not silently bypass a failed layout or automatically shift elements frame by frame.
+
+### Experimental adaptive composition (preview branch)
+
+When a multi-object shot must adapt to aspect and narrative priorities, use [Adaptive Scene Composition](references/adaptive-composition.md). Supply scene-specific legal placement alternatives, size ranges, deterministic motion and safe margins. Solve once per shot/aspect and draw via the validated composition; do not bypass an infeasible result.

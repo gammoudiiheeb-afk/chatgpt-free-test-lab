@@ -1,0 +1,93 @@
+{
+  "title": "Adaptive Composition - Three scenes",
+  "duration": 12,
+  "shots": [
+    {
+      "id": "street",
+      "start": 0,
+      "end": 4,
+      "line": "",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "composition": {
+        "version": 1
+      },
+      "requiredVisuals": [
+        {
+          "type": "asset",
+          "name": "sedan"
+        },
+        {
+          "type": "asset",
+          "name": "apartment"
+        },
+        {
+          "type": "asset",
+          "name": "office"
+        }
+      ]
+    },
+    {
+      "id": "room",
+      "start": 4,
+      "end": 8,
+      "line": "",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "composition": {
+        "version": 1
+      },
+      "requiredVisuals": []
+    },
+    {
+      "id": "airport",
+      "start": 8,
+      "end": 12,
+      "line": "",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "composition": {
+        "version": 1
+      },
+      "requiredVisuals": [
+        {
+          "type": "asset",
+          "name": "airliner"
+        },
+        {
+          "type": "asset",
+          "name": "van"
+        },
+        {
+          "type": "asset",
+          "name": "terminal"
+        },
+        {
+          "type": "asset",
+          "name": "control-tower"
+        }
+      ]
+    }
+  ]
+}

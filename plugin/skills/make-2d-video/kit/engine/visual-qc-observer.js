@@ -10,12 +10,21 @@ export function beginVisualQCShot(shot){
   if(shot.layout&&Object.hasOwn(shot.layout,'version')&&shot.layout.version!==1)throw new TypeError('shot.layout.version must be numeric 1');
   currentShot=shot.id;
   if(shot.layout?.version===1){state.layoutExpected??=[];if(!state.layoutExpected.includes(shot.id))state.layoutExpected.push(shot.id);}
+  if(shot.composition&&shot.composition.version!==1)throw new TypeError('shot.composition.version must be numeric 1');
+  if(shot.composition?.version===1){if(shot.layout?.version!==1||shot.camera?.version!==2)throw new Error('Composition requires Layout V1 and Camera V2');state.compositionExpected??=[];if(!state.compositionExpected.includes(shot.id))state.compositionExpected.push(shot.id);}
   if(shot.camera?.version===2&&!state.cameraExpected.includes(shot.id))state.cameraExpected.push(shot.id);
 }
 export function recordLayoutFrame(evidence){
   if(currentShot===null)return;
   state.layouts??=[];
   state.layouts.push(JSON.parse(JSON.stringify({shot_id:currentShot,...evidence})));
+}
+export function recordCompositionFrame(evidence){
+ if(currentShot===null)return;
+ const matches=(state.layouts??[]).filter(l=>l.shot_id===currentShot);
+ if(matches.length!==1||matches[0].composition)throw new Error('Composition evidence requires exactly one painted layout');
+ if(JSON.stringify(evidence.drawOrder)!==JSON.stringify(matches[0].drawOrder))throw new Error('Composition/layout paint order mismatch');
+ matches[0].composition=JSON.parse(JSON.stringify(evidence));
 }
 export function recordClippedWindow(){ state.clippedWindows += 1; }
 // Capture the camera that was actually applied, not an unused plan. The engine
