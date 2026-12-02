@@ -401,6 +401,29 @@
                     "pop",
                     "fade"
                   ]
+                },
+                "word_colors": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 30,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "word",
+                      "color"
+                    ],
+                    "properties": {
+                      "word": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "color": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      }
+                    }
+                  }
                 }
               },
               "required": [
@@ -512,6 +535,38 @@
               "seat": {
                 "type": "string",
                 "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              }
+            }
+          },
+          "typography": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "version",
+              "direction",
+              "active_color",
+              "max_lines"
+            ],
+            "properties": {
+              "version": {
+                "const": 1
+              },
+              "direction": {
+                "enum": [
+                  "auto",
+                  "ltr",
+                  "rtl"
+                ]
+              },
+              "active_color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "max_lines": {
+                "enum": [
+                  1,
+                  2
+                ]
               }
             }
           }

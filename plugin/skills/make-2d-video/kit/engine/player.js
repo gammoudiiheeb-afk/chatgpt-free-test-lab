@@ -3,8 +3,9 @@
 import { E, V, setStyle, getShot, clamp, ease, prog, alpha, text, FONTS } from './core.js';
 import { STYLES } from './styles.js';
 import { captions } from './ui2d.js';
+import { compileKineticPlan, drawKineticCaption } from './kinetic-typography.js';
 import { setVisualShotContext, noteMissingVisual, getVisualGapNotes } from './asset-gaps.js';
-import { beginVisualQCFrame, beginVisualQCShot, getVisualQCFrame } from './visual-qc-observer.js';
+import { beginVisualQCFrame, beginVisualQCShot, getVisualQCFrame, recordKineticCaption } from './visual-qc-observer.js';
 window.GET_VISUAL_GAPS = getVisualGapNotes;
 window.GET_VISUAL_QC_FRAME = getVisualQCFrame;
 
@@ -13,6 +14,7 @@ const PROJ = '/project';
 const RES = { '720p': 720, '1080p': 1080, '1440p': 1440, '2160p': 2160, '4k': 2160 };
 let main, mg, bufA, bufB, glCanvas, grainTiles = [], three = null;
 const errors = (window.ERRORS = []);
+let kineticPlan=new Map();
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 async function loadFonts() {
@@ -33,6 +35,10 @@ async function boot() {
   E.PX = outW / E.W;
   setStyle(q.get('style') || cfg.style || 'dusk');
   await loadFonts();
+  await document.fonts.ready;
+  const planResponse=await fetch(PROJ+'/story/production-plan.json');
+  if(planResponse.ok)kineticPlan=compileKineticPlan(await planResponse.json(),story,E.words,cfg);
+  else if(planResponse.status!==404)throw new Error('Production plan fetch failed');
   main = document.getElementById('main'); main.width = outW; main.height = outH; mg = main.getContext('2d', { willReadFrequently: true });
   buildLUT();
   bufA = mk(outW, outH); bufB = mk(outW, outH);
@@ -113,11 +119,15 @@ window.renderFrame = function (f) {
   if (shot.vignette !== false && grade.vignette > 0) { const v = mg.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.62); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${grade.vignette})`); mg.fillStyle = v; mg.fillRect(0, 0, W, H); }
   if (grade.grain > 0) { mg.save(); mg.globalAlpha = grade.grain; mg.globalCompositeOperation = 'overlay'; mg.drawImage(grainTiles[f % 4], 0, 0, W, H); mg.restore(); }
   mg.setTransform(E.PX, 0, 0, E.PX, 0, 0);
-  if (E.cfg.captions && shot.captions !== false) captions(mg, t, E.cfg.captionStyle || {});
+  if (E.cfg.captions && shot.captions !== false && !kineticPlan.has(shot.id)) captions(mg, t, E.cfg.captionStyle || {});
   const cur = barVal(shot), prevB = i > 0 ? barVal(E.shots[i - 1]) : cur, bar = prevB + (cur - prevB) * ease.inOut(prog(lt, 0, 0.6));
   if (bar > 0) { mg.fillStyle = '#000'; mg.fillRect(0, 0, E.W, bar); mg.fillRect(0, E.H - bar, E.W, bar); }
   const fi = E.cfg.fadeIn ?? 0.5, fo = E.cfg.fadeOut ?? 0.8, dur = window.DURATION, fade = Math.max(fi > 0 ? 1 - t / fi : 0, fo > 0 ? 1 - (dur - t) / fo : 0);
   if (fade > 0) { mg.fillStyle = `rgba(0,0,0,${clamp(fade)})`; mg.fillRect(0, 0, E.W, E.H); }
+  if(kineticPlan.has(shot.id)){
+    const evidence=drawKineticCaption(mg,kineticPlan.get(shot.id),t,{W:E.W,H:E.H,bar,structural:getVisualQCFrame()});
+    recordKineticCaption(evidence);
+  }
   if (q.has('debug')) { mg.fillStyle = 'rgba(0,0,0,.6)'; mg.fillRect(0, E.H - 54, E.W, 54); text(mg, `${shot.id}  ${t.toFixed(2)}s  (${lt.toFixed(2)}/${(shot.end - shot.start).toFixed(2)})  ${(shot.line || '').slice(0, 70)}`, 20, E.H - 27, { size: 26, color: '#fff', font: FONTS.ui, weight: 800, align: 'left' }); }
   mg.setTransform(1, 0, 0, 1, 0, 0);
 };

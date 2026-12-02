@@ -122,6 +122,15 @@ def validate_span(cue, duration, label):
             label + ": interval must have positive duration and stay within shot")
 
 
+def caption_contrast(color):
+    """Contrast against the actual opaque #11131a caption backing."""
+    def luminance(value):
+        rgb = [int(value[i:i+2], 16)/255 for i in (1, 3, 5)]
+        c = [x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4 for x in rgb]
+        return .2126*c[0]+.7152*c[1]+.0722*c[2]
+    return (luminance(color)+.05)/(luminance("#11131a")+.05)
+
+
 def compile_plan(cfg, story, words_document, proposal, source_hashes, voice_seconds=None):
     """Compile a versioned plan without changing any source. All shot times are
     inherited from story/shots.json and all word timings from timeline/words.json.
@@ -287,6 +296,25 @@ def compile_plan(cfg, story, words_document, proposal, source_hashes, voice_seco
                 validate_span(cue, span, label + kind)
         seen = []
         caption_track = []
+        typography = p.get("typography")
+        if typography:
+            require(caption_enabled and shot.get("captions") is not False,
+                    label + "kinetic typography requires enabled captions")
+            require(adaptive is not None and isinstance(shot.get("camera"), dict)
+                    and shot["camera"].get("version") == 2,
+                    label + "kinetic typography requires adaptive Camera V2")
+            protected = set([p["camera"]["target"], *adaptive["secondary_targets"]])
+            require(set(actors) <= protected, label + "protect every declared cast member")
+            require(all(a.get("target") in protected for a in p["actions"]
+                        if a["kind"] in ("sit", "handle-prop", "open-door")),
+                    label + "protect contact targets in adaptive camera")
+            transition = shot.get("in") or {"type": "cut"}
+            require(isinstance(transition, dict) and transition.get("type", "cut") == "cut",
+                    label + "kinetic typography requires cut scene transitions")
+            require(caption_contrast(typography["active_color"]) >= 4.5,
+                    label + "active color contrast below 4.5:1")
+            require(not set(assigned[pos]) & set(cross_cut),
+                    label + "kinetic word crosses shot boundary; adjust the cut")
         require(caption_enabled or not p["captions"], label + "captions disabled in config")
         for cue in p["captions"]:
             refs = cue["words"]
@@ -298,6 +326,20 @@ def compile_plan(cfg, story, words_document, proposal, source_hashes, voice_seco
                     label + "invalid emphasis references")
             seen.extend(refs)
             selected = [normalized_words[i] for i in refs]
+            require("word_colors" not in cue or typography is not None,
+                    label + "word colors require kinetic typography")
+            if typography:
+                require(len(refs) <= 8, label + "split kinetic cues to at most eight words")
+                require(all(w["end"] > w["start"] and not any(c in w["word"] for c in "\r\n\t")
+                            for w in selected), label + "kinetic words need positive timing and single-line tokens")
+                require(not caption_track or selected[0]["start"] >= caption_track[-1]["end"],
+                        label + "kinetic cues overlap; regroup timed words")
+                palette = cue.get("word_colors", [])
+                indices = [x["word"] for x in palette]
+                require(len(indices) == len(set(indices)) and set(indices) <= set(cue["emphasis"]),
+                        label + "word colors must refer to unique emphasized words")
+                require(all(caption_contrast(c) >= 4.5 for c in [cue["color"], *[x["color"] for x in palette]]),
+                        label + "caption color contrast below 4.5:1")
             caption_track.append({**cue, "text": " ".join(w["word"] for w in selected),
                                   "start": selected[0]["start"],
                                   "end": max(w["end"] for w in selected),

@@ -20,4 +20,5 @@ export function recordCameraFrame(camera){
     targets:JSON.parse(JSON.stringify(camera.targets||[])),
     issues:(camera.issues||[]).map(x=>({...x}))});
 }
+export function recordKineticCaption(evidence){ state.kineticCaption=JSON.parse(JSON.stringify(evidence)); }
 export function getVisualQCFrame(){ return JSON.parse(JSON.stringify(state)); }

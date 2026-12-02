@@ -20,3 +20,6 @@ For new proposals, use the structured `camera.adaptive` directive as described i
 
 
 For new native acting use the optional structured Acting V2 contract described in [Advanced Character Acting](advanced-character-acting.md). Bind ordered beat types, timings, targets and hand selection to the approved intent. Do not claim unsupported motions are native.
+
+
+For new captioned productions use [Kinetic Typography](kinetic-typography.md) with the per-shot structured typography directive and approved word cues. Preserve old approved plans; never silently substitute invented words or timings.

@@ -56,3 +56,6 @@ For a new intake, use `python tools/new_project.py --name <slug> --voice "<path>
 
 
 For new native acting, follow [Advanced Character Acting](references/advanced-character-acting.md): opt into the structured Acting V2 contract, validate contacts and collisions and review actual motion before approval.
+
+
+For new kinetic captions, follow [Kinetic Typography](references/kinetic-typography.md): author timed semantic emphasis, optional word palette and independent reading/entrance directions; reserve actual subject-safe framing and inspect the rendered overlays before approval.
