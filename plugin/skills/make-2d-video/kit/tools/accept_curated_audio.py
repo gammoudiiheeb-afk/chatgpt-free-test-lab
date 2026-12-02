@@ -145,6 +145,7 @@ def fixture(p,aspect):
     st=submit(p);assert st['status']=='AWAITING_APPROVAL'
     assert active(status(p))['id']=='batch-001'
     assert qc['audio_sync']['status']=='PASS'
+    assert qc['quality_contract']['status']=='PASS' and qc['quality_contract']['observed_frames']==156
     approve(p,st['submission']['token']);begin(p)
     run(sys.executable,str(ROOT/'audio/mix.py'),'--project',str(p),'--audio-only')
     report=read_json(p/'out/audio_timing_qc.json')
@@ -166,9 +167,14 @@ def fixture(p,aspect):
     run('node',str(ROOT/'render.mjs'),'--project',str(p),'--review-preview','--workers','1','--preset','ultrafast')
     preview=read_json(p/'build/visual_quality.json')
     assert preview['audio_sync']==qc['audio_sync']
+    assert preview['quality_contract']['shots']==qc['quality_contract']['shots']
+    assert preview['quality_contract']['plan_sha256']==qc['quality_contract']['plan_sha256']
+    assert preview['mux_quality']['status']=='PASS'
+    assert preview['mux_quality']['minimum_zero_lag_correlation']>=.95
+    assert preview['mux_quality']['maximum_relative_rms_error']<=.32
     st=submit(p);assert st['status']=='AWAITING_APPROVAL'
     assert active(status(p))['id']=='preview'
-    return {'visual':preview,'audio':report,'source_sha256':original}
+    return {'visual':preview,'batch_visual':qc,'audio':report,'source_sha256':original,'plan':read_json(p/'story/production-plan.json')}
 def main():
     dest=Path(sys.argv[1]).resolve();dest.mkdir(parents=True,exist_ok=True)
     for aspect,name in [('16:9','landscape'),('9:16','portrait')]:
@@ -184,6 +190,7 @@ def main():
             assert abs(integrated+14)<=2 and peak<=-1,(integrated,peak)
             qc['preview_aac']={'measured_lufs':integrated,'true_peak_dbtp':peak,'decoded_samples':audio_samples(v)}
             atomic_json(dest/(name+'-av-qc.json'),qc)
+            shutil.copyfile(p/'input/voice.wav',dest/(name+'-source.wav'))
             for rel,out in [('build/mix.wav','master.wav'),('build/voice_full.wav','voice.wav')]:
                 shutil.copyfile(p/rel,dest/(name+'-'+out))
             assert abs(audio_samples(v)-624000)<=1024

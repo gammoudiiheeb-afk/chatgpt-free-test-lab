@@ -228,10 +228,12 @@ def make_receipt(project, video, state, qc):
         raise ValueError('Required visual sampling did not complete')
     check_sources(project, state)
     verify_camera_quality(qc, read_json(Path(project)/'story/shots.json'), state['fps'])
+    from quality_contract import load_plan,verify_motion_quality,fingerprint
+    unified=verify_motion_quality(project,qc,load_plan(project),read_json(Path(project)/'story/shots.json'),state['fps'])
     result = verify_media(video, state)
     return {'schema':'aitrends.render-receipt.v1','release':VERSION,'status':'PASS',
             'video':str(Path(video).resolve()),'media':result,'state':state,'visual_qc':qc['status'],
-            'visual_review_required': True}
+            'visual_review_required': True, **({'quality_sha256':fingerprint(qc)} if unified else {})}
 
 
 def verify_receipt(project, video, state):
@@ -243,6 +245,12 @@ def verify_receipt(project, video, state):
         raise ValueError('No valid full-render receipt; render again with v'+VERSION)
     if receipt.get('state') != state or receipt.get('video') != str(Path(video).resolve()) or receipt.get('media',{}).get('sha256') != digest(video):
         raise ValueError('Stale or altered render; run full render again')
+    from quality_contract import load_plan,quality_enabled,verify_motion_quality,fingerprint
+    plan=load_plan(project)
+    if quality_enabled(plan):
+        qc=read_json(Path(project)/'build/visual_quality.json')
+        if receipt.get('quality_sha256')!=fingerprint(qc):raise ValueError('Stale or altered unified QC receipt')
+        verify_motion_quality(project,qc,plan,read_json(Path(project)/'story/shots.json'),state['fps'])
     return receipt
 
 
