@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "repository": "gammoudiiheeb-afk/chatgpt-free-test-lab",
+  "purpose": "User-authorized branch retirement; no release publication or change to retained refs.",
+  "retained": {
+    "aitrends/dev-v060": "edf2b1fdf3dedc9b76a490c5aba3a78addfdbcc9",
+    "aitrends/release-v053": "bd5c0d6f2166ad409dc9526c3788904eaf79fab1",
+    "main": "845e031824ffff0a4cb09f39767c32f881389e13"
+  },
+  "retired": {
+    "aitrends/archive-m008-before-m007-sfx": "43ba6d126c9314e901277e02084f77054e018d7a",
+    "aitrends/cinematic-direction-v3": "1b7fa77822032fe8c3f270aabe35a559a1810bf6",
+    "aitrends/docs-cleanup-v051": "bd9cb5fc57ae9179911c389c3574e020b674f248",
+    "aitrends/experiment-direct-frame-v053": "be3de272e1c8ec9d02d2ccd153e4935d3a5ae1bc",
+    "aitrends/facial-acting-v051": "9ec8daad7ccbc32e1417999eeb7f0769754f7874",
+    "aitrends/m007-sfx-source-audit": "8bb7e5339114b89647d5622eb06fd7663ef85659",
+    "aitrends/mission-003-camera-v2": "38554d04b24de7f45d35304bed1d89a2cb73c17f",
+    "aitrends/mission-004-character-acting": "bf210a9ed7c33a6c61a8961887f3554ea8589b69",
+    "aitrends/mission-005-procedural-visual-builder": "103e678082352a39d3157240b31f3758e0b63f6c",
+    "aitrends/mission-006-unified-director": "5ac7214f50e5677932a22262ea3f32b14b56ab59",
+    "aitrends/production-v053": "98333c056ca254b32edf16bc5c9812ca668086d3",
+    "aitrends/recurring-cast-v052": "42b2e26f91b406af09a5f72b9a546bb8dd63b6ad",
+    "aitrends/scene-continuity": "618c4a432337176bea995a71b8421a44aeb2c209",
+    "aitrends/speed-landscape-v053": "d7cdde5a9cdef5e5ca4fb870e5274515b5a26fba",
+    "if-invers/tomorrow-short-v051": "41aa915f57e0988e25efafea7b91c841523980ef"
+  },
+  "archive_tag": "archive/retired-branches-2026-12-02",
+  "restore": "Each retired branch head remains reachable through an archive commit parent. To restore: git branch <old-name> <recorded-sha>; push the recreated branch explicitly if needed."
+}

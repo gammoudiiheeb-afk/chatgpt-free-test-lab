@@ -1,3 +1,3 @@
-# aiTrends 2D Studio v0.5.3
+# Retired branch archive
 
-Use this release for new projects. Start with the [plugin documentation](plugin/README.md) or the [production guide](plugin/skills/make-2d-video/SKILL.md). Existing projects stay pinned unless explicitly migrated.
+This tag is an archival index, not a plugin release. The original retired branch tips are preserved as parents of the archive commit; see BRANCH_ARCHIVE.json for exact names and SHA values. The three retained branches were not changed. Restore individual branches only when needed.
