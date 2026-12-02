@@ -462,6 +462,10 @@ def validate_review(p,ctx,rels):
         verify_camera_quality(qc,story,cfg.get('fps',24),set(ctx['shots']) if kind=='batch' else None)
         from audio_sync_contract import strict_plan, report_events, load_reports
         plan=read_json(p/PLAN_PATH)
+        from quality_contract import verify_motion_quality, verify_approved_batches, verify_mux
+        unified=verify_motion_quality(p,qc,plan,story,cfg.get('fps',24),set(ctx['shots']) if kind=='batch' else None,ctx['run_id'])
+        if kind=='preview':
+            verify_approved_batches(p,plan,story,cfg.get('fps',24),ctx['approved_batch_qc'],unified)
         if strict_plan(plan):
             observed=report_events(plan,[qc.get('audio_sync')],set(ctx['shots']) if kind=='batch' else None)
             if kind=='preview': require(observed==report_events(plan,load_reports(ctx['approved_batch_qc'])),'A/V preview events differ from approved batches')
@@ -474,13 +478,20 @@ def validate_review(p,ctx,rels):
             verify_media(files['build/batch_preview.mp4'],state)
         else:
             verify_media(files['build/review_preview.mp4'],state,audio=True)
+            if strict_plan(plan):
+                actual=verify_mux(files['build/review_preview.mp4'],ctx['approved_audio'],cfg.get('loudness',-14))
+                require(actual==qc.get('mux_quality'),'Missing or mismatched measured mux evidence')
     elif kind=='sound':
         state=preflight(p)
         require(audio_samples(files['build/mix.wav'])==state['mix_samples'] and audio_samples(files['build/voice_full.wav'])==state['voice']['samples'],'Audio review sample coverage mismatch')
         audit=read_json(files['out/audio_timing_qc.json'])
         require(audit.get('schema')=='aitrends.audio-timing-qc.v1','Missing current audio timing audit')
         from audio_sync_contract import validate_master
-        validate_master(read_json(p/PLAN_PATH),ctx,audit,state,files,digest,target=read_json(p/'config.json').get('loudness',-14))
+        plan=read_json(p/PLAN_PATH);cfg=read_json(p/'config.json')
+        from quality_contract import verify_approved_batches,verify_sound_files
+        verify_approved_batches(p,plan,read_json(p/'story/shots.json'),state['fps'],ctx['approved_batch_qc'])
+        validate_master(plan,ctx,audit,state,files,digest,target=cfg.get('loudness',-14))
+        verify_sound_files(plan,state,files,audit,cfg.get('loudness',-14))
     return hashes
 
 

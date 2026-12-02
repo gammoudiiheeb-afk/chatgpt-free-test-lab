@@ -22,6 +22,8 @@ import {sampleFramePlan, inspectVisualFrame, buildVisualQualityReport, writeVisu
 import {createCameraAudit,cameraFrameIssues,writeCameraQualityReport} from './tools/camera_quality.mjs';
 import {compileKineticPlan} from './engine/kinetic-typography.js';
 import {createTypographyAudit} from './tools/typography_quality.mjs';
+import {createUnifiedQualityAudit} from './tools/unified_quality.mjs';
+import {createHash} from 'node:crypto';
 import {createAudioSyncAudit,compareAudioSyncReports} from './tools/audio_sync_quality.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -144,6 +146,7 @@ const sourceWords=fs.existsSync(wordFile)?JSON.parse(fs.readFileSync(wordFile,'u
 const typographyPlan=compileKineticPlan(savedPlan,STORY,sourceWords.words??sourceWords,CFG);
 const typographyAudit=createTypographyAudit(typographyPlan,STORY,FPS);
 const audioSyncAudit=createAudioSyncAudit(savedPlan,STORY,FPS);
+const unifiedAudit=createUnifiedQualityAudit(savedPlan,STORY,FPS,savedPlan?createHash('sha256').update(fs.readFileSync(planFile)).digest('hex'):null,production.run_id??null);
 let cameraScope='sampled', cameraRange=null;
 const cameraReport=()=>cameraAudit.report({shots:REVIEW_STORY.shots,fps:FPS,scope:cameraScope,range:cameraRange});
 // Only projects declaring a persistent space-map activate the strict check.
@@ -188,10 +191,12 @@ async function assertPage(page,frame=null){
   if(frame!==null){typographyAudit.record(frame,evidence.structural);audioSyncAudit.record(frame,evidence.structural);}
   const fatal=cameraIssues.filter(i=>i.severity==='error');
   if(fatal.length)throw new Error('Camera framing failure: '+fatal.slice(0,5).map(i=>`${i.shot_id}: ${i.code}: ${i.message}`).join('; '));
+  return evidence.structural;
 }
 const shot = async (page,f,strict=false)=>{
   await page.evaluate(i=>window.renderFrame(i),f);
-  await assertPage(page,f);
+  const structural=await assertPage(page,f);
+  if(strict)unifiedAudit.record(f,structural);
   return page.screenshot({type:FORMAT,...(FORMAT==='jpeg'?{quality:94}:{})});
 };
 function childDone(child,label){
@@ -330,6 +335,7 @@ async function renderQualityQC(mode='video') {
     const typography=typographyAudit.report(cameraRange);
     if(typography)qualityReport.kinetic_typography=typography;
     const sync=audioSyncAudit.report(cameraRange);if(sync)qualityReport.audio_sync=sync;
+    const unified=unifiedAudit.report(cameraRange);if(unified)qualityReport.quality_contract=unified;
     writeVisualQualityReport(BUILD,path.join(PROJECT,'out'),qualityReport);
     console.log(`[visual quality] ${qualityReport.status}, ${qualityReport.reviewed_samples}/${qualityReport.planned_samples} frame samples; out/visual_quality.md`);
   }
@@ -345,6 +351,12 @@ try {
     if(strictReview&&(!qualityReport||!['REVIEW','PARTIALLY_TESTED'].includes(qualityReport.status)||!qualityReport.planned_samples||qualityReport.reviewed_samples!==qualityReport.planned_samples))throw new Error('Managed preview QC incomplete');
   }
   if(pendingVideo){
+    const unified=unifiedAudit.report(cameraRange);
+    if(unified&&unified.status!=='PASS')throw new Error('Unified motion QC incomplete');
+    if(unified&&['preview','final'].includes(operation)){
+      const rows=production.approved_batch_qc.flatMap(p=>{const q=JSON.parse(fs.readFileSync(p,'utf8')).quality_contract;if(q?.status!=='PASS'||q.plan_sha256!==unified.plan_sha256)throw new Error('Reopen batch: unified QC evidence absent or stale');return q.shots;});
+      if(JSON.stringify(rows.map(r=>[r.id,r.motion_sha256]))!==JSON.stringify(unified.shots.map(r=>[r.id,r.motion_sha256])))throw new Error('Native motion changed since batch approval');
+    }
     const typography=typographyAudit.report(cameraRange);
     if(typography&&typography.status==='INCOMPLETE')throw new Error('Kinetic typography evidence incomplete');
     const sync=audioSyncAudit.report(cameraRange);
@@ -367,6 +379,12 @@ try {
     const temp=path.join(BUILD,`.review-${randomUUID()}.mp4`);
     try{
       await childDone(spawn('ffmpeg',['-y','-v','error','-xerror','-i',targetVideo,'-i',production.approved_audio,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',temp],{stdio:'inherit'}),'Preview mux');
+      if(savedPlan?.shots.some(s=>s.audio_sync)){
+        const r=spawnSync(python,[path.join(ROOT,'tools','quality_contract.py'),'--video',temp,'--master',production.approved_audio,'--target',String(CFG.loudness??-14)],{encoding:'utf8',maxBuffer:1024*1024});
+        if(r.error||r.status!==0)throw new Error(r.error?.message||r.stderr.trim()||'Mux quality failed');
+        qualityReport.mux_quality=JSON.parse(r.stdout);
+        writeVisualQualityReport(BUILD,DELIVERY,qualityReport);
+      }
       manager('verify');fs.renameSync(temp,review);
       manager('record-review',['--artifact','build/review_preview.mp4','--artifact','build/visual_quality.json']);
     }finally{fs.rmSync(temp,{force:true});}

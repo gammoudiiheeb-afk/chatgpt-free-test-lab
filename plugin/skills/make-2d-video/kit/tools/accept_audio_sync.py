@@ -116,6 +116,7 @@ def fixture(p,aspect):
     st=submit(p);assert st['status']=='AWAITING_APPROVAL'
     assert active(status(p))['id']=='batch-001'
     assert qc['audio_sync']['status']=='PASS'
+    assert qc['quality_contract']['status']=='PASS' and qc['quality_contract']['observed_frames']==132
     approve(p,st['submission']['token']);begin(p)
     run(sys.executable,str(ROOT/'audio/mix.py'),'--project',str(p),'--audio-only')
     report=read_json(p/'out/audio_timing_qc.json')
@@ -132,6 +133,8 @@ def fixture(p,aspect):
     run('node',str(ROOT/'render.mjs'),'--project',str(p),'--review-preview','--workers','1','--preset','ultrafast')
     preview=read_json(p/'build/visual_quality.json')
     assert preview['audio_sync']==qc['audio_sync']
+    assert preview['quality_contract']['shots']==qc['quality_contract']['shots']
+    assert preview['mux_quality']['status']=='PASS'
     st=submit(p);assert st['status']=='AWAITING_APPROVAL'
     assert active(status(p))['id']=='preview'
     return {'visual':preview,'audio':report,'source_sha256':original}
