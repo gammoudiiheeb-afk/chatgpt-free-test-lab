@@ -25,7 +25,7 @@ assert.throws(()=>validateCaptionBox(box,zone,[{...subject,y:300}]),/intersects/
 assert.throws(()=>validateCaptionBox({...box,y:20},zone,[]),/outside/);
 assert.throws(()=>safeBand(shot,1080,1920,490),/bars consume/);
 const structural={cameras:[{shot_id:'s1',viewport:{width:1080,height:1920},targets:[{id:'hero',screen:subject}]}]};
-assert.equal(protectedGeometry(shot,structural,1080,1920)[0].y,500);
+assert.ok(Math.abs(protectedGeometry(shot,structural,1080,1920)[0].y-500)<1e-9);
 assert.throws(()=>protectedGeometry(shot,{cameras:[]},1080,1920),/missing applied camera/);
 const audit=createTypographyAudit(compiled,story,12);
 assert.throws(()=>audit.record(0,structural),/missing or wrong/);

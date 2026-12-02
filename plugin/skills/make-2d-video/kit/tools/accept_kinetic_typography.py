@@ -20,7 +20,7 @@ def fixture(p,aspect):
              ("Every second changes everything","pop","auto","#FF91C9"),
              ("ماذا لو تضاعفت سرعتك فجأة؟","left-to-right","auto","#63F5A9"),
              ("هل 10X أسرع من الضوء؟","fade","auto","#FFD447"),
-             ("Extraordinary possibilities demand careful decisions","none","auto","#FF91C9")]
+             ("Extraordinary possibilities require careful decisions under pressure","none","auto","#FF91C9")]
     duration=10;fps=12
     with wave.open(str(p/'input/voice.wav'),'wb') as f:
         f.setparams((1,2,48000,0,'NONE','not compressed'));f.writeframes(bytes(48000*2*duration))
@@ -36,7 +36,9 @@ def fixture(p,aspect):
     for i,(line,entrance,direction,color) in enumerate(phrases):
         refs=[]
         for j,w in enumerate(line.split()):
-            refs.append(len(words));words.append({'word':w,'start':round(2*i+.1+j*.28,4),'end':round(2*i+.1+j*.28+.24,4),'timing':'provided'})
+            step=.22 if i==4 else .28
+            span=.19 if i==4 else .24
+            refs.append(len(words));words.append({'word':w,'start':round(2*i+.1+j*step,4),'end':round(2*i+.1+j*step+span,4),'timing':'provided'})
         shots.append({'id':f's{i+1}','purpose':line,'visual':'Observer tracks changing signals','set':'observatory','cast':['hero'],
             'camera':{'framing':'medium','angle':'eye-level','motion':'follow','target':'hero','composition':'Protect hero and caption band',
                 'adaptive':{'mode':'follow','lens':'medium','secondary_targets':[],
