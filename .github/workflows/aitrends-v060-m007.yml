@@ -54,6 +54,7 @@ jobs:
           git rev-parse HEAD > "$GITHUB_WORKSPACE/audio-evidence/SOURCE_COMMIT.txt"
           python tools/version_guard.py check --json | tee "$GITHUB_WORKSPACE/audio-evidence/version-guard.json"
           node tools/version_guard.mjs
+          python -m py_compile audio/sync_mix.py audio/soundbank.py tools/audio_sync_contract.py tools/accept_curated_audio.py tools/audit_curated_sfx.py tools/test_curated_sfx.py
           python -m unittest discover -s tools -p 'test_audio_sync.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/audio-evidence/intent-tests.txt"
           python -m unittest discover -s tools -p 'test_audio_bank.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/audio-evidence/legacy-audio-tests.txt"
           python -m unittest discover -s tools -p 'test_curated_sfx.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/audio-evidence/curated-tests.txt"
