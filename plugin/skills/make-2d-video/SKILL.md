@@ -65,3 +65,7 @@ For new audio-synchronized native productions, follow [Audio-Visual Synchronizat
 
 
 For structured native projects see [Unified Technical Quality](references/unified-quality.md): all-frame evidence, independent audio measurement and approved-master comparison are mandatory before technical approval. Artistic review remains required.
+
+## Experimental reusable transport and architecture
+
+On the v0.7.0 preview branch only, use the [transport asset registry](references/transport-assets.md) when appropriate. The native scene artist chooses the asset and declares its requiredVisuals ID; no example is a mandatory scene template.

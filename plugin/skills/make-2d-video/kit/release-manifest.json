@@ -3,7 +3,7 @@
   "name": "aitrends-2d-studio",
   "version": "0.6.0",
   "base_version": "0.5.3",
-  "scope": "Native integrated aiTrends 2D Studio v0.6.0 release candidate; M002-M009 capabilities and M010 guarded installation/migration acceptance",
+  "scope": "Experimental v0.7.0 transport asset preview on accepted v0.6.0 base; not a release or production install.",
   "hash": "sha256",
   "files": {
     "audio/action_audio.py": "a32ca99564ff914fe056310986a783f911fe2df7750fec36034bfaec22e5c324",
@@ -169,7 +169,7 @@
     "tools/doctor.py": "774cffd3e5b15671ec1b6360a7d53ff6e3ccc3b3a1a5dd3ab340d333e6c6a797",
     "tools/new_project.py": "8a13a6c8227f0a4637ab355e91fb1751aeca33eb1a05f19fe22baf1afe3df8cd",
     "tools/parse_script.py": "bbac6ec4ec850e3559419594dc6cb568b7cea8780df646922e88b121aaa22832",
-    "tools/production_manager.py": "f5c644567a5d1b0ca4053d45d76dca90d0bfb44809e39701efc24e3a76e03334",
+    "tools/production_manager.py": "ac565786a99f3aaa3c519ff0cf0e371102268f736f8ebf3b10f5dd51718ad686",
     "tools/production_plan.py": "556a80f1ced5291d0d38dc73549293c5d7a0abba459d6bf6a3767bffd050e8d9",
     "tools/production_safety.py": "046d81f5c6e41492562bc977fcf27313c28288fdb669ae3eaee3c0866d76bc3c",
     "tools/quality_contract.py": "2d8d14f63f7c8b22222014cf80973ecacd67334e24023b9c6535f324f6a644dc",
@@ -216,7 +216,12 @@
     "tools/version_guard.mjs": "69de213c67f32f7909796fdafb19361e0cd3647ae0caf88886e251c6004ec8b1",
     "tools/version_guard.py": "73e4977c5f5a3ab86f4a55bf912c2184fa0741ced74bc986ff5409a5ace1545f",
     "tools/version_guard_history.json": "6a6d830e2b41f4d9f78266db78992a12bd09b2bb2b4b772652d0ac281a2f5a83",
-    "tools/visual_gap_report.mjs": "82876e7fc36551a199580d0505cb107f8ffeaea84f4de0134da1dfaeb7c5cf04",
-    "tools/visual_quality.mjs": "eeace78be6963ce9b6b9086aa889559c3bd03ce32e85e5d5f24f6bb11da42c44"
+    "tools/visual_gap_report.mjs": "edd15d0f0f9eaea0e8041c741cd7743404cc9d7146e9bc8692260ed0fa411f10",
+    "tools/visual_quality.mjs": "eeace78be6963ce9b6b9086aa889559c3bd03ce32e85e5d5f24f6bb11da42c44",
+    "engine/transport-assets.js": "8f079610c6f1bc6bacfcfe2cf3a07fa5920a1cb6231bee18ccf099e1ba9543ee",
+    "tools/test_transport_assets.mjs": "98cd83b3964d06e5a36dd9cd5426a2992e2832482e9fa14aa45a5b7c8c26dcd7",
+    "examples/transport-assets-preview/config.json": "bb7c376f8d44a77f43b488e8d919ede9843a82eeafb4ee8fb537617f70cee601",
+    "examples/transport-assets-preview/story/shots.json": "7c74fee3fef4934c37b7083a3ebd7edade4a3182b01eb6cac3656d507d830487",
+    "examples/transport-assets-preview/scenes/scene.js": "ce55b5fae7449148b311a8baa1c0e82fe17abcdae6973dc5cb44e3628df76e0a"
   }
 }

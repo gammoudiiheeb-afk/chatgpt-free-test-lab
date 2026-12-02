@@ -1,0 +1,165 @@
+{
+  "title": "City to sky",
+  "duration": 18,
+  "shots": [
+    {
+      "id": "city",
+      "start": 0,
+      "end": 4,
+      "line": "",
+      "scene": "A moving city at dusk",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "requiredVisuals": [
+        {
+          "type": "asset",
+          "name": "apartment"
+        },
+        {
+          "type": "asset",
+          "name": "office"
+        },
+        {
+          "type": "asset",
+          "name": "sedan"
+        },
+        {
+          "type": "asset",
+          "name": "van"
+        },
+        {
+          "type": "asset",
+          "name": "city-bus"
+        }
+      ]
+    },
+    {
+      "id": "road",
+      "start": 4,
+      "end": 7.5,
+      "line": "",
+      "scene": "Street-level moving cars and recurring hero",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "requiredVisuals": [
+        {
+          "type": "asset",
+          "name": "apartment"
+        },
+        {
+          "type": "asset",
+          "name": "office"
+        },
+        {
+          "type": "asset",
+          "name": "sedan"
+        },
+        {
+          "type": "asset",
+          "name": "van"
+        },
+        {
+          "type": "asset",
+          "name": "city-bus"
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "start": 7.5,
+      "end": 11,
+      "line": "",
+      "scene": "An airport apron with three aircraft types",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "requiredVisuals": [
+        {
+          "type": "asset",
+          "name": "terminal"
+        },
+        {
+          "type": "asset",
+          "name": "control-tower"
+        },
+        {
+          "type": "asset",
+          "name": "airliner"
+        },
+        {
+          "type": "asset",
+          "name": "business-jet"
+        },
+        {
+          "type": "asset",
+          "name": "prop-plane"
+        },
+        {
+          "type": "asset",
+          "name": "van"
+        }
+      ]
+    },
+    {
+      "id": "takeoff",
+      "start": 11,
+      "end": 15.5,
+      "line": "",
+      "scene": "Passenger jet accelerates and takes off",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "requiredVisuals": [
+        {
+          "type": "asset",
+          "name": "airliner"
+        },
+        {
+          "type": "asset",
+          "name": "terminal"
+        },
+        {
+          "type": "asset",
+          "name": "control-tower"
+        }
+      ]
+    },
+    {
+      "id": "sky",
+      "start": 15.5,
+      "end": 18,
+      "line": "",
+      "scene": "Airborne jet and layered sunset clouds",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "requiredVisuals": [
+        {
+          "type": "asset",
+          "name": "airliner"
+        },
+        {
+          "type": "asset",
+          "name": "business-jet"
+        }
+      ]
+    }
+  ]
+}
