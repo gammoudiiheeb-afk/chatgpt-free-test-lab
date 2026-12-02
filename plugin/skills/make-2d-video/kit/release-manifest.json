@@ -3,7 +3,7 @@
   "name": "aitrends-2d-studio",
   "version": "0.5.3",
   "base_version": "0.5.2",
-  "scope": "Development branch v060 M008 unified quality restored over approved M007 curated audio; not a published release",
+  "scope": "Development branch v060 M009 full production integration; not a published release",
   "hash": "sha256",
   "files": {
     "audio/action_audio.py": "a32ca99564ff914fe056310986a783f911fe2df7750fec36034bfaec22e5c324",
@@ -156,6 +156,7 @@
     "tools/accept_adaptive_camera.py": "3d3acc1574a5754243323e2fa621cf6f19ab5f90799472da3f8337aec90d3b47",
     "tools/accept_audio_sync.py": "66f4371ab5bbf04d67992ccc3c5803044129f3abc74497b6bbcb8f45e7ae1bd8",
     "tools/accept_curated_audio.py": "55348dc1565b8fb16d9ebc378c329b7ed03035b639d1421d803c7b5aa0028bdf",
+    "tools/accept_full_integration.py": "249032759576d0cf398cf54a4470e1da12d2b8370c329d152ad216d84a163297",
     "tools/accept_kinetic_typography.py": "d15d665614fd1bcbbc2f5bd4e13dab4a432c3daeee20172eecc77e986433f155",
     "tools/audio_sync_contract.py": "e879b4a73e2a85de8b0ce20ee5e05f4f560526031c6b9457831ab9cbacd7ca3e",
     "tools/audio_sync_quality.mjs": "02e46f2b1424a5703970fc88996a998bd31ff7e5f92026c6efda44950a64810f",
