@@ -1,0 +1,7 @@
+# M006 native asset library expansion
+
+Additive original Canvas 2D/2.5D assets: hospital building, railway station, school building, warehouse, ambulance, delivery truck, commuter train, motorcycle, helicopter, hospital bed, wheelchair, medical monitor, office desk, office chair, laptop, suitcase. Inspect expandedAssetCatalog() for actual geometry dimensions, available anchors, aliases and supported motions. No external imagery, generic placeholder substitution, or 3D meshes.
+
+Use createExpandedAsset, expandedAssetAnchor, expandedAssetBounds, drawExpandedAsset for authored scenes; or assetSelection.version=1 and selectedLayoutAsset for actual native selection-driven staging. Options include x, y, scale, facing, rotation, travel, time, rpm, color, trim, glass, lit, shadow. Ground origin is local [0,0]; air placement uses the declared center anchor. Wheel phase is derived from traveled distance, and helicopter rotor phase from time/RPM. Medical-monitor waveform is illustrative animation, not medical data. Ambulance beacon is visual, not real emergency signaling. Use explicit layout support anchors and attached support for laptop on the desk. Anchors are geometric reference points, not promises of automatic object interaction. Earlier asset painters and examples remain unchanged.
+
+Legacy location, held-prop and procedural registries still use their own authored workflows. M006 does not claim unlimited asset generation or autonomous script understanding.

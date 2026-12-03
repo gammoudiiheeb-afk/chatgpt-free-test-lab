@@ -6,10 +6,11 @@ import {LOCATION_IDS} from '../engine/location-library.js';
 import {STYLES,BASE_MOODS} from '../engine/styles.js';
 import {BLUEPRINT_KINDS} from '../engine/blueprint-kit.js';
 import {ASSET_IDS} from '../engine/transport-assets.js';
+import {EXPANDED_ASSET_IDS} from '../engine/expanded-assets.js';
 
 export const BUILTIN_CATALOG = Object.freeze({
   location:LOCATION_IDS,
-  asset:ASSET_IDS,
+  asset:Object.freeze([...ASSET_IDS,...EXPANDED_ASSET_IDS]),
   style:Object.keys(STYLES),
   blueprint:BLUEPRINT_KINDS,
   'lighting-mood':Object.keys(BASE_MOODS),

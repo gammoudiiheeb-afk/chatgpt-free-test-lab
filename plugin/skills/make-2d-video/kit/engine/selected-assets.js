@@ -3,12 +3,14 @@
 import {selectedRequest} from './asset-selection.js';
 import {layoutAsset,createLayoutItem,drawLayout} from './scene-layout.js';
 import {recordAssetSelectionFrame} from './visual-qc-observer.js';
+import {hasExpandedAsset} from './expanded-assets.js';
+import {expandedLayoutAsset} from './expanded-layout.js';
 const bindings=new WeakMap();
 export function selectedLayoutAsset(shot,slot,zone,options={},layout={}){
  const req=selectedRequest(shot,slot),a=req.selected;
  if(a.type!=='asset'||a.adapter!=='native-layout')throw new Error('Native layout adapter unavailable for '+a.type+':'+a.id);
  if(Object.hasOwn(options,'id')||Object.hasOwn(options,'assetId')||Object.hasOwn(options,'kind'))throw new Error('Selection may not be overridden by placement');
- const item=layoutAsset(slot,a.id,zone,options,layout);
+ const item=hasExpandedAsset(a.id)?expandedLayoutAsset(slot,a.id,zone,options,layout):layoutAsset(slot,a.id,zone,options,layout);
  bindings.set(item,{shot,req});return item;
 }
 export function drawSelectedLayout(g,shot,layout,items,camera,{drawSurface}={}){

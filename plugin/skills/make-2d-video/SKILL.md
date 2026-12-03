@@ -85,3 +85,7 @@ Use [asset interaction](references/asset-interaction.md) for explicit handle, se
 ### Experimental intelligent asset selection
 
 Use [semantic asset selection](references/intelligent-asset-selection.md) for reviewed visual intent, capability checks, explicit missing/ambiguous asset reports and native transport asset paint receipts.
+
+### Experimental expanded native asset library
+
+Use [expanded assets](references/expanded-assets.md) to select and stage the M006 medical, transport, architectural and interior assets, with explicit supports and real native paint receipts.

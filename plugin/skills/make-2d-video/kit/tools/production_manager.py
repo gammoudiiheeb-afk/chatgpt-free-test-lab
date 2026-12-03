@@ -404,7 +404,7 @@ def authorize(project, operation):
     require(verify_installed(ROOT)['status']=='PASS','Version Guard failed')
     p=Path(project).resolve()
     # The bundled self-test stays preview-only. No full render or mixer exception.
-    if operation=='diagnostic' and p.parent==ROOT/'examples' and p.name in ('connected-home','reaction-time','strength-native','visual-upgrades','camera-v2','acting-v1','acting-v1-portrait','builder-v1','builder-v1-portrait','director-v1','director-v1-portrait','face-v1','face-v1-portrait','recurring-cast','recurring-cast-portrait','transport-assets-preview','composition-preview','composition-preview-portrait','interaction-preview','interaction-preview-portrait','selection-preview','selection-preview-portrait'):
+    if operation=='diagnostic' and p.parent==ROOT/'examples' and p.name in ('connected-home','reaction-time','strength-native','visual-upgrades','camera-v2','acting-v1','acting-v1-portrait','builder-v1','builder-v1-portrait','director-v1','director-v1-portrait','face-v1','face-v1-portrait','recurring-cast','recurring-cast-portrait','transport-assets-preview','composition-preview','composition-preview-portrait','interaction-preview','interaction-preview-portrait','selection-preview','selection-preview-portrait','expansion-preview','expansion-preview-portrait'):
         return {'example':True}
     with locked(p) as p:
         s=synchronize(p,load(p)); st=active(s)

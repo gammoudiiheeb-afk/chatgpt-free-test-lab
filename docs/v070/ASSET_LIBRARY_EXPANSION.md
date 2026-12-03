@@ -1,0 +1,3 @@
+# M006 — Asset Library Expansion
+
+Accepted parent c1d91b9ead6e02fec3e545c8bc063a2f8d5d74a5; M005 approved by user. Add 16 new procedural native assets across medical care, ground/rail/air transport, architecture, and interior furnishings. Extend semantic selection, native layout dispatch and visual-gap inventory with no changes to prior asset painter implementation. Dual-aspect diagnostic stages seven briefs and every new asset. Explicit attachment demonstration: laptop to desk top. Validate transformed bounds/anchors, motion, resolution, deterministic painting, missing-asset refusal, all-frame layout and asset receipts, and preceding regressions. Artistic approval pending; no M007.

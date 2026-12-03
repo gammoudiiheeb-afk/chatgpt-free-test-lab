@@ -1,0 +1,458 @@
+{
+  "title": "Expanded native asset library",
+  "duration": 21,
+  "shots": [
+    {
+      "id": "emergency",
+      "start": 0,
+      "end": 3,
+      "line": "An emergency ambulance passes the medical center.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "An emergency ambulance passes the medical center.",
+        "requirements": [
+          {
+            "id": "hospital",
+            "name": "medical center",
+            "type": "asset",
+            "category": "building",
+            "requires": [
+              "anchor:entrance"
+            ],
+            "entity": "hospital-site"
+          },
+          {
+            "id": "ambulance",
+            "name": "emergency ambulance",
+            "type": "asset",
+            "category": "vehicle",
+            "requires": [
+              "motion:wheelRotation",
+              "motion:beacon"
+            ],
+            "entity": "ambulance-one"
+          }
+        ]
+      },
+      "params": {
+        "environment": "road",
+        "placements": {
+          "hospital": {
+            "x": 0.49,
+            "y": 0.47,
+            "maxWidth": 0.72,
+            "maxHeight": 0.35
+          },
+          "ambulance": {
+            "x": 0.51,
+            "y": 0.87,
+            "maxWidth": 0.69,
+            "maxHeight": 0.25,
+            "travel": 0.12
+          }
+        }
+      }
+    },
+    {
+      "id": "ward",
+      "start": 3,
+      "end": 6,
+      "line": "A medical bed, patient monitor and wheelchair are arranged in a hospital ward.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A medical bed, patient monitor and wheelchair are arranged in a hospital ward.",
+        "requirements": [
+          {
+            "id": "bed",
+            "name": "medical bed",
+            "type": "asset",
+            "category": "furniture",
+            "requires": [
+              "anchor:mattress"
+            ]
+          },
+          {
+            "id": "monitor",
+            "name": "patient monitor",
+            "type": "asset",
+            "category": "prop",
+            "requires": [
+              "motion:waveform"
+            ]
+          },
+          {
+            "id": "chair",
+            "name": "mobility chair",
+            "type": "asset",
+            "category": "furniture",
+            "requires": [
+              "anchor:seat",
+              "motion:wheelRotation"
+            ]
+          }
+        ]
+      },
+      "params": {
+        "environment": "ward",
+        "placements": {
+          "bed": {
+            "x": 0.32,
+            "y": 0.59,
+            "maxWidth": 0.51,
+            "maxHeight": 0.29
+          },
+          "monitor": {
+            "x": 0.8,
+            "y": 0.59,
+            "maxWidth": 0.22,
+            "maxHeight": 0.31
+          },
+          "chair": {
+            "x": 0.65,
+            "y": 0.91,
+            "maxWidth": 0.34,
+            "maxHeight": 0.25
+          }
+        }
+      }
+    },
+    {
+      "id": "rail",
+      "start": 6,
+      "end": 9,
+      "line": "A passenger train passes the train station and rolling luggage waits on the platform.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A passenger train passes the train station and rolling luggage waits on the platform.",
+        "requirements": [
+          {
+            "id": "station",
+            "name": "train station",
+            "type": "asset",
+            "category": "building",
+            "requires": [
+              "anchor:entrance"
+            ]
+          },
+          {
+            "id": "luggage",
+            "name": "rolling luggage",
+            "type": "asset",
+            "category": "prop",
+            "requires": [
+              "anchor:handle"
+            ]
+          },
+          {
+            "id": "train",
+            "name": "passenger train",
+            "type": "asset",
+            "category": "vehicle",
+            "requires": [
+              "motion:wheelRotation"
+            ]
+          }
+        ]
+      },
+      "params": {
+        "environment": "rail",
+        "placements": {
+          "station": {
+            "x": 0.5,
+            "y": 0.46,
+            "maxWidth": 0.79,
+            "maxHeight": 0.34
+          },
+          "luggage": {
+            "x": 0.82,
+            "y": 0.655,
+            "maxWidth": 0.13,
+            "maxHeight": 0.15
+          },
+          "train": {
+            "x": 0.5,
+            "y": 0.88,
+            "maxWidth": 0.77,
+            "maxHeight": 0.19,
+            "travel": 0.1
+          }
+        }
+      }
+    },
+    {
+      "id": "cargo",
+      "start": 9,
+      "end": 12,
+      "line": "A cargo truck approaches the distribution warehouse.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A cargo truck approaches the distribution warehouse.",
+        "requirements": [
+          {
+            "id": "warehouse",
+            "name": "distribution warehouse",
+            "type": "asset",
+            "category": "building",
+            "requires": [
+              "anchor:entrance"
+            ]
+          },
+          {
+            "id": "truck",
+            "name": "cargo truck",
+            "type": "asset",
+            "category": "vehicle",
+            "requires": [
+              "motion:wheelRotation"
+            ]
+          }
+        ]
+      },
+      "params": {
+        "environment": "road",
+        "placements": {
+          "warehouse": {
+            "x": 0.5,
+            "y": 0.47,
+            "maxWidth": 0.77,
+            "maxHeight": 0.34
+          },
+          "truck": {
+            "x": 0.5,
+            "y": 0.87,
+            "maxWidth": 0.7,
+            "maxHeight": 0.26,
+            "travel": 0.12
+          }
+        }
+      }
+    },
+    {
+      "id": "school",
+      "start": 12,
+      "end": 15,
+      "line": "A motorbike passes the schoolhouse.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A motorbike passes the schoolhouse.",
+        "requirements": [
+          {
+            "id": "school",
+            "name": "schoolhouse",
+            "type": "asset",
+            "category": "building",
+            "requires": [
+              "anchor:entrance"
+            ]
+          },
+          {
+            "id": "motorbike",
+            "name": "motorbike",
+            "type": "asset",
+            "category": "vehicle",
+            "requires": [
+              "anchor:seat",
+              "motion:wheelRotation"
+            ]
+          }
+        ]
+      },
+      "params": {
+        "environment": "road",
+        "placements": {
+          "school": {
+            "x": 0.5,
+            "y": 0.47,
+            "maxWidth": 0.68,
+            "maxHeight": 0.36
+          },
+          "motorbike": {
+            "x": 0.5,
+            "y": 0.87,
+            "maxWidth": 0.48,
+            "maxHeight": 0.26,
+            "travel": 0.15
+          }
+        }
+      }
+    },
+    {
+      "id": "rescue",
+      "start": 15,
+      "end": 18,
+      "line": "A rescue helicopter flies above the same hospital.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A rescue helicopter flies above the same hospital.",
+        "requirements": [
+          {
+            "id": "hospital",
+            "name": "hospital building",
+            "type": "asset",
+            "category": "building",
+            "requires": [
+              "anchor:entrance"
+            ],
+            "entity": "hospital-site"
+          },
+          {
+            "id": "helicopter",
+            "name": "rescue helicopter",
+            "type": "asset",
+            "category": "aircraft",
+            "requires": [
+              "motion:rotorPhase"
+            ]
+          }
+        ]
+      },
+      "params": {
+        "environment": "rescue",
+        "placements": {
+          "hospital": {
+            "x": 0.5,
+            "y": 0.88,
+            "maxWidth": 0.69,
+            "maxHeight": 0.38
+          },
+          "helicopter": {
+            "x": 0.5,
+            "y": 0.27,
+            "maxWidth": 0.72,
+            "maxHeight": 0.28,
+            "air": true,
+            "rpm": 680,
+            "travel": 0.11
+          }
+        }
+      }
+    },
+    {
+      "id": "office",
+      "start": 18,
+      "end": 21,
+      "line": "A notebook computer rests on a work desk beside a swivel chair.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A notebook computer rests on a work desk beside a swivel chair.",
+        "requirements": [
+          {
+            "id": "desk",
+            "name": "work desk",
+            "type": "asset",
+            "category": "furniture",
+            "requires": [
+              "anchor:top"
+            ]
+          },
+          {
+            "id": "laptop",
+            "name": "notebook computer",
+            "type": "asset",
+            "category": "prop",
+            "requires": [
+              "anchor:ground"
+            ]
+          },
+          {
+            "id": "chair",
+            "name": "swivel chair",
+            "type": "asset",
+            "category": "furniture",
+            "requires": [
+              "anchor:seat"
+            ]
+          }
+        ]
+      },
+      "params": {
+        "environment": "office",
+        "placements": {
+          "desk": {
+            "x": 0.32,
+            "y": 0.81,
+            "maxWidth": 0.5,
+            "maxHeight": 0.32,
+            "provideTop": true
+          },
+          "laptop": {
+            "x": 0.32,
+            "y": 0.55,
+            "maxWidth": 0.22,
+            "maxHeight": 0.16,
+            "attach": "desk"
+          },
+          "chair": {
+            "x": 0.81,
+            "y": 0.81,
+            "maxWidth": 0.21,
+            "maxHeight": 0.32
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 // M005: deterministic semantic asset resolution. Author-reviewed visual intent,
 // not an LLM, automatic script comprehension, or automatic asset generation.
 import {assetCatalog} from './transport-assets.js';
+import {expandedAssetCatalog} from './expanded-assets.js';
 import {LOCATION_IDS} from './location-library.js';
 import {assetRegistry} from './procedural-set.js';
 const clean=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -27,10 +28,11 @@ const aliases={
 const setAnchors={panel:['center'],window:['center'],surface:['top'],seat:['support'],vessel:['grip'],bag:['grip'],door:['handle','threshold']};
 export function selectionCatalog(){
  const transport=assetCatalog().map(a=>({type:'asset',id:a.id,category:a.category,label:a.label,width:a.width,height:a.height,capabilities:uniq([...a.anchors.map(n=>'anchor:'+n),...a.motion.filter(n=>n!=='propellerPhase'||a.id==='prop-plane').map(n=>'motion:'+n),'anchor:ground',...(a.category==='vehicle'||a.category==='aircraft'?['anchor:frontWheel','anchor:rearWheel']:[])]),adapter:'native-layout'}));
+ const expanded=expandedAssetCatalog().map(a=>({type:'asset',id:a.id,category:a.category,label:a.label,width:a.width,height:a.height,capabilities:uniq([...a.anchors.map(n=>'anchor:'+n),...a.motion.map(n=>'motion:'+n)]),adapter:'native-layout',aliases:a.aliases}));
  const locations=LOCATION_IDS.map(id=>({type:'location',id,category:'environment',label:id,capabilities:['pass:back','pass:front'],adapter:'planning-only'}));
  const props=['phone','ball','paper','cup','paddle','pointer','tablet','flashlight'].map(id=>({type:'prop',id,category:'held-prop',label:id,capabilities:['rig:drawFigure'],adapter:'planning-only'}));
  const sets=Object.entries(assetRegistry()).map(([id,d])=>({type:'procedural',id,category:'set-component',label:id,capabilities:uniq([...(setAnchors[id]??[]).map(a=>'anchor:'+a),...(d.solid?['support:solid']:[]),...(d.moving?['motion:open']:[])]),adapter:'planning-only'}));
- return freeze([...transport,...locations,...props,...sets].map(a=>({...a,terms:uniq([clean(a.id),clean(a.label),...(aliases[a.type]?.[a.id]??[]).map(clean)])})).sort((a,b)=>(a.type+':'+a.id).localeCompare(b.type+':'+b.id)));
+ return freeze([...transport,...expanded,...locations,...props,...sets].map(a=>({...a,terms:uniq([clean(a.id),clean(a.label),...(aliases[a.type]?.[a.id]??[]).map(clean),...(a.aliases??[]).map(clean)])})).sort((a,b)=>(a.type+':'+a.id).localeCompare(b.type+':'+b.id)));
 }
 const inventory=selectionCatalog();
 const key=a=>a.type+':'+a.id;
@@ -88,7 +90,7 @@ export function compileAssetSelection(story){
   shots.add(plan);results.push(plan);
  }
  const status=results.some(s=>s.status==='BLOCKED')?'BLOCKED':results.some(s=>s.status==='REVIEW')?'REVIEW':results.length?'PASS':'NOT_APPLICABLE';
- const p=freeze({schema:'aitrends.asset-selection.v1',status,shots:results,inventoryCount:inventory.length,limitations:['Only registered assets and exact reviewed aliases; script mentions are proposals, never automatic approval.','Native layout adapter currently renders transport and architecture; other catalog types require authored adapters.']});
+ const p=freeze({schema:'aitrends.asset-selection.v1',status,shots:results,inventoryCount:inventory.length,limitations:['Only registered assets and exact reviewed aliases; script mentions are proposals, never automatic approval.','Native layout adapter renders registered transport, architecture, furniture and world props. Legacy location, held-prop and procedural entries still require authored adapters.']});
  compiled.add(p);return p;
 }
 export function getSelectedShot(plan,id){
