@@ -1,0 +1,399 @@
+{
+  "title": "Service route - integrated production stress diagnostic",
+  "duration": 40,
+  "shots": [
+    {
+      "id": "rail",
+      "start": 0,
+      "end": 3,
+      "line": "The volunteer's journey begins at the railway station.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A passenger train passes the train station and rolling luggage waits on the platform.",
+        "requirements": [
+          {
+            "id": "station",
+            "name": "train station",
+            "type": "asset",
+            "category": "building",
+            "requires": [
+              "anchor:entrance"
+            ]
+          },
+          {
+            "id": "luggage",
+            "name": "rolling luggage",
+            "type": "asset",
+            "category": "prop",
+            "requires": [
+              "anchor:handle"
+            ]
+          },
+          {
+            "id": "train",
+            "name": "passenger train",
+            "type": "asset",
+            "category": "vehicle",
+            "requires": [
+              "motion:wheelRotation"
+            ]
+          }
+        ]
+      },
+      "params": {
+        "environment": "rail",
+        "placements": {
+          "station": {
+            "x": 0.5,
+            "y": 0.46,
+            "maxWidth": 0.79,
+            "maxHeight": 0.34
+          },
+          "luggage": {
+            "x": 0.82,
+            "y": 0.655,
+            "maxWidth": 0.13,
+            "maxHeight": 0.15
+          },
+          "train": {
+            "x": 0.5,
+            "y": 0.88,
+            "maxWidth": 0.77,
+            "maxHeight": 0.19,
+            "travel": 0.1
+          }
+        }
+      }
+    },
+    {
+      "id": "dispatch",
+      "line": "A volunteer approaches the service van outside the distribution warehouse.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "composition": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A volunteer approaches the service van outside the distribution warehouse.",
+        "requirements": [
+          {
+            "id": "site",
+            "name": "distribution warehouse",
+            "type": "asset",
+            "category": "building",
+            "requires": [
+              "anchor:entrance"
+            ]
+          },
+          {
+            "id": "van",
+            "name": "delivery van",
+            "type": "asset",
+            "category": "vehicle",
+            "requires": [
+              "motion:wheelRotation",
+              "anchor:driverDoor"
+            ],
+            "entity": "service-van"
+          }
+        ]
+      },
+      "start": 3,
+      "end": 7
+    },
+    {
+      "id": "boarding",
+      "start": 7,
+      "end": 15,
+      "line": "The volunteer opens the van door, boards, sits down and departs.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "interaction": {
+        "version": 1
+      },
+      "requiredVisuals": [
+        {
+          "type": "asset",
+          "name": "van"
+        }
+      ]
+    },
+    {
+      "id": "arrival",
+      "line": "The same service van reaches the medical center.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "composition": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "The same service van reaches the medical center.",
+        "requirements": [
+          {
+            "id": "site",
+            "name": "medical center",
+            "type": "asset",
+            "category": "building",
+            "requires": [
+              "anchor:entrance"
+            ],
+            "entity": "hospital-site"
+          },
+          {
+            "id": "van",
+            "name": "van",
+            "type": "asset",
+            "category": "vehicle",
+            "requires": [
+              "motion:wheelRotation",
+              "anchor:driverDoor"
+            ],
+            "entity": "service-van"
+          }
+        ]
+      },
+      "start": 15,
+      "end": 19
+    },
+    {
+      "id": "entry",
+      "start": 19,
+      "end": 25,
+      "line": "The volunteer walks into the building through its sliding entrance.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "interaction": {
+        "version": 1
+      },
+      "requiredVisuals": []
+    },
+    {
+      "id": "ward-inspection",
+      "line": "The volunteer checks a hospital bed and the patient monitor.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "composition": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "The volunteer checks a hospital bed and the patient monitor.",
+        "requirements": [
+          {
+            "id": "bed",
+            "name": "medical bed",
+            "type": "asset",
+            "category": "furniture",
+            "requires": [
+              "anchor:mattress"
+            ],
+            "entity": "bed-one"
+          },
+          {
+            "id": "monitor",
+            "name": "patient monitor",
+            "type": "asset",
+            "category": "prop",
+            "requires": [
+              "motion:waveform"
+            ],
+            "entity": "monitor-one"
+          }
+        ]
+      },
+      "start": 25,
+      "end": 29
+    },
+    {
+      "id": "office",
+      "start": 29,
+      "end": 32,
+      "line": "A laptop rests on the operations desk beside a swivel chair.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A notebook computer rests on a work desk beside a swivel chair.",
+        "requirements": [
+          {
+            "id": "desk",
+            "name": "work desk",
+            "type": "asset",
+            "category": "furniture",
+            "requires": [
+              "anchor:top"
+            ]
+          },
+          {
+            "id": "laptop",
+            "name": "notebook computer",
+            "type": "asset",
+            "category": "prop",
+            "requires": [
+              "anchor:ground"
+            ]
+          },
+          {
+            "id": "chair",
+            "name": "swivel chair",
+            "type": "asset",
+            "category": "furniture",
+            "requires": [
+              "anchor:seat"
+            ]
+          }
+        ]
+      },
+      "params": {
+        "environment": "office",
+        "placements": {
+          "desk": {
+            "x": 0.32,
+            "y": 0.81,
+            "maxWidth": 0.5,
+            "maxHeight": 0.32,
+            "provideTop": true
+          },
+          "laptop": {
+            "x": 0.32,
+            "y": 0.55,
+            "maxWidth": 0.22,
+            "maxHeight": 0.16,
+            "attach": "desk"
+          },
+          "chair": {
+            "x": 0.81,
+            "y": 0.81,
+            "maxWidth": 0.21,
+            "maxHeight": 0.32
+          }
+        }
+      }
+    },
+    {
+      "id": "seat",
+      "start": 32,
+      "end": 36,
+      "line": "The volunteer sits briefly to review the schedule and stands.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "interaction": {
+        "version": 1
+      },
+      "requiredVisuals": []
+    },
+    {
+      "id": "helipad",
+      "line": "A rescue helicopter flies over the same medical center as an ambulance passes.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "composition": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A rescue helicopter flies over the same medical center as an ambulance passes.",
+        "requirements": [
+          {
+            "id": "site",
+            "name": "hospital building",
+            "type": "asset",
+            "category": "building",
+            "requires": [
+              "anchor:entrance"
+            ],
+            "entity": "hospital-site"
+          },
+          {
+            "id": "helicopter",
+            "name": "rescue helicopter",
+            "type": "asset",
+            "category": "aircraft",
+            "requires": [
+              "motion:rotorPhase"
+            ]
+          },
+          {
+            "id": "ambulance",
+            "name": "medical ambulance",
+            "type": "asset",
+            "category": "vehicle",
+            "requires": [
+              "motion:beacon",
+              "motion:wheelRotation"
+            ]
+          }
+        ]
+      },
+      "start": 36,
+      "end": 40
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "name": "aitrends-2d-studio",
   "version": "0.6.0",
   "base_version": "0.5.3",
-  "scope": "Experimental v0.7.0 M006 expanded native asset library; not a published release.",
+  "scope": "Experimental v0.7.0 M007 integrated production stress diagnostic; not a published release.",
   "hash": "sha256",
   "files": {
     "audio/action_audio.py": "a32ca99564ff914fe056310986a783f911fe2df7750fec36034bfaec22e5c324",
@@ -169,7 +169,7 @@
     "tools/doctor.py": "774cffd3e5b15671ec1b6360a7d53ff6e3ccc3b3a1a5dd3ab340d333e6c6a797",
     "tools/new_project.py": "8a13a6c8227f0a4637ab355e91fb1751aeca33eb1a05f19fe22baf1afe3df8cd",
     "tools/parse_script.py": "bbac6ec4ec850e3559419594dc6cb568b7cea8780df646922e88b121aaa22832",
-    "tools/production_manager.py": "70c59a7b3e225c0729bd4141a33bcee1629e90efdb3750a30cad386ed9eed907",
+    "tools/production_manager.py": "6fc556e0c7af1c4cfca90fbe1695a5b5b9d7a401f8708aee50d99e8145c14e7f",
     "tools/production_plan.py": "556a80f1ced5291d0d38dc73549293c5d7a0abba459d6bf6a3767bffd050e8d9",
     "tools/production_safety.py": "046d81f5c6e41492562bc977fcf27313c28288fdb669ae3eaee3c0866d76bc3c",
     "tools/quality_contract.py": "2d8d14f63f7c8b22222014cf80973ecacd67334e24023b9c6535f324f6a644dc",
@@ -265,6 +265,15 @@
     "examples/expansion-preview/scenes/scene.js": "49ef3c66835d35570b79d7bcd5fc3bbd4f0c3eb19801dd2c22b0501d65e14da0",
     "examples/expansion-preview/shared/expansion-scene.js": "586e8e308acded9a96e2025ee2cd1cc43883042377325c1c681f6577409eacfc",
     "examples/expansion-preview/story/shots.json": "cc495d35149b1c7bf0e45b75c32dc8d6692e5724ebe5a74449efef03e6fd79df",
-    "tools/test_expanded_assets.mjs": "c7391d9949386b7364953619ac0f920158a13660e03e47f448ab0db5890c1c3d"
+    "tools/test_expanded_assets.mjs": "c7391d9949386b7364953619ac0f920158a13660e03e47f448ab0db5890c1c3d",
+    "engine/selected-composition.js": "79ca0195ee4f9faefb0de4198d666fa128c2c1882883eb6c9d1fe3c18d1b632b",
+    "examples/stress-preview-portrait/config.json": "79f2dc2cb81ae7160eb7ac9945ac75efee882abb528d1eb08d905d8e5455bea9",
+    "examples/stress-preview-portrait/scenes/scene.js": "9dee55c756f1804801eb0bf47e20755896d53fec0764b7b9192090068af67b60",
+    "examples/stress-preview-portrait/story/shots.json": "2d939a58fb70e268f82273535dd3893f44133e488f42c5817aef6693868ed5c5",
+    "examples/stress-preview/config.json": "85c049385f55f9cb3a5af1b3b7a23b2f047d22dbec0cf1dee4163d2a36ca7836",
+    "examples/stress-preview/scenes/scene.js": "9dee55c756f1804801eb0bf47e20755896d53fec0764b7b9192090068af67b60",
+    "examples/stress-preview/shared/stress-scene.js": "3a9d3d807e8d32d00c6e6599b7fb5d425321b4d637325481d6e31e78625e70fe",
+    "examples/stress-preview/story/shots.json": "2d939a58fb70e268f82273535dd3893f44133e488f42c5817aef6693868ed5c5",
+    "tools/test_production_stress.mjs": "a3123e58493befb09fcabda003a3f66e64910a7efcf4ea2eb45f71bfa8e57fe5"
   }
 }
