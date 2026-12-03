@@ -1,0 +1,169 @@
+name: Indestructible A-B native intake
+on:
+  push:
+    branches: ['aitrends/indestructible-ab-intake-20261203']
+    paths: ['.github/workflows/indestructible-ab-intake.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intake:
+    name: Intake ${{ matrix.variant }} v${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: A
+            version: '0.6.0'
+            commit: edf2b1fdf3dedc9b76a490c5aba3a78addfdbcc9
+          - variant: B
+            version: '0.7.0'
+            commit: c75d25832ccddeba45fef8f60d3eb2217447db0a
+    env:
+      AITRENDS_BROWSER_CHANNEL: chrome
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      VARIANT: ${{ matrix.variant }}
+      VERSION: ${{ matrix.version }}
+      EXPECTED_COMMIT: ${{ matrix.commit }}
+      EXPECTED_VOICE_SHA: a3cb63a50157c4dc6b060d43bc861f1d2c38bb7f2ca07372be6d3e0fe19cf580
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.commit }}
+          persist-credentials: false
+          path: pinned
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify immutable engine and obtain private original audio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ab-input" "$RUNNER_TEMP/ab-evidence"
+          cd pinned
+          test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
+          git rev-parse HEAD > "$RUNNER_TEMP/ab-evidence/engine-commit.txt"
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          p=Path("plugin/skills/make-2d-video/kit/release-manifest.json")
+          m=json.loads(p.read_text())
+          assert m["version"]==os.environ["VERSION"],m["version"]
+          print("Pinned release manifest:",m["version"])
+          PY
+          gh api -H 'Accept: application/octet-stream' "/repos/${GITHUB_REPOSITORY}/releases/assets/828180101" > "$RUNNER_TEMP/ab-input/indestructible-original-voice.wav"
+          cd "$RUNNER_TEMP/ab-input"
+          printf '%s  indestructible-original-voice.wav\n' "$EXPECTED_VOICE_SHA" | sha256sum -c -
+          sha256sum indestructible-original-voice.wav > "$RUNNER_TEMP/ab-evidence/voice-sha256.txt"
+          cat > script.txt <<'TXT'
+          You just survived a car crash without a scratch.
+
+          Your boss looks at you and says...
+
+          "Perfect. Do it again."
+
+          Turns out, you're indestructible.
+
+          By lunchtime, you're the world's first human crash-test dummy.
+
+          One car. Two cars. Ten cars.
+
+          Your boss is saving thousands of dollars.
+
+          You're starting to hate Mondays.
+
+          Because your body can't break...
+
+          But you can still feel pain.
+
+          So you ask your boss for hazard pay.
+
+          He looks at you and says...
+
+          "What hazard?"
+          TXT
+      - name: Native installation and Version Guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          KIT="$GITHUB_WORKSPACE/pinned/plugin/skills/make-2d-video/kit"
+          STUDIO="$RUNNER_TEMP/aitrends-$VARIANT"
+          E="$RUNNER_TEMP/ab-evidence"
+          python "$KIT/tools/version_guard.py" plan --target "$STUDIO" --json | tee "$E/install-plan.json"
+          python "$KIT/tools/version_guard.py" upgrade --target "$STUDIO" --apply --json | tee "$E/install-receipt.json"
+          cd "$STUDIO"
+          python tools/version_guard.py check --json | tee "$E/guard-python.json"
+          node tools/version_guard.mjs --json | tee "$E/guard-node.json"
+      - name: Install runtime and perform native browser self-test
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/ab-evidence"
+          cd "$RUNNER_TEMP/aitrends-$VARIANT"
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          command -v google-chrome
+          npm ci --no-audit --no-fund
+          npx playwright install chromium
+          python -m pip install numpy scipy faster-whisper
+          python tools/doctor.py | tee "$E/doctor.txt"
+          if grep -q 'MISSING ' "$E/doctor.txt"; then exit 1; fi
+          python tools/version_guard.py check
+          node tools/version_guard.mjs
+          node tools/test_camera_v2.mjs | tee "$E/camera-test.txt"
+          node render.mjs --project examples/reaction-time --sheet --scale 0.3 | tee "$E/browser-selftest.txt"
+          test -s examples/reaction-time/build/sheets/sheet_01.png
+          cp examples/reaction-time/build/sheets/sheet_01.png "$E/browser-selftest.png"
+      - name: Create isolated project and submit actual intake review
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/ab-evidence"
+          cd "$RUNNER_TEMP/aitrends-$VARIANT"
+          P="projects/indestructible-$VARIANT"
+          python tools/version_guard.py check
+          python tools/new_project.py --name "indestructible-$VARIANT" --voice "$RUNNER_TEMP/ab-input/indestructible-original-voice.wav" --script "$RUNNER_TEMP/ab-input/script.txt" --aspect 9:16 --resolution 1080p --fps 30 --title 'What If You Were Indestructible?' --lang en --cast if-invers --captions --batch-size 8
+          python - <<'PY'
+          import os,hashlib,json
+          from pathlib import Path
+          p=Path("projects/indestructible-"+os.environ["VARIANT"])
+          cfg=json.loads((p/"config.json").read_text())
+          assert cfg["aspect"]=="9:16" and cfg["resolution"]=="1080p" and cfg["fps"]==30
+          assert cfg["language"]=="en" and cfg["captions"] is True and cfg["castProfile"]=="if-invers"
+          assert hashlib.sha256((p/cfg["voiceover"]).read_bytes()).hexdigest()==os.environ["EXPECTED_VOICE_SHA"]
+          PY
+          python tools/production_manager.py status --project "$P" > "$E/status-before.json"
+          python tools/production_manager.py begin --project "$P" > "$E/begin.json"
+          python tools/production_manager.py submit --project "$P" > "$E/intake-review.json"
+          python tools/production_manager.py status --project "$P" > "$E/status-after.json"
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          e=Path(os.environ["RUNNER_TEMP"])/"ab-evidence"
+          s=json.loads((e/"status-after.json").read_text())
+          assert s["release"]==os.environ["VERSION"]
+          assert s["stages"][0]["status"]=="AWAITING_APPROVAL"
+          assert s["stages"][1]["status"]=="NOT_STARTED"
+          print("Native intake review saved; no approval recorded.")
+          PY
+          tar -czf "$E/project-checkpoint.tar.gz" -C projects "indestructible-$VARIANT"
+          cp "$P/config.json" "$E/config.json"
+          cp "$P/production/state.json" "$E/production-state.json"
+          cat "$E/intake-review.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: indestructible-intake-${{ matrix.variant }}-v${{ matrix.version }}
+          path: ${{ runner.temp }}/ab-evidence/
+          if-no-files-found: error
+          retention-days: 30
