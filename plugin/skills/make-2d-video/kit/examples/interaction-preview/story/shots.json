@@ -1,0 +1,68 @@
+{
+  "title": "Native asset interaction",
+  "duration": 18,
+  "shots": [
+    {
+      "id": "entry",
+      "start": 0,
+      "end": 6,
+      "line": "",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "interaction": {
+        "version": 1
+      },
+      "requiredVisuals": []
+    },
+    {
+      "id": "seat",
+      "start": 6,
+      "end": 10,
+      "line": "",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "interaction": {
+        "version": 1
+      },
+      "requiredVisuals": []
+    },
+    {
+      "id": "boarding",
+      "start": 10,
+      "end": 18,
+      "line": "",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "interaction": {
+        "version": 1
+      },
+      "requiredVisuals": [
+        {
+          "type": "asset",
+          "name": "van"
+        }
+      ]
+    }
+  ]
+}

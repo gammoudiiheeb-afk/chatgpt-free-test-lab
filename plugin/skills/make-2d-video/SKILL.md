@@ -77,3 +77,7 @@ For new multi-object scenes use [Scene Layout & Layering](references/scene-layou
 ### Experimental adaptive composition (preview branch)
 
 When a multi-object shot must adapt to aspect and narrative priorities, use [Adaptive Scene Composition](references/adaptive-composition.md). Supply scene-specific legal placement alternatives, size ranges, deterministic motion and safe margins. Solve once per shot/aspect and draw via the validated composition; do not bypass an infeasible result.
+
+### Experimental interaction
+
+Use [asset interaction](references/asset-interaction.md) for explicit handle, seat and cabin contact constraints.

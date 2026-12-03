@@ -12,6 +12,8 @@ export function beginVisualQCShot(shot){
   if(shot.layout?.version===1){state.layoutExpected??=[];if(!state.layoutExpected.includes(shot.id))state.layoutExpected.push(shot.id);}
   if(shot.composition&&shot.composition.version!==1)throw new TypeError('shot.composition.version must be numeric 1');
   if(shot.composition?.version===1){if(shot.layout?.version!==1||shot.camera?.version!==2)throw new Error('Composition requires Layout V1 and Camera V2');state.compositionExpected??=[];if(!state.compositionExpected.includes(shot.id))state.compositionExpected.push(shot.id);}
+  if(shot.interaction&&shot.interaction.version!==1)throw new TypeError('shot.interaction.version must be numeric 1');
+  if(shot.interaction?.version===1){if(shot.layout?.version!==1||shot.camera?.version!==2)throw new Error('Interaction requires Layout V1 and Camera V2');state.interactionExpected??=[];if(!state.interactionExpected.includes(shot.id))state.interactionExpected.push(shot.id);}
   if(shot.camera?.version===2&&!state.cameraExpected.includes(shot.id))state.cameraExpected.push(shot.id);
 }
 export function recordLayoutFrame(evidence){
@@ -25,6 +27,13 @@ export function recordCompositionFrame(evidence){
  if(matches.length!==1||matches[0].composition)throw new Error('Composition evidence requires exactly one painted layout');
  if(JSON.stringify(evidence.drawOrder)!==JSON.stringify(matches[0].drawOrder))throw new Error('Composition/layout paint order mismatch');
  matches[0].composition=JSON.parse(JSON.stringify(evidence));
+}
+export function recordInteractionFrame(evidence){
+ if(currentShot===null)return;
+ const matches=(state.layouts??[]).filter(l=>l.shot_id===currentShot);
+ if(matches.length!==1||matches[0].interaction)throw new Error('Interaction evidence requires exactly one painted layout');
+ if(JSON.stringify(evidence.drawOrder)!==JSON.stringify(matches[0].drawOrder))throw new Error('Interaction/layout paint order mismatch');
+ matches[0].interaction=JSON.parse(JSON.stringify(evidence));
 }
 export function recordClippedWindow(){ state.clippedWindows += 1; }
 // Capture the camera that was actually applied, not an unused plan. The engine
