@@ -1,0 +1,114 @@
+{
+  "title": "Native semantic asset selection",
+  "duration": 12,
+  "shots": [
+    {
+      "id": "city",
+      "start": 0,
+      "end": 4,
+      "line": "A city bus passes an office tower.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A city bus passes an office tower.",
+        "requirements": [
+          {
+            "id": "facade",
+            "type": "asset",
+            "category": "building",
+            "name": "office tower"
+          },
+          {
+            "id": "transport",
+            "type": "asset",
+            "category": "vehicle",
+            "name": "public bus",
+            "requires": [
+              "motion:wheelRotation"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "airport",
+      "start": 4,
+      "end": 8,
+      "line": "A passenger jet taxis past the airport terminal.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A passenger jet taxis past the airport terminal.",
+        "requirements": [
+          {
+            "id": "facade",
+            "type": "asset",
+            "category": "building",
+            "name": "airport terminal"
+          },
+          {
+            "id": "transport",
+            "type": "asset",
+            "category": "aircraft",
+            "name": "passenger jet",
+            "requires": [
+              "motion:gear"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "airfield",
+      "start": 8,
+      "end": 12,
+      "line": "A propeller plane flies above the airport control tower.",
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "version": 2
+      },
+      "layout": {
+        "version": 1
+      },
+      "assetSelection": {
+        "version": 1,
+        "visualIntent": "A propeller plane flies above the airport control tower.",
+        "requirements": [
+          {
+            "id": "facade",
+            "type": "asset",
+            "category": "building",
+            "name": "airport control tower"
+          },
+          {
+            "id": "transport",
+            "type": "asset",
+            "category": "aircraft",
+            "name": "propeller aircraft",
+            "requires": [
+              "motion:propellerPhase"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -81,3 +81,7 @@ When a multi-object shot must adapt to aspect and narrative priorities, use [Ada
 ### Experimental interaction
 
 Use [asset interaction](references/asset-interaction.md) for explicit handle, seat and cabin contact constraints.
+
+### Experimental intelligent asset selection
+
+Use [semantic asset selection](references/intelligent-asset-selection.md) for reviewed visual intent, capability checks, explicit missing/ambiguous asset reports and native transport asset paint receipts.

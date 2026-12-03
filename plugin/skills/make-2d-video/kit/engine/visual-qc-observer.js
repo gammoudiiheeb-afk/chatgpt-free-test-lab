@@ -14,6 +14,7 @@ export function beginVisualQCShot(shot){
   if(shot.composition?.version===1){if(shot.layout?.version!==1||shot.camera?.version!==2)throw new Error('Composition requires Layout V1 and Camera V2');state.compositionExpected??=[];if(!state.compositionExpected.includes(shot.id))state.compositionExpected.push(shot.id);}
   if(shot.interaction&&shot.interaction.version!==1)throw new TypeError('shot.interaction.version must be numeric 1');
   if(shot.interaction?.version===1){if(shot.layout?.version!==1||shot.camera?.version!==2)throw new Error('Interaction requires Layout V1 and Camera V2');state.interactionExpected??=[];if(!state.interactionExpected.includes(shot.id))state.interactionExpected.push(shot.id);}
+  if(shot.assetSelection){if(shot.assetSelection.version!==1||shot.layout?.version!==1||shot.camera?.version!==2||!Array.isArray(shot.assetSelection.requirements))throw new Error('Selection requires declared slots, Layout V1 and Camera V2');state.selectionExpected??={};state.selectionExpected[shot.id]=shot.assetSelection.requirements.map(r=>r.id);}
   if(shot.camera?.version===2&&!state.cameraExpected.includes(shot.id))state.cameraExpected.push(shot.id);
 }
 export function recordLayoutFrame(evidence){
@@ -34,6 +35,13 @@ export function recordInteractionFrame(evidence){
  if(matches.length!==1||matches[0].interaction)throw new Error('Interaction evidence requires exactly one painted layout');
  if(JSON.stringify(evidence.drawOrder)!==JSON.stringify(matches[0].drawOrder))throw new Error('Interaction/layout paint order mismatch');
  matches[0].interaction=JSON.parse(JSON.stringify(evidence));
+}
+export function recordAssetSelectionFrame(evidence){
+ if(currentShot===null)return;
+ const found=(state.layouts??[]).filter(l=>l.shot_id===currentShot);
+ if(found.length!==1||found[0].selection||evidence.shot!==currentShot)throw new Error('Selection requires exactly one actual shot layout');
+ if(JSON.stringify(evidence.drawOrder)!==JSON.stringify(found[0].drawOrder))throw new Error('Selection draw order mismatch');
+ found[0].selection=JSON.parse(JSON.stringify(evidence));
 }
 export function recordClippedWindow(){ state.clippedWindows += 1; }
 // Capture the camera that was actually applied, not an unused plan. The engine

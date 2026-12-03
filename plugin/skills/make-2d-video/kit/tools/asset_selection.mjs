@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {compileAssetSelection,selectionCatalog} from '../engine/asset-selection.js';
+const [project,out]=process.argv.slice(2);
+if(!project||!out)throw new Error('usage: node tools/asset_selection.mjs PROJECT OUTPUT.json');
+const source=JSON.parse(fs.readFileSync(path.join(project,'story','shots.json'),'utf8'));
+const plan=compileAssetSelection(source);
+const report={...plan,catalog:selectionCatalog()};
+fs.mkdirSync(path.dirname(out),{recursive:true});
+fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');
+console.log(JSON.stringify({status:plan.status,inventory:plan.inventoryCount,shots:plan.shots.map(s=>({id:s.id,status:s.status,selected:s.requests.map(r=>[r.id,r.selected?.id??null,r.status]),gaps:s.gaps}))},null,2));
+if(plan.status!=='PASS')process.exitCode=2;

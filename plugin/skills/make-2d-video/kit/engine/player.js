@@ -33,6 +33,12 @@ async function boot() {
   const outW = Math.round(((vertical ? short : long) * scale) / 2) * 2, outH = Math.round(((vertical ? long : short) * scale) / 2) * 2;
   Object.assign(E, { vertical, W: vertical ? 1080 : 1920, H: vertical ? 1920 : 1080, fps: cfg.fps || 24, cfg, words: words.words || words, shots: story.shots, outW, outH });
   E.PX = outW / E.W;
+  if(story.shots.some(s=>s.assetSelection)){
+    const {compileAssetSelection}=await import('./asset-selection.js');
+    E.assetSelection=compileAssetSelection(story);
+    if(E.assetSelection.status!=='PASS')throw new Error('Asset selection preflight blocked: '+JSON.stringify(E.assetSelection.shots.filter(s=>s.status!=='PASS').map(s=>({id:s.id,gaps:s.gaps}))));
+    if(E.assetSelection.shots.some(s=>s.requests.some(r=>r.selected.adapter!=='native-layout')))throw new Error('A selected catalog item needs an authored renderer adapter before native selection rendering');
+  }
   setStyle(q.get('style') || cfg.style || 'dusk');
   await loadFonts();
   await document.fonts.ready;

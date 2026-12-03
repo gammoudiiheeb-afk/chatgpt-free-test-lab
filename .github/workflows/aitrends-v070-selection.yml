@@ -1,0 +1,105 @@
+name: aiTrends v0.7.0 M005 intelligent asset selection dual aspect
+on:
+  push:
+    branches: ['aitrends/dev-v070-preview']
+    paths:
+      - 'plugin/**'
+      - 'scripts/verify_v070_selection.py'
+      - '.github/workflows/aitrends-v070-selection.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: landscape
+            project: selection-preview
+          - name: portrait
+            project: selection-preview-portrait
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PROJECT: ${{ matrix.project }}
+      ASPECT: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Exact accepted base, Version Guard and full-timeline preflight
+        working-directory: plugin/skills/make-2d-video/kit
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 3404ec8ab5108f6b2ec8e97331f302edcfd7636e HEAD
+          mkdir -p "$GITHUB_WORKSPACE/selection-evidence"
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/selection-evidence/SOURCE_COMMIT.txt"
+          python tools/version_guard.py check --json | tee "$GITHUB_WORKSPACE/selection-evidence/guard-python.json"
+          node tools/version_guard.mjs --json | tee "$GITHUB_WORKSPACE/selection-evidence/guard-node.json"
+          node tools/test_asset_selection.mjs | tee "$GITHUB_WORKSPACE/selection-evidence/selection-tests.json"
+          node tools/asset_selection.mjs "examples/$PROJECT" "$GITHUB_WORKSPACE/selection-evidence/asset-selection.json"
+          node tools/test_asset_interaction.mjs
+          node tools/test_adaptive_composition.mjs
+          node tools/test_visual_gaps.mjs
+          node tools/test_scene_layout.mjs
+          node tools/test_transport_assets.mjs
+          node tools/test_camera_v2.mjs
+          node tools/test_adaptive_camera.mjs
+          node tools/test_spatial_continuity.mjs
+          node tools/test_recurring_cast.mjs
+      - name: Native browser dependencies
+        working-directory: plugin/skills/make-2d-video/kit
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          npm ci --ignore-scripts --no-audit --no-fund --fetch-retries=3 --fetch-timeout=120000
+          if test -x /opt/google/chrome/chrome; then
+            npx --no-install playwright install-deps chromium
+            echo AITRENDS_BROWSER_CHANNEL=chrome >> "$GITHUB_ENV"
+          else
+            npx --no-install playwright install --with-deps chromium
+            echo AITRENDS_BROWSER_CHANNEL=chromium >> "$GITHUB_ENV"
+          fi
+      - name: Render native selected assets
+        working-directory: plugin/skills/make-2d-video/kit
+        run: |
+          set -euo pipefail
+          node render.mjs --project "examples/$PROJECT" --from 0 --to 12 --workers 2 --preset fast 2>&1 | tee "$GITHUB_WORKSPACE/selection-evidence/render.txt"
+      - name: Verify decoded MP4 and all native selection receipts
+        run: |
+          set -euo pipefail
+          python scripts/verify_v070_selection.py "plugin/skills/make-2d-video/kit/examples/$PROJECT" selection-evidence "$ASPECT"
+          cd selection-evidence
+          sha256sum *.mp4 *.png *.json *.txt > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: aitrends-v070-m005-${{ matrix.name }}
+          path: selection-evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: aitrends-v070-m005-${{ matrix.name }}-diagnostics
+          path: |
+            selection-evidence/
+            plugin/skills/make-2d-video/kit/examples/${{ matrix.project }}/out/*.json
+          if-no-files-found: warn
+          retention-days: 7
