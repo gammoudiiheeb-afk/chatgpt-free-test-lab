@@ -244,6 +244,6 @@
     "examples/interaction-preview/scenes/scene.js": "ebd14d11eedb32721c108759ccd25241ef5957f9cab2372bb8aff0c31fb8af3e",
     "examples/interaction-preview/shared/interaction-scene.js": "c03b5812c6c00b6f15fa63414b418019376e5d2ff03a1fe7963e17bb243ffb75",
     "examples/interaction-preview/story/shots.json": "9f7f5e4505345273071b5c8826ac69401c4e44036dd5d5441c448ee09de0c753",
-    "tools/test_asset_interaction.mjs": "127f85588906ef72bd72119dba541fdfd70e4be8c95f1590143d196fb67321c6"
+    "tools/test_asset_interaction.mjs": "72e40dafe58c1ab54faaf5169caeb81c1fbed6b45a7044e643776d2be6e187cc"
   }
 }

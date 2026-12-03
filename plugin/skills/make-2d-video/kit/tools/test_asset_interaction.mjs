@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createSlidingPortal,portalAt,inspectInteraction,gripActor,compileInteraction,drawInteraction} from '../engine/asset-interaction.js';
 import {POSES} from '../engine/rig2d.js';
+import {setStyle} from '../engine/core.js';
 import {beginVisualQCFrame,beginVisualQCShot,getVisualQCFrame} from '../engine/visual-qc-observer.js';
 import {layoutFrameIssues} from './layout_quality.mjs';
 import {INTERACTION_SHOTS,interactionPlan,interactionSample} from '../examples/interaction-preview/shared/interaction-scene.js';
@@ -18,7 +19,8 @@ assert.ok(inspectInteraction({...state,moving:true,open:0}).issues.some(i=>i.cod
 assert.ok(inspectInteraction({...state,support:'seat',seat:[0,0]}).issues.some(i=>i.code==='SEAT_MISSED'));
 assert.ok(inspectInteraction({...state,support:'inside'}).issues.some(i=>i.code==='MISSING_INTERIOR_MASK'));
 assert.throws(()=>compileInteraction({id:'bad',duration:1,fps:12,world:{x:-500,y:-500,width:2000,height:1500},floor:300,evaluate:t=>({...state,open:t})},{width:1920,height:1080}),/before actual handle/);
-const ctx=new Proxy({},{get(_,k){if(k==='createLinearGradient'||k==='createRadialGradient')return ()=>({addColorStop(){}});return ()=>{};}});
+setStyle('dusk');
+const ctx=new Proxy({globalAlpha:1},{get(o,k){if(k in o)return o[k];if(k==='createLinearGradient'||k==='createRadialGradient')return ()=>({addColorStop(){}});return ()=>{};}});
 let total=0;const scenes=[];
 for(const v of [{width:1920,height:1080},{width:1080,height:1920}]){
  for(const [id,d] of Object.entries(INTERACTION_SHOTS)){
