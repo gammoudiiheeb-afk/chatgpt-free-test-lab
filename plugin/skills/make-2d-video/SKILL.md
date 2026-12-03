@@ -68,7 +68,7 @@ For structured native projects see [Unified Technical Quality](references/unifie
 
 ## Experimental reusable transport and architecture
 
-On the v0.7.0 preview branch only, use the [transport asset registry](references/transport-assets.md) when appropriate. The native scene artist chooses the asset and declares its requiredVisuals ID; no example is a mandatory scene template.
+For v0.7.0, use the [transport asset registry](references/transport-assets.md) when appropriate. The native scene artist chooses the asset and declares its requiredVisuals ID; no example is a mandatory scene template.
 
 ### Experimental layout discipline (preview branch)
 

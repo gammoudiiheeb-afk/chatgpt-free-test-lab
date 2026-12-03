@@ -1,0 +1,166 @@
+name: aiTrends v0.7.0 M008 release candidate acceptance
+on:
+  push:
+    branches: ['aitrends/dev-v070-preview']
+    paths:
+      - 'plugin/**'
+      - 'scripts/aitrends_release_v070.py'
+      - '.github/workflows/aitrends-v070-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify approved engine and examples unchanged
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor b8da630cd74f62ef76200ff37e5aa359e0941163 HEAD
+          git diff --exit-code b8da630cd74f62ef76200ff37e5aa359e0941163 HEAD -- plugin/skills/make-2d-video/kit/engine plugin/skills/make-2d-video/kit/examples plugin/skills/make-2d-video/kit/audio plugin/skills/make-2d-video/kit/render.mjs plugin/skills/make-2d-video/kit/player.html
+          mkdir -p release-evidence
+          git rev-parse HEAD > release-evidence/SOURCE_COMMIT.txt
+          git diff --stat b8da630cd74f62ef76200ff37e5aa359e0941163 HEAD > release-evidence/approved-source-diff.txt
+      - name: Install test dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install numpy scipy
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Package exact source and exercise clean install and three legacy upgrades
+        run: |
+          set -euo pipefail
+          python scripts/aitrends_release_v070.py "$GITHUB_WORKSPACE/release-evidence" "$RUNNER_TEMP/v070-package" 2>&1 | tee release-evidence/package-tests.txt
+      - name: Verify package identity and run installed-kit regression tests
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/v070-package/installed"
+          export AITRENDS_BROWSER_CHANNEL=chrome
+          test -x /opt/google/chrome/chrome
+          npm ci --ignore-scripts --no-audit --no-fund --fetch-retries=3 --fetch-timeout=120000
+          npx --no-install playwright install-deps chromium
+          python tools/version_guard.py check --json > "$GITHUB_WORKSPACE/release-evidence/guard-python.json"
+          node tools/version_guard.mjs --json > "$GITHUB_WORKSPACE/release-evidence/guard-node.json"
+          python -m unittest discover -s tools -p 'test_*.py' 2>&1 | tee "$GITHUB_WORKSPACE/release-evidence/python-tests.txt"
+          for test in tools/test_*.mjs; do echo "TEST $test"; node "$test"; done 2>&1 | tee "$GITHUB_WORKSPACE/release-evidence/node-tests.txt"
+      - name: Hash candidate package and evidence
+        run: |
+          set -euo pipefail
+          cd release-evidence
+          sha256sum *.plugin *.json *.txt > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: aitrends-v070-m008-package
+          path: release-evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: aitrends-v070-m008-package-diagnostics
+          path: release-evidence/*.txt
+          if-no-files-found: warn
+          retention-days: 7
+  integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: landscape
+            aspect: '16:9'
+          - name: portrait
+            aspect: '9:16'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      AITRENDS_BROWSER_CHANNEL: chrome
+      ASPECT: ${{ matrix.aspect }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Clean archive installation
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/v070-bundle" integration-evidence
+          git archive --format=zip -o "$RUNNER_TEMP/v070.plugin" HEAD:plugin
+          unzip -tq "$RUNNER_TEMP/v070.plugin"
+          unzip -q "$RUNNER_TEMP/v070.plugin" -d "$RUNNER_TEMP/v070-bundle"
+          python "$RUNNER_TEMP/v070-bundle/skills/make-2d-video/kit/tools/version_guard.py" upgrade --target "$RUNNER_TEMP/v070-installed" --apply --json
+          git rev-parse HEAD > integration-evidence/SOURCE_COMMIT.txt
+          cd "$RUNNER_TEMP/v070-installed"
+          python tools/version_guard.py check --json > "$GITHUB_WORKSPACE/integration-evidence/guard-python.json"
+          node tools/version_guard.mjs --json > "$GITHUB_WORKSPACE/integration-evidence/guard-node.json"
+      - name: Native runtime dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install numpy scipy
+          test -x /opt/google/chrome/chrome
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          cd "$RUNNER_TEMP/v070-installed"
+          npm ci --ignore-scripts --no-audit --no-fund --fetch-retries=3 --fetch-timeout=120000
+          npx --no-install playwright install-deps chromium
+      - name: Managed A/V integration from installed release
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/v070-installed"
+          python tools/accept_full_integration.py "$GITHUB_WORKSPACE/integration-evidence" --aspect "$ASPECT" 2>&1 | tee "$GITHUB_WORKSPACE/integration-evidence/integration.txt"
+          cd "$GITHUB_WORKSPACE/integration-evidence"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('integration-result.json').read_text())
+          assert r['status']=='PASS' and r['frames']==390 and r['approved_review_hashes_unchanged']
+          assert r['negative_checks']=={'premature_final':'BLOCKED','unapproved_preview':'BLOCKED','altered_motion_receipt':'BLOCKED'}
+          for f in ('render-safety.json','delivery-safety.json','render-receipt.json'):
+              a=json.loads(Path(f).read_text())
+              assert a['release']=='0.7.0', (f,a.get('release'))
+          PY
+          ffmpeg -nostdin -v error -xerror -i final.mp4 -f null -
+          sha256sum *.mp4 *.wav *.png *.json *.txt > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: success()
+        with:
+          name: aitrends-v070-m008-av-${{ matrix.name }}
+          path: integration-evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: failure()
+        with:
+          name: aitrends-v070-m008-av-${{ matrix.name }}-diagnostics
+          path: integration-evidence/
+          if-no-files-found: warn
+          retention-days: 7

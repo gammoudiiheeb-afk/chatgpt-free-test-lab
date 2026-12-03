@@ -18,7 +18,7 @@ Keep only the intended plugin active. When replacing its package, do not remove 
 - Verify **all managed files** from the installed folder: `python tools/version_guard.py check` or `python tools/verify_kit.py` (inside `<studio>`). Require **PASS matching the bundled release manifest** before any other tool runs. The equivalent Node command is `node tools/version_guard.mjs`.
 - This updater preserves `projects/`, user narration, and additional files. No broad `cp -r` or unverified bulk overwrite is permitted for an existing install.
 
-The v0.6.0 bundle recognizes the exact released v0.5.3 kit and the accepted M009 development snapshot. Unknown or locally edited managed files remain conflicts. A v0.5.3 project must be explicitly migrated after upgrading; do not manually rewrite its state or remove its saved reviews.
+The v0.7.0 bundle recognizes the exact published v0.5.3 kit, accepted v0.6.0 candidate, accepted M009 development snapshot and accepted M007 v0.7.0 preview (runtime v0.6.0). Unknown or locally edited managed files remain conflicts. Existing older projects must be explicitly migrated after upgrading; do not manually rewrite state or remove saved reviews.
 
 ## 3. Install dependencies
 Tell the user, in one short list, what is being installed and why: ffmpeg (video/audio encoding), Node.js packages (renderer, Three.js, fonts), a headless Chromium (draws the frames), and numpy, scipy and faster-whisper (sound synthesis and timestamps).

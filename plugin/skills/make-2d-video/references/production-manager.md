@@ -60,7 +60,7 @@ Review output must be newly generated, decodable, and have required sample/frame
 
 ## Release migration
 
-For v0.5.3 to v0.6.0, use the v0.6.0 bundled Version Guard first, then run `python tools/production_manager.py migrate --project <project>`. Never change the stored release or approval token by hand. The archived v0.5.3 state is retained for audit; the existing delivered MP4, if any, is not deleted, but its delivery receipt becomes stale for current production.
+For supported v0.5.3 or v0.6.0 projects upgrading to v0.7.0, use the v0.7.0 bundled Version Guard first, then run `python tools/production_manager.py migrate --project <project>`. Never change the stored release or approval token by hand. The archived previous-release state is retained for audit; the existing delivered MP4, if any, is not deleted, but its delivery receipt becomes stale for current production.
 
 Use `migrate` only for supported existing project state, after Version Guard upgrade. The command preserves sources and saved review files and archives the original state under `production/migrations/`. Only intact approved intake survives revalidation. Pending old tokens/in-flight attempts are revoked; storyboard and downstream reviews restart on a supported runtime-version or planning-contract migration. Same-version legacy states missing the planning contract must migrate explicitly. Existing delivery is marked STALE. The command does not add V2 camera declarations or rewrite scene code. A documentation-only refresh at the same runtime version does not require `migrate`. Unknown state versions are rejected; never edit a release field manually.
 

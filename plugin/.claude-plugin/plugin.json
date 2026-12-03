@@ -1,7 +1,7 @@
 {
   "name": "aitrends-2d-studio",
-  "version": "0.6.0",
-  "description": "aiTrends 2D Studio 0.6.0 - native semantic production planning, adaptive Camera V2, Acting V2, kinetic captions, synchronized curated audio, unified QC and guarded production approvals.",
+  "version": "0.7.0",
+  "description": "aiTrends 2D Studio 0.7.0 - native semantic production planning, cinematic camera and acting, synchronized audio, reusable 2D/2.5D assets, validated scene layout, adaptive composition, asset selection and guarded interactions.",
   "author": {
     "name": "aiTrends"
   },
