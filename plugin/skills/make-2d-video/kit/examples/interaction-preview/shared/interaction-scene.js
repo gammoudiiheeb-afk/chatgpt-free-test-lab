@@ -4,7 +4,7 @@ import {groundedWalk} from '../../../engine/acting-v1.js';
 import {heroGeometry} from '../../../engine/if-invers-cast.js';
 import {createAsset,drawAsset} from '../../../engine/transport-assets.js';
 import {assetBounds} from '../../../engine/scene-layout.js';
-import {createSlidingPortal,portalAt,paintPortalBack,paintPortalFront,gripActor,seatActor,blendPose,smoothBeat,compileInteraction,sampleInteraction,drawInteraction} from '../../../engine/asset-interaction.js';
+import {createSlidingPortal,portalAt,paintPortalBack,paintPortalFront,gripActor,seatActor,boardingActor,blendPose,smoothBeat,compileInteraction,sampleInteraction,drawInteraction} from '../../../engine/asset-interaction.js';
 const world={x:-1800,y:-2000,width:5500,height:5800},fps=24;
 const u=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
 const q=(t,a,b)=>smoothBeat(u(t,a,b)),mix=(a,b,s)=>a+(b-a)*s;
@@ -47,26 +47,30 @@ function chairSeat(t){
   rounded(g,seatX-74,seatY,140,17,5,'#bf9e7c');paintActor();
  }};
 }
-const vanFloor=820,outerFloor=838,vs=2.15,hs=.90,baseX=1000;
+const vanFloor=820,outerFloor=838,vs=2,hs=1.10,baseX=1000,boardStart=970;
 function vanRide(t){
- const travel=330*q(t,5.7,8),vx=baseX+travel;
+ const travel=330*q(t,6.1,8),vx=baseX+travel;
  const aVan=createAsset('van',{x:vx,y:vanFloor,scale:vs,color:'#5e8b99',travel,shadow:true});
- const portal=createSlidingPortal({opening:{x:vx-186*vs,y:vanFloor-122*vs,width:190*vs,height:88*vs},control:[vx-20*vs,vanFloor-67*vs],handle:true,direction:-1,body:'#5e8b99',edge:'#355964',inside:'#253c49',glass:true});
- const open=t<2.4?0:t<3.2?q(t,2.4,3.2):t<4.9?1:1-q(t,4.9,5.7),p=portalAt(portal,open),seat=[vx-100*vs,vanFloor-62*vs],rootY=seat[1]+72*hs;
- const ph=phase(t,[[1.5,'approach'],[1.9,'reach'],[2.2,'press'],[2.4,'release'],[3.2,'opening'],[4.4,'boarding'],[4.9,'seated'],[5.7,'closing'],[8,'drive']]);
- let a=t<1.5?walk(t,460,910,0,1.5,outerFloor,hs):actor(910,outerFloor,hs,t);
- if(t>=1.5&&t<2.4)a=contact(t,a,p.control,1.5,1.9,2.2,2.4);
- const boarding=t>=3.2&&t<4.4,seated=t>=4.4,progress=q(t,3.2,4.4);
- if(boarding){const bend=t<3.75?blendPose(POSES.stand,POSES.crouch,u(t,3.2,3.75)):blendPose(POSES.crouch,POSES.sit,u(t,3.75,4.4));a=actor(mix(910,seat[0],progress),mix(outerFloor,rootY,progress),hs,t,bend);}
- else if(seated)a=actor(seat[0],rootY,hs,t,POSES.sit);
- const mask=boarding?[{...p.opening,height:p.opening.height+(outerFloor+12-(p.opening.y+p.opening.height))*(1-progress)}]:seated?[p.opening]:null;
- const bounds=union(assetBounds(aVan),heroGeometry(a).bounds,{x:vx-470,y:vanFloor-300,width:940,height:outerFloor-vanFloor+306});
- return {phase:ph,actor:a,support:seated?'seat':boarding?'transition':'ground',floor:outerFloor,seat:seated?seat:null,open,portalId:'van-sliding-door',portalGeometry:p,crossing:boarding,moving:t>5.7,travel,grip:t>=1.9&&t<=2.2?p.control:null,cabin:seated,masks:mask,bounds,paint(g,paintActor){
+ const portal=createSlidingPortal({opening:{x:vx-72*vs,y:vanFloor-129*vs,width:122*vs,height:94*vs},control:[vx+25*vs,vanFloor-67*vs],handle:true,direction:-1,slideVisible:true,body:'#5e8b99',edge:'#355964',inside:'#253c49',glass:true});
+ const open=t<2.3?0:t<3.2?q(t,2.3,3.2):t<5.25?1:1-q(t,5.25,6.1),p=portalAt(portal,open),seat=[vx+5,vanFloor-55*vs];
+ const ph=phase(t,[[1.4,'approach'],[1.95,'reach'],[2.3,'press'],[2.52,'opening-grip'],[3.2,'opening'],[3.3,'prepare'],[3.796,'first-step'],[4.416,'weight-transfer'],[4.85,'settle'],[5.25,'seated'],[6.1,'closing'],[8,'drive']]);
+ const standing=boardingActor({progress:0,startX:boardStart+travel,floor:outerFloor,seat,scale:hs,t});
+ let a=t<1.4?walk(t,744,boardStart,0,1.4,outerFloor,hs):standing;
+ if(t>=1.4&&t<2.77)a=contact(t,a,p.control,1.4,1.95,2.52,2.77);
+ const boarding=t>=3.3&&t<4.85,seated=t>=4.85,progress=u(t,3.3,4.85);
+ if(boarding||seated)a=boardingActor({progress,startX:boardStart+travel,floor:outerFloor,seat,scale:hs,t});
+ // The first foot enters the step while the trailing foot remains outside.
+ // Once weight transfers, the body is behind the fixed opaque sill, visible
+ // through the actual opening; the moving door leaf remains a foreground layer.
+ const internal=seated||(boarding&&progress>=.72),mask=internal?[p.opening]:null;
+ const bounds=union(assetBounds(aVan),heroGeometry(a).bounds,{x:vx-440,y:vanFloor-300,width:880,height:outerFloor-vanFloor+310});
+ const focusBounds={x:vx-210*vs,y:vanFloor-145*vs,width:285*vs,height:350};
+ return {phase:ph,actor:a,support:seated?'seat':boarding?'transition':'ground',floor:outerFloor,seat:seated?seat:null,open,portalId:'van-sliding-door',portalGeometry:p,crossing:boarding,moving:t>6.1,travel,grip:t>=1.95&&t<=2.52?p.control:null,cabin:seated,masks:mask,bounds,focusBounds,paint(g,paintActor){
   drawAsset(g,aVan);paintPortalBack(g,portal,p);
   g.save();g.beginPath();g.rect(p.opening.x,p.opening.y,p.opening.width,p.opening.height);g.clip();
-  rounded(g,seat[0]-45,seat[1]-76,20,84,5,'#53636c');rounded(g,seat[0]-36,seat[1],94,13,4,'#87969b');rect(g,seat[0]-28,seat[1]+13,8,30,'#4a5b64');g.restore();
-  if(boarding||seated){paintActor();paintPortalFront(g,portal,p);}
-  else{paintPortalFront(g,portal,p);shadow(g,a.x,outerFloor,28,5);paintActor();}
+  rounded(g,seat[0]-42,seat[1]-82,18,88,5,'#53636c');rounded(g,seat[0]-34,seat[1],88,14,4,'#87969b');rect(g,seat[0]-24,seat[1]+14,9,30,'#4a5b64');g.restore();
+  if(internal){paintActor();paintPortalFront(g,portal,p);}
+  else{paintPortalFront(g,portal,p);if(!boarding)shadow(g,a.x,outerFloor,28,5);paintActor();}
  }};
 }
 const specs={entry:{id:'entry',world,duration:6,fps,floor:floor1,minHeight:500,evaluate:buildingEntry},seat:{id:'seat',world,duration:4,fps,floor:floor2,minHeight:420,evaluate:chairSeat},boarding:{id:'boarding',world,duration:8,fps,floor:outerFloor,minHeight:730,evaluate:vanRide}};

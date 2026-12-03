@@ -1,0 +1,80 @@
+name: aiTrends M003 matched-run raw Chromium diagnosis
+on:
+  push:
+    branches: ['aitrends/dev-v070-preview']
+    paths:
+      - 'scripts/compare_m003_raw.py'
+      - '.github/workflows/aitrends-v070-m003-raw.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired-capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Detached exact sources and shared browser dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/m003-pair" "$GITHUB_WORKSPACE/raw-comparison"
+          git worktree add --detach "$RUNNER_TEMP/m003-pair/accepted/source" 0225b46491c0766aa3e073c34890234a5195e330
+          git worktree add --detach "$RUNNER_TEMP/m003-pair/m004/source" a7777e9bd4d47b320836f2678a5aaac126551103
+          if ! command -v ffmpeg; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          a="$RUNNER_TEMP/m003-pair/accepted/source/plugin/skills/make-2d-video/kit"
+          b="$RUNNER_TEMP/m003-pair/m004/source/plugin/skills/make-2d-video/kit"
+          cmp "$a/package-lock.json" "$b/package-lock.json"
+          cd "$a"
+          npm ci --ignore-scripts --no-audit --no-fund --fetch-retries=3 --fetch-timeout=120000
+          ln -s "$a/node_modules" "$b/node_modules"
+          if test -x /opt/google/chrome/chrome; then
+            npx --no-install playwright install-deps chromium
+            echo AITRENDS_BROWSER_CHANNEL=chrome >> "$GITHUB_ENV"
+          else
+            npx --no-install playwright install --with-deps chromium
+            echo AITRENDS_BROWSER_CHANNEL=chromium >> "$GITHUB_ENV"
+          fi
+      - name: Native PNGs before encoding in two exact history worktrees
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/m003-pair"
+          out="$GITHUB_WORKSPACE/raw-comparison"
+          { node --version; python --version; ffmpeg -version; uname -a; if test -x /opt/google/chrome/chrome; then /opt/google/chrome/chrome --version; fi; fc-list | sort; } > "$out/environment.txt"
+          for v in accepted m004; do
+            kit="$root/$v/source/plugin/skills/make-2d-video/kit"
+            cd "$kit"
+            git rev-parse HEAD > "$out/$v-source.txt"
+            node tools/version_guard.mjs --json > "$out/$v-original-guard.json"
+            mkdir -p "$root/$v/raw"
+            python "$GITHUB_WORKSPACE/scripts/compare_m003_raw.py" instrument "$kit" > "$out/$v-instrumentation.json"
+            AITRENDS_RAW_CAPTURE_DIR="$root/$v/raw" node render.mjs --project examples/composition-preview-portrait --from 0 --to 12 --workers 2 --preset fast 2>&1 | tee "$out/$v-render.txt"
+            cp examples/composition-preview-portrait/build/preview.mp4 "$root/$v/video.mp4"
+            cp examples/composition-preview-portrait/out/layout_quality.json "$out/$v-layout.json"
+          done
+      - name: Compare decoded raw RGB and decoded MP4 frames
+        run: |
+          set -euo pipefail
+          python scripts/compare_m003_raw.py compare "$RUNNER_TEMP/m003-pair" raw-comparison
+          cd raw-comparison
+          sha256sum *.png *.mp4 *.json *.txt > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: aitrends-m003-paired-raw-diagnosis
+          path: raw-comparison/
+          if-no-files-found: warn
+          retention-days: 30

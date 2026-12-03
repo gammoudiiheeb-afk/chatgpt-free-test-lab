@@ -3,7 +3,7 @@
   "name": "aitrends-2d-studio",
   "version": "0.6.0",
   "base_version": "0.5.3",
-  "scope": "Experimental v0.7.0 M004 dual aspect interaction; not a published release.",
+  "scope": "Experimental v0.7.0 M004 corrected boarding and portrait focus; not a published release.",
   "hash": "sha256",
   "files": {
     "audio/action_audio.py": "a32ca99564ff914fe056310986a783f911fe2df7750fec36034bfaec22e5c324",
@@ -236,14 +236,14 @@
     "examples/composition-preview-portrait/story/shots.json": "42aea01f783421ee94e00fb5dbc66c68e518ac6343f273350c8727925e4c1985",
     "examples/composition-preview-portrait/scenes/scene.js": "04815464e655753cf2a6a58fb23c397d392e1cd2af29d9fbb3d0df24ae33f91c",
     "tools/test_adaptive_composition.mjs": "3143de39bfe5cf79f07bcd5cbeb3f2cb2a979ccfb4720ded941a5e2e0e3a9e70",
-    "engine/asset-interaction.js": "8f98f6733318c0b33ed63145aaa6bab0c8fd387f8046c19bba7935e5445b5a3b",
+    "engine/asset-interaction.js": "8c3096f7e63aea226967406961af865419bd9a4748283bdcfbfdda70d29b4323",
     "examples/interaction-preview-portrait/config.json": "5c2edd247daef6300dbd4726df467307869a9deaa1b50f3e9c7aab0523ba10fa",
     "examples/interaction-preview-portrait/scenes/scene.js": "ebd14d11eedb32721c108759ccd25241ef5957f9cab2372bb8aff0c31fb8af3e",
     "examples/interaction-preview-portrait/story/shots.json": "9f7f5e4505345273071b5c8826ac69401c4e44036dd5d5441c448ee09de0c753",
     "examples/interaction-preview/config.json": "96b4fa03d27e5ae5c847ee06022dc84addccfd679f3e4d0ce82ed4fa02f279ef",
     "examples/interaction-preview/scenes/scene.js": "ebd14d11eedb32721c108759ccd25241ef5957f9cab2372bb8aff0c31fb8af3e",
-    "examples/interaction-preview/shared/interaction-scene.js": "c03b5812c6c00b6f15fa63414b418019376e5d2ff03a1fe7963e17bb243ffb75",
+    "examples/interaction-preview/shared/interaction-scene.js": "5acaf9c86b4c30aafe7d143e81c555c0ba733b191b1c5015341978c0285e3683",
     "examples/interaction-preview/story/shots.json": "9f7f5e4505345273071b5c8826ac69401c4e44036dd5d5441c448ee09de0c753",
-    "tools/test_asset_interaction.mjs": "72e40dafe58c1ab54faaf5169caeb81c1fbed6b45a7044e643776d2be6e187cc"
+    "tools/test_asset_interaction.mjs": "e1844f80f00ff65b58b8eff298c9fccb11ae413504ea6196b4d4c0e6436ec30f"
   }
 }
