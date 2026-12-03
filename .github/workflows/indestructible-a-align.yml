@@ -1,0 +1,156 @@
+name: Indestructible A approved intake and narration alignment
+on:
+  push:
+    branches: ['aitrends/indestructible-aa-intake-20261203']
+    paths: ['.github/workflows/indestructible-a-align.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: indestructible-a-align
+  cancel-in-progress: false
+jobs:
+  align-a:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      EXPECTED_COMMIT: edf2b1fdf3dedc9b76a490c5aba3a78addfdbcc9
+      EXPECTED_VOICE_SHA: a3cb63a50157c4dc6b060d43bc861f1d2c38bb7f2ca07372be6d3e0fe19cf580
+      EXPECTED_REVIEW: 6d65180e09db45c9a1671a5fb5c65e56
+      EXPECTED_TOKEN: 80505fad1a10
+      EXPECTED_CONFIG_SHA: c38a0acc8a77eb737ae448a79354a90cab86ec5ebfac1b67f3b28e635766b6d5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: edf2b1fdf3dedc9b76a490c5aba3a78addfdbcc9
+          path: pinned-a
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact A intake artifact and verify all inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/a-align-evidence"
+          S="$RUNNER_TEMP/aitrends-A"
+          mkdir -p "$E" "$RUNNER_TEMP/a-intake"
+          test "$(git -C pinned-a rev-parse HEAD)" = "$EXPECTED_COMMIT"
+          git -C pinned-a rev-parse HEAD > "$E/engine-commit.txt"
+          KIT="$GITHUB_WORKSPACE/pinned-a/plugin/skills/make-2d-video/kit"
+          python "$KIT/tools/version_guard.py" plan --target "$S" --json | tee "$E/install-plan.json"
+          python "$KIT/tools/version_guard.py" upgrade --target "$S" --apply --json | tee "$E/install-receipt.json"
+          cd "$S"
+          python tools/version_guard.py check --json | tee "$E/guard-python.json"
+          node tools/version_guard.mjs --json | tee "$E/guard-node.json"
+          gh api --method GET "/repos/${GITHUB_REPOSITORY}/actions/artifacts/15757960257" > "$E/source-artifact.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          m=json.loads((Path(os.environ["RUNNER_TEMP"])/"a-align-evidence/source-artifact.json").read_text())
+          assert m["id"]==15757960257 and not m["expired"]
+          assert m["workflow_run"]["id"]==47163919236
+          assert m["workflow_run"]["head_sha"]=="e9d751670a41aba5240a60311f50ac32e22d2fce"
+          assert m["digest"]=="sha256:02c82fa7d26880bbfdf07a63e535b41fb1819e351d35f41f1eccaefde03ef3fa"
+          PY
+          gh api --method GET "/repos/${GITHUB_REPOSITORY}/actions/artifacts/15757960257/zip" > "$RUNNER_TEMP/a-intake/intake.zip"
+          echo "02c82fa7d26880bbfdf07a63e535b41fb1819e351d35f41f1eccaefde03ef3fa  $RUNNER_TEMP/a-intake/intake.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/a-intake/intake.zip" -d "$RUNNER_TEMP/a-intake"
+          mkdir -p projects
+          tar -xzf "$RUNNER_TEMP/a-intake/project-checkpoint.tar.gz" -C projects
+          python tools/production_manager.py status --project projects/indestructible-A > "$E/status-before.json"
+          python - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          p=Path("projects/indestructible-A")
+          e=Path(os.environ["RUNNER_TEMP"])/"a-align-evidence"
+          s=json.loads((e/"status-before.json").read_text())
+          a=s["active"]
+          assert s["release"]=="0.6.0" and a["id"]=="intake" and a["status"]=="AWAITING_APPROVAL"
+          assert a["review"]["id"]==os.environ["EXPECTED_REVIEW"]
+          assert a["submission"]["token"]==os.environ["EXPECTED_TOKEN"]
+          assert a["submission"]["review_id"]==os.environ["EXPECTED_REVIEW"]
+          cfg=json.loads((p/"config.json").read_text())
+          assert cfg["fps"]==30 and cfg["aspect"]=="9:16" and cfg["resolution"]=="1080p" and cfg["captions"] is True and cfg["language"]=="en" and cfg["castProfile"]=="if-invers"
+          for path,expected in [(p/"config.json",os.environ["EXPECTED_CONFIG_SHA"]),(p/a["review"]["files"][0]["path"],os.environ["EXPECTED_CONFIG_SHA"]),(p/cfg["voiceover"],os.environ["EXPECTED_VOICE_SHA"])]:
+              assert hashlib.sha256(path.read_bytes()).hexdigest()==expected,path
+          PY
+      - name: Apply only user-approved A intake review and begin storyboard
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/a-align-evidence"
+          cd "$RUNNER_TEMP/aitrends-A"
+          P=projects/indestructible-A
+          python tools/production_manager.py approve --project "$P" --token "$EXPECTED_TOKEN" | tee "$E/approval-result.json"
+          python tools/production_manager.py begin --project "$P" | tee "$E/storyboard-begin.json"
+          python tools/production_manager.py status --project "$P" > "$E/status-after-approval.json"
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          s=json.loads((Path(os.environ["RUNNER_TEMP"])/"a-align-evidence/status-after-approval.json").read_text())
+          assert s["stages"][0]["status"]=="APPROVED"
+          assert s["active"]["id"]=="storyboard" and s["active"]["status"]=="IN_PROGRESS"
+          PY
+      - name: Native original narration alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/a-align-evidence"
+          cd "$RUNNER_TEMP/aitrends-A"
+          P=projects/indestructible-A
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          python -m pip install numpy scipy faster-whisper
+          python tools/version_guard.py check
+          python tools/transcribe.py --project "$P" --script "$P/input/script.txt" --model small --lang en | tee "$E/transcription.txt"
+          python - <<'PY'
+          import os,json,re,hashlib
+          from pathlib import Path
+          p=Path("projects/indestructible-A")
+          e=Path(os.environ["RUNNER_TEMP"])/"a-align-evidence"
+          t=json.loads((p/"timeline/words.json").read_text())
+          w=t["words"]
+          script=(p/"input/script.txt").read_text()
+          assert [x["word"] for x in w]==re.findall(r"\S+",script)
+          matched=sum(x["timing"]=="asr_matched" for x in w)
+          assert matched/len(w)>=0.9,(matched,len(w))
+          assert all(0<=x["start"]<=x["end"]<=28.931 for x in w)
+          assert hashlib.sha256((p/"input/voiceover.wav").read_bytes()).hexdigest()==os.environ["EXPECTED_VOICE_SHA"]
+          (e/"alignment-qc.json").write_text(json.dumps({"status":"PASS","matched":matched,"total":len(w),"match_fraction":matched/len(w),"estimated":[x for x in w if x["timing"]=="estimated"],"duration":28.93},indent=2))
+          for x in w: print(f'{x["start"]:6.3f}-{x["end"]:6.3f} {x["word"]} ({x["timing"]})')
+          PY
+          python tools/beats.py --project "$P" --tail 0
+          cp -r "$P/timeline" "$E/timeline"
+          cp "$P/story/shots.json" "$E/draft-shots.json"
+          cat "$E/alignment-qc.json"
+      - name: Preserve native state and project checkpoint
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/a-align-evidence"
+          S="$RUNNER_TEMP/aitrends-A"
+          mkdir -p "$E"
+          if test -f "$S/projects/indestructible-A/production/state.json"; then
+            cd "$S"
+            python tools/production_manager.py status --project projects/indestructible-A > "$E/status-end.json"
+            tar -czf "$E/project-checkpoint.tar.gz" -C projects indestructible-A
+            cp projects/indestructible-A/production/state.json "$E/production-state.json"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: indestructible-A-storyboard-alignment
+          path: ${{ runner.temp }}/a-align-evidence/
+          retention-days: 30
+          if-no-files-found: error
