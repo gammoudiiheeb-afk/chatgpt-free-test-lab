@@ -7,3 +7,7 @@ M008 changes only release identity, upgrade history, migration allowlist and rel
 Gate: exact-source archive, clean and repeatable installation, three upgrade paths with six real manager-state fixtures, conflict refusal, all installed-kit runtime tests, dual-aspect native managed A/V integration including synthetic narration/approved audio integrity and premature delivery rejection, plus fresh M002–M007 regressions on exact candidate SHA. Download and inspect evidence before technical acceptance; report any decoded-pixel discrepancy rather than declaring byte equality without checking. Package is a candidate, not a published GitHub release. No main or stable branch changes. User approval required before publication.
 
 Limitations: GitHub Ubuntu runner, short visual and A/V diagnostics, no Windows/macOS execution or arbitrary long-form artistic certification. The 57-item inventory includes planning-only entries, not 57 independently renderable native assets.
+
+### CI-only dependency correction
+
+Run 47133425324: package job passed, both installed A/V jobs failed before speech fixture creation with FileNotFoundError: espeak-ng. Install and verify the existing fixture's local eSpeak NG dependency explicitly on the integration runners, without changing the plugin payload, fixture or acceptance assertions. Preserve the original package/regression evidence and independently compare the plugin subtree identity before reusing any regression result. No delivery approval from the failed run.

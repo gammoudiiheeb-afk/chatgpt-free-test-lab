@@ -124,10 +124,13 @@ jobs:
           set -euo pipefail
           python -m pip install numpy scipy
           test -x /opt/google/chrome/chrome
-          if ! command -v ffmpeg || ! command -v ffprobe; then
+          if ! command -v ffmpeg || ! command -v ffprobe || ! command -v espeak-ng; then
             sudo apt-get update -qq
-            sudo apt-get install -y ffmpeg
+            sudo apt-get install -y ffmpeg espeak-ng
           fi
+          command -v ffmpeg
+          command -v ffprobe
+          espeak-ng --version
           cd "$RUNNER_TEMP/v070-installed"
           npm ci --ignore-scripts --no-audit --no-fund --fetch-retries=3 --fetch-timeout=120000
           npx --no-install playwright install-deps chromium
