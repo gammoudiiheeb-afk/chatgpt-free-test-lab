@@ -1,0 +1,52 @@
+name: Windows folder suffix check
+on:
+  push:
+    branches: [lab/windows-folder-structure-check]
+    paths: [.github/workflows/windows-folder-suffix-check.yml]
+permissions: {}
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare Windows filesystem before and after CMD rename
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP ('folder-check-' + [guid]::NewGuid())
+          New-Item -ItemType Directory -Path $root | Out-Null
+          Push-Location $root
+          try {
+            $name = 'Test.{26EE0668-A00A-44D7-9371-BEB064C98683}'
+            New-Item -ItemType Directory -Path 'Test\Sub' -Force | Out-Null
+            Set-Content -LiteralPath 'Test\Sub\sample.txt' -Value 'Example, not user data.'
+            function Snapshot($path) {
+              $base = (Get-Item -LiteralPath $path).FullName
+              Get-ChildItem -LiteralPath $base -Force -Recurse | Sort-Object FullName | ForEach-Object {
+                $f = $_
+                [PSCustomObject]@{
+                  relativePath = $f.FullName.Substring($base.Length + 1)
+                  directory = $f.PSIsContainer
+                  sha256 = if (!$f.PSIsContainer) { (Get-FileHash -LiteralPath $f.FullName).Hash }
+                }
+              } | ConvertTo-Json -Compress
+            }
+            $before = Snapshot 'Test'
+            cmd.exe /d /c ('ren Test ' + $name)
+            if ($LASTEXITCODE -ne 0) { throw "CMD rename failed" }
+            $after = Snapshot $name
+            if ((Test-Path -LiteralPath 'Test') -or $before -cne $after) { throw "Filesystem check failed" }
+            Write-Output "BEFORE: $before"
+            Write-Output "AFTER:  $after"
+            Write-Output "PHYSICAL DIRECTORY: $((Get-Item -LiteralPath $name).Name)"
+            Write-Output 'PASS: Same subfolder, relative file path, and SHA-256 after CMD rename.'
+            try {
+              $shell = New-Object -ComObject Shell.Application
+              $virtual = $shell.NameSpace('shell:::{26EE0668-A00A-44D7-9371-BEB064C98683}')
+              if ($virtual) { Write-Output "Shell registered namespace: $($virtual.Title)" }
+              else { Write-Output 'Shell namespace not resolved on this runner.' }
+            } catch { Write-Output "Shell UI not tested: $($_.Exception.Message)" }
+          } finally {
+            Pop-Location
+            Remove-Item -LiteralPath $root -Recurse -Force
+          }
